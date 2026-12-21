@@ -22,8 +22,17 @@
 
 namespace tloat::core::registry
 {
+template<typename Name, typename Metadata>
     class Registry
     {
+    public:
+        static Registry get_static_instance() {
+            static Registry singleton;
+            return singleton;
+        }
+
+
+    private:
 
     };
 }

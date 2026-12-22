@@ -22,7 +22,7 @@
 
 namespace tloat::core {
 
-class Status {
+class States {
 
 public:
     static constexpr int ReturnMessageBufferSize = 1024;
@@ -41,7 +41,7 @@ public:
     }
 
 private:
-    static char return_message_buf_[ReturnMessageBufferSize];
+    inline static char return_message_buf_[ReturnMessageBufferSize] = {'\0'};
 
     static int get_str_size(const char* message) {
         int size = 0;
@@ -53,7 +53,5 @@ private:
         return size;
     }
 };
-
-char Status::return_message_buf_[] = {'\0'};
 
 }

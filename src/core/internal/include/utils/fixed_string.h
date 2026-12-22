@@ -19,7 +19,6 @@
 #pragma once
 #include <string_view>
 #include <algorithm>
-#include <cstddef>
 #include <ostream>
 
 namespace tloat::core::utils {

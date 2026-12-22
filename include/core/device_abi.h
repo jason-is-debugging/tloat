@@ -16,6 +16,8 @@
 //   Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
 //
 //
+
+
 #pragma once
 #include "abi_spec.h"
 #ifdef __cplusplus
@@ -30,38 +32,49 @@ typedef struct Tloat_DeviceTypeMetadata_ {
     int reserved[16];
 } Tloat_DeviceTypeMetadata;
 
-typedef unsigned int Tloat_DeviceTypeId;
-
-#define Tloat_DeviceTypeId_CPU      ((Tloat_DeviceTypeId)0)
-#define Tloat_DeviceTypeId_CUDA     ((Tloat_DeviceTypeId)1)
+typedef int Tloat_DeviceTypeId;
 
 typedef struct Tloat_Device_ Tloat_Device;
 
-
-typedef unsigned int Tloat_DeviceTypeId;
-
-#define Tloat_DeviceTypeId_CPU      ((Tloat_DeviceTypeId)0)
-#define Tloat_DeviceTypeId_CUDA     ((Tloat_DeviceTypeId)1)
-
-typedef struct Tloat_Device_ Tloat_Device;
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_register_device_type(
-    const char *name,
-    Tloat_DeviceTypeMetadata *metadata,
-    Tloat_DeviceTypeId *out_device_type_id
-);
+    const char* name,
+    const Tloat_DeviceTypeMetadata* metadata,
+    Tloat_DeviceTypeId* out_device_type_id
+    );
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_lookup_device_type(const char *name, Tloat_DeviceTypeId *out_device_type_id);
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_device_type_name(Tloat_DeviceTypeId device_type_id, char *out_buf, int max_buf_len);
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_lookup_device_type(
+    const char* name,
+    Tloat_DeviceTypeId* out_device_type_id);
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_device_type_metadata(Tloat_DeviceTypeId device_type_id, Tloat_DeviceTypeMetadata **out_metadata);
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_device_type_name(
+    Tloat_DeviceTypeId device_type_id,
+    char* out_buf,
+    int max_buf_len);
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_device(Tloat_Device **device, Tloat_DeviceTypeId device_type_id, int index);
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_destroy_device(Tloat_Device *device);
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_device_type_metadata(
+    Tloat_DeviceTypeId device_type_id,
+    Tloat_DeviceTypeMetadata* out_metadata);
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_device_type_id(const Tloat_Device *device, Tloat_DeviceTypeId *out_device_type_id);
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_device_index(const Tloat_Device *device, int *out_index);
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_compare_device(const Tloat_Device *lhs, const Tloat_Device *rhs, int *out_equal);
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_device(
+    Tloat_Device** device,
+    Tloat_DeviceTypeId device_type_id,
+    int index);
+
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_destroy_device(Tloat_Device* device);
+
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_device_type_id(
+    const Tloat_Device* device,
+    Tloat_DeviceTypeId* out_device_type_id);
+
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_device_index(
+    const Tloat_Device* device,
+    int* out_index);
+
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_compare_device(
+    const Tloat_Device* lhs,
+    const Tloat_Device* rhs,
+    int* out_equal);
 
 #ifdef __cplusplus
 }

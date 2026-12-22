@@ -56,6 +56,9 @@ typedef int Tloat_ReturnCodeT;
 #define Tloat_Error_ResourceReleased        ((Tloat_ReturnCodeT)-8)
 #define Tloat_Error_NotFound                ((Tloat_ReturnCodeT)-9)
 #define Tloat_Error_OutOfBound              ((Tloat_ReturnCodeT)-10)
+#define Tloat_Error_AllocationFailed        ((Tloat_ReturnCodeT)-11)
+#define Tloat_Error_Nullptr                 ((Tloat_ReturnCodeT)-12)
+#define Tloat_Error_InputInvalid            ((Tloat_ReturnCodeT)-13)
 
 #define Tloat_Error_TensorShapeMismatch     ((Tloat_ReturnCodeT)-100)
 #define Tloat_Error_TensorDtypeMismatch     ((Tloat_ReturnCodeT)-101)

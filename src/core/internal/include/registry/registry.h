@@ -25,8 +25,8 @@
 #include <unordered_map>
 #include <vector>
 
-#include "../utils/fixed_string.h"
-#include "../utils/logger.h"
+#include "internal/include/utils/fixed_string.h"
+#include "internal/include/utils/logger.h"
 
 namespace tloat::core::registry {
 

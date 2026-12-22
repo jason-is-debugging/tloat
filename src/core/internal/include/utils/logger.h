@@ -21,7 +21,6 @@
 #pragma once
 
 #include <chrono>
-#include <cstdio>
 #include <cstdlib>
 #include <ctime>
 #include <iomanip>
@@ -32,7 +31,6 @@
 #include <utility>
 
 #ifdef _WIN32
-#  include <io.h>
 #  define TLOAT_ISATTY(f) _isatty(_fileno(f))
 #else
 #  include <unistd.h>

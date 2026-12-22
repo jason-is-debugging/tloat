@@ -18,7 +18,7 @@
 
 #include "core/operator_abi.h"
 
-#include "internel/include/registry/registry.h"
+#include "internal/include/registry/registry.h"
 
 using operator_registry = tloat::core::registry::Registry<
     "OperatorRegister", std::string, Tloat_OperatorMetadata>;

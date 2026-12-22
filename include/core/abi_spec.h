@@ -19,7 +19,9 @@
 
 #pragma once
 
-#if defined(_WIN32)
+#if defined(TLOAT_CORE_STATIC)
+#define TLOAT_CORE_API
+#elif defined(_WIN32)
 #if defined(TLOAT_CORE_EXPORTS)
 #define TLOAT_CORE_API __declspec(dllexport)
 #else
@@ -38,7 +40,7 @@ extern "C" {
 #endif
 
 // the message length is 1 - 1024(including '\0')
-const char* get_message(void);
+TLOAT_CORE_API const char* get_message(void);
 
 typedef int Tloat_ReturnCodeT;
 

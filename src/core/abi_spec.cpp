@@ -18,7 +18,7 @@
 
 #include "core/abi_spec.h"
 
-#include "internel/include/status.h"
+#include "internal/include/status.h"
 
 const char* get_message(void) {
     return tloat::core::Status::get_message();

@@ -19,9 +19,13 @@ tloat_add_library(tloat_core ${_core_lib_type}
         PUBLIC_HEADERS ${TLOAT_CORE_PUBLIC_ABI_HEADERS}
 )
 
+if(NOT TLOAT_BUILD_SHARED_LIBS)
+    target_compile_definitions(tloat_core PUBLIC TLOAT_CORE_STATIC)
+endif()
+
 target_include_directories(tloat_core
         PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/abi/private
+        ${CMAKE_CURRENT_SOURCE_DIR}/internal/include
 )
 
 if(WIN32)

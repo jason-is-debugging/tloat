@@ -1,4 +1,5 @@
-//   Copyright (c) 2026-2026 Contributors of Tloat(https://github.com/jason-is-debugging/Tloat)
+//   Copyright (c) 2026-2026 Contributors of
+//   Tloat(https://github.com/jason-is-debugging/Tloat)
 //
 //   Licensed under the Apache License, Version 2.0 (the "License");
 //   you may not use this file except in compliance with the License.
@@ -13,7 +14,8 @@
 //   limitations under the License.
 //
 //   Contributors:
-//   Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
+//   Jason Shen (jason.shen.gm@gmail.com)
+//   (https://github.com/jason-is-debugging)
 //
 //
 
@@ -26,7 +28,6 @@
 #include "../utils/fixed_string.h"
 #include "../utils/logger.h"
 
-
 namespace tloat::core::registry {
 
 /**
@@ -38,13 +39,18 @@ class Registry {
 public:
     using ID = int;
 
+    Registry(const Registry&) = delete;
+    Registry& operator=(const Registry&) = delete;
+
+    Registry(Registry&&) = delete;
+    Registry& operator=(Registry&&) = delete;
+
     static constexpr ID FailedID = std::numeric_limits<ID>::min();
 
     static Registry& get_static_instance() {
         static Registry singleton;
         return singleton;
     }
-
 
     static std::string registry_name() {
         return std::string(std::string_view(Name));
@@ -71,8 +77,8 @@ public:
     EntryMetadata get_metadata(const ID& id) {
         if (id < 0 || id >= this->registered_size_) {
             throw std::invalid_argument(
-                "there is no metadata for this id: " + std::to_string(id) +
-                " in this registry{" + registry_name() + "}");
+                "there is no metadata for this id: " + std::to_string(id)
+                + " in this registry{" + registry_name() + "}");
         }
         return this->registered_metadatas_vec_.at(id);
     }
@@ -81,16 +87,16 @@ public:
         if (this->registry_.contains(name)) {
             return this->registered_ids_.at(name);
         }
-        throw std::invalid_argument(
-            "there is no entry for this name: " + name + " in this registry{"
-            + registry_name() + "}");
+        throw std::invalid_argument("there is no entry for this name: " + name
+                                    + " in this registry{" + registry_name()
+                                    + "}");
     }
 
     EntryName get_name(const ID& id) {
         if (id < 0 || id >= this->registered_size_) {
             throw std::invalid_argument(
-                "there is no metadata for this id: " + std::to_string(id) +
-                " in this registry{" + registry_name() + "}");
+                "there is no metadata for this id: " + std::to_string(id)
+                + " in this registry{" + registry_name() + "}");
         }
         return this->registered_names_vec_.at(id);
     }
@@ -107,4 +113,4 @@ private:
 
     int registered_size_;
 };
-}
+} // namespace tloat::core::registry

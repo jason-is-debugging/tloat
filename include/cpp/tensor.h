@@ -20,3 +20,11 @@
 #pragma once
 
 #include "core/abi_spec.h"
+
+namespace tloat {
+class Tensor {
+private:
+
+
+};
+}

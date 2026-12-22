@@ -17,7 +17,6 @@
 //
 //
 #pragma once
-#pragma once
 
 #include "abi_spec.h"
 
@@ -25,29 +24,34 @@
 extern "C" {
 #endif
 
-typedef unsigned int Tloat_OperatorId;
+typedef int Tloat_OperatorId;
 typedef struct Tloat_Operator_ Tloat_Operator;
 
 typedef struct Tloat_OperatorMetadata_ {
     int version;
     int is_backward_supported;
-    int operator_id;
     int reserved[16];
 } Tloat_OperatorMetadata;
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_register_operator(
-    const char *op_name,
-    Tloat_OperatorMetadata *metadata,
-    Tloat_OperatorId *out_op_id
-);
+    const char* op_name,
+    const Tloat_OperatorMetadata* metadata,
+    Tloat_OperatorId* out_op_id
+    );
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_lookup_operator(const char *op_name, Tloat_OperatorId *out_op_id);
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_operator_name(Tloat_OperatorId op_id, char *out_name, int max_buf_len);
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_lookup_operator(
+    const char* op_name,
+    Tloat_OperatorId* out_op_id);
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_operator_metadata(Tloat_OperatorId op_id, Tloat_OperatorMetadata **out_metadata);
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_operator_name(
+    Tloat_OperatorId op_id,
+    char* out_name,
+    int max_buf_len);
+
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_operator_metadata(
+    Tloat_OperatorId op_id,
+    Tloat_OperatorMetadata* out_metadata);
 
 #ifdef __cplusplus
 }
 #endif
-
-

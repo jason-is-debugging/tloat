@@ -19,19 +19,26 @@
 
 #pragma once
 
-#ifdef _WIN32
-    #ifdef TLOAT_CORE_EXPORTS
-        #define TLOAT_CORE_API __declspec(dllexport)
-    #else
-        #define TLOAT_CORE_API __declspec(dllimport)
-    #endif
+#if defined(_WIN32)
+#if defined(TLOAT_CORE_EXPORTS)
+#define TLOAT_CORE_API __declspec(dllexport)
 #else
-    #define TLOAT_CORE_API
+#define TLOAT_CORE_API __declspec(dllimport)
 #endif
+#elif defined(__GNUC__) || defined(__clang__)
+#define TLOAT_CORE_API __attribute__((visibility("default")))
+#else
+#define TLOAT_CORE_API
+#endif
+
+constexpr int ReturnMessageBufferSize = 1024;
 
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+// the message length is 1 - 1024(including '\0')
+const char* get_message(void);
 
 typedef int Tloat_ReturnCodeT;
 
@@ -45,6 +52,8 @@ typedef int Tloat_ReturnCodeT;
 #define Tloat_Error_Timeout                 ((Tloat_ReturnCodeT)-6)
 #define Tloat_Error_Internal                ((Tloat_ReturnCodeT)-7)
 #define Tloat_Error_ResourceReleased        ((Tloat_ReturnCodeT)-8)
+#define Tloat_Error_NotFound                ((Tloat_ReturnCodeT)-9)
+#define Tloat_Error_OutOfBound              ((Tloat_ReturnCodeT)-10)
 
 #define Tloat_Error_TensorShapeMismatch     ((Tloat_ReturnCodeT)-100)
 #define Tloat_Error_TensorDtypeMismatch     ((Tloat_ReturnCodeT)-101)

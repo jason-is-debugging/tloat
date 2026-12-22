@@ -4,7 +4,7 @@
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
 //
-//      https://www.apache.org/licenses/LICENSE-2.0
+//    https://www.apache.org/licenses/LICENSE-2.0
 //
 // Unless required by applicable law or agreed to in writing, software
 // distributed under the License is distributed on an "AS IS" BASIS,
@@ -18,6 +18,8 @@
 
 #include "core/storage_abi.h"
 
+#include "internal/include/storage_impl.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -27,10 +29,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_storage(
     uint64_t nbytes,
     uint64_t alignment,
     Tloat_Device* device) {
-    (void)storage;
-    (void)nbytes;
-    (void)alignment;
-    (void)device;
+    *storage = new Tloat_Storage;
     return Tloat_Error_NotImplemented;
 }
 

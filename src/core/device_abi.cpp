@@ -4,7 +4,7 @@
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
 //
-//      https://www.apache.org/licenses/LICENSE-2.0
+//    https://www.apache.org/licenses/LICENSE-2.0
 //
 // Unless required by applicable law or agreed to in writing, software
 // distributed under the License is distributed on an "AS IS" BASIS,
@@ -121,8 +121,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_device(
     const Tloat_DeviceTypeId device_type_id,
     const int index) {
     try {
-        auto* new_device = static_cast<Tloat_Device*>(
-            malloc(sizeof(Tloat_Device_)));
+        auto* new_device = new Tloat_Device;
         new_device->device_type_id = device_type_id;
         new_device->device_index = index;
 
@@ -133,23 +132,12 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_device(
         ("Error creating new device: std::bad_alloc triggered with message" +
             std::string(e.what())).c_str());
         return Tloat_Error_AllocationFailed;
-    } catch (std::exception& e) {
-        tloat::core::States::set_message(
-            "Error creating new device: Unknown error");
-        return Tloat_Error_Unknown;
     }
-
 }
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_destroy_device(Tloat_Device* device) {
-    try {
-        free(device);
-        return Tloat_Success;
-    } catch (std::exception& e) {
-        tloat::core::States::set_message(
-            "Error destroying device: Unknown error");
-        return Tloat_Error_Unknown;
-    }
+    delete device;
+    return Tloat_Success;
 }
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_device_type_id(
@@ -194,8 +182,8 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_compare_device(
     // Same pointer (including both null) is equal. Two distinct non-null
     // devices are equal when their type id and index match. A single null
     // pointer is never equal to a non-null device.
-    *out_equal = (lhs == rhs) || (lhs != nullptr && rhs != nullptr &&
-                                  *lhs == *rhs);
+    *out_equal = lhs == rhs || (lhs != nullptr && rhs != nullptr &&
+        *lhs == *rhs);
     return Tloat_Success;
 
 }

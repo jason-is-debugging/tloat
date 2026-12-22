@@ -18,6 +18,7 @@
 //
 
 #pragma once
+#include <string_view>
 
 #if defined(TLOAT_CORE_STATIC)
 #define TLOAT_CORE_API
@@ -34,6 +35,7 @@
 #endif
 
 constexpr int ReturnMessageBufferSize = 1024;
+
 
 #ifdef __cplusplus
 extern "C" {

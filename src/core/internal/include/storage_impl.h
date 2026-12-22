@@ -19,114 +19,136 @@
 #pragma once
 
 #include <atomic>
+#include <cstddef>
+#include <cstdint>
+#include <utility>
 
-#include "device_impl.h"
 #include "core/device_abi.h"
+#include "device_impl.h"
+#include "internal/include/memory/allocator.h"
+#include "internal/include/memory/memory_manager.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-// Tloat_Storage_Block: the underlying memory block with shared reference count.
+// Tloat_Storage_Block owns the underlying allocation and ALL shared state
+// (data pointer, byte size, alignment, device). Both owning storages and
+// views reference a block; views only differ by not holding a reference count.
 struct Tloat_Storage_Block {
     char* pointer = nullptr;
     size_t size = 0;
-    Tloat_Device device = {};
+    uint64_t alignment = 0;
+    Tloat_Device device{};
     std::atomic<int32_t> ref_count{1};
 };
 
-// Tloat_Storage_: storage handle, two modes:
-// 1. owning: points to a Tloat_Storage_Block, manages ref-count
-// 2. view: raw pointer view, does NOT affect ref-count, no ownership
+// Tloat_Storage_ is a handle to a block.
+// - owning handle: owns one reference on block->ref_count
+// - view handle:   borrows block state without changing ref_count
+// Both handle types expose the same read/write/copy semantics; only lifetime
+// management differs.
 struct Tloat_Storage_ {
-    union {
-        Tloat_Storage_Block* block;
-        char* view_ptr;
-    };
+    Tloat_Storage_Block* block = nullptr;
+    bool is_view = false;
 
-    size_t size;
-    Tloat_Device device;
-    bool is_view;
+    Tloat_Storage_() = default;
 
-    // Default constructor: empty handle
-    Tloat_Storage_()
-        : block(nullptr), size(0), device{}, is_view(false) {
-    }
+    Tloat_Storage_(Tloat_Storage_Block* block, bool is_view)
+        : block(block), is_view(is_view) {}
 
-    // Copy constructor: increase ref if owning, just copy pointer if view
     Tloat_Storage_(const Tloat_Storage_& other)
-        : size(other.size), device(other.device), is_view(other.is_view) {
-        if (is_view) {
-            view_ptr = other.view_ptr;
-        } else {
-            block = other.block;
-            if (block != nullptr) {
-                block->ref_count.fetch_add(1, std::memory_order_relaxed);
-            }
-        }
+        : block(other.block), is_view(other.is_view) {
+        add_ref();
     }
 
-    // Move constructor: transfer ownership, source becomes empty
     Tloat_Storage_(Tloat_Storage_&& other) noexcept
-        : size(other.size), device(other.device), is_view(other.is_view) {
-        if (is_view) {
-            view_ptr = other.view_ptr;
-        } else {
-            block = other.block;
-        }
+        : block(other.block), is_view(other.is_view) {
         other.block = nullptr;
-        other.size = 0;
         other.is_view = false;
     }
 
-    // Copy assignment: basic lifecycle behavior inside struct
     Tloat_Storage_& operator=(const Tloat_Storage_& other) {
-        if (this == &other)
+        if (this == &other) {
             return *this;
-        Tloat_Storage_ tmp(other);
-        *this = std::move(tmp);
-        return *this;
-    }
-
-    // Move assignment: swap state, basic lifecycle
-    Tloat_Storage_& operator=(Tloat_Storage_&& other) noexcept {
-        if (this == &other)
-            return *this;
-        std::swap(block, other.block);
-        std::swap(size, other.size);
-        std::swap(device, other.device);
-        std::swap(is_view, other.is_view);
-        return *this;
-    }
-
-    // Destructor: basic release logic inside (BIOS / lifecycle)
-    ~Tloat_Storage_() {
-        // view has no ownership, skip ref counting
-        if (is_view || block == nullptr) {
-            return;
         }
-        if (auto* blk = block;
-            blk->ref_count.fetch_sub(1, std::memory_order_acq_rel) == 1) {
-            delete blk;
+        Tloat_Storage_ tmp(other);
+        swap(tmp);
+        return *this;
+    }
+
+    Tloat_Storage_& operator=(Tloat_Storage_&& other) noexcept {
+        if (this == &other) {
+            return *this;
+        }
+        Tloat_Storage_ tmp(std::move(other));
+        swap(tmp);
+        return *this;
+    }
+
+    ~Tloat_Storage_() {
+        release();
+    }
+
+    void swap(Tloat_Storage_& other) noexcept {
+        std::swap(block, other.block);
+        std::swap(is_view, other.is_view);
+    }
+
+    void reset() noexcept {
+        Tloat_Storage_ empty;
+        swap(empty);
+    }
+
+    [[nodiscard]] char* data() const noexcept {
+        return block != nullptr ? block->pointer : nullptr;
+    }
+
+    [[nodiscard]] size_t size() const noexcept {
+        return block != nullptr ? block->size : 0;
+    }
+
+    [[nodiscard]] uint64_t alignment() const noexcept {
+        return block != nullptr ? block->alignment : 0;
+    }
+
+    [[nodiscard]] Tloat_Device device() const noexcept {
+        return block != nullptr ? block->device : Tloat_Device{};
+    }
+
+private:
+    void add_ref() noexcept {
+        if (!is_view && block != nullptr) {
+            block->ref_count.fetch_add(1, std::memory_order_relaxed);
+        }
+    }
+
+    void release() noexcept {
+        if (!is_view && block != nullptr &&
+            block->ref_count.fetch_sub(1, std::memory_order_acq_rel) == 1) {
+            tloat::core::memory::MemoryManager::deallocate(block->device,
+                                                           block->pointer,
+                                                           static_cast<size_t>(block->alignment));
+            delete block;
         }
     }
 };
-
-// ========== External business functions (outside struct) ==========
-// All complex business logic like allocation, extend, copy are placed here.
-
-// Allocate a new owning storage
-Tloat_Storage_ tloat_storage_allocate(size_t sz, Tloat_Device dev);
-
-// Create a view storage without ref-count impact
-Tloat_Storage_ tloat_storage_make_view(char* ptr, size_t sz, Tloat_Device dev);
-
-// Extend storage: business logic, external function
-bool tloat_storage_extend(Tloat_Storage_& owning_storage, size_t new_size);
-
-// Copy data between storages
-bool tloat_storage_copy(const Tloat_Storage_& src, Tloat_Storage_& dst);
 
 #ifdef __cplusplus
 }
 #endif
+
+namespace tloat::core {
+
+// Allocate a new owning storage
+Tloat_Storage_ tloat_storage_allocate(size_t sz,
+                                      Tloat_Device dev,
+                                      uint64_t alignment);
+
+// Create a view storage without ref-count impact
+Tloat_Storage_ tloat_storage_make_view(const Tloat_Storage_& src);
+
+// Copy data between storages
+bool tloat_storage_copy(const Tloat_Storage_& src, Tloat_Storage_& dst);
+
+}  // namespace tloat::core

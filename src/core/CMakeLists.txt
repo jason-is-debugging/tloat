@@ -25,7 +25,7 @@ endif()
 
 target_include_directories(tloat_core
         PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/internal/include
+        ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
 if(WIN32)

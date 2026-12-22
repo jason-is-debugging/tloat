@@ -4,7 +4,7 @@
 //  you may not use this file except in compliance with the License.
 //  You may obtain a copy of the License at
 //
-//       https://www.apache.org/licenses/LICENSE-2.0
+//     https://www.apache.org/licenses/LICENSE-2.0
 //
 //  Unless required by applicable law or agreed to in writing, software
 //  distributed under the License is distributed on an "AS IS" BASIS,
@@ -23,6 +23,7 @@
 #include <array>
 #include <string>
 
+#include "core/abi_spec.h"
 #include "core/operator_abi.h"
 
 namespace {
@@ -87,10 +88,46 @@ TEST(OperatorAbiTest, RegisteringTheSameNameReturnsTheSameId) {
               first_metadata.is_backward_supported);
 }
 
+TEST(OperatorAbiTest, RegisterRejectsNullInputs) {
+    const std::string name = "t_float_test_operator_null_inputs";
+    const auto metadata = make_metadata(0);
+    Tloat_OperatorId id = 12345;
+
+    EXPECT_EQ(t_abi_register_operator(nullptr, &metadata, &id),
+              Tloat_Error_InputInvalid);
+    EXPECT_EQ(t_abi_register_operator(name.c_str(), nullptr, &id),
+              Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_register_operator(name.c_str(), &metadata, nullptr),
+              Tloat_Error_Nullptr);
+}
+
+TEST(OperatorAbiTest, LookupRejectsNullInputs) {
+    Tloat_OperatorId id = 12345;
+    EXPECT_EQ(t_abi_lookup_operator(nullptr, &id), Tloat_Error_InputInvalid);
+    EXPECT_EQ(t_abi_lookup_operator("anything", nullptr), Tloat_Error_Nullptr);
+}
+
 TEST(OperatorAbiTest, LookupUnknownNameReturnsNotFound) {
     Tloat_OperatorId id = 12345;
     EXPECT_EQ(t_abi_lookup_operator("t_float_test_operator_missing", &id),
               Tloat_Error_NotFound);
+    EXPECT_NE(std::string(get_message()).find("t_float_test_operator_missing"),
+              std::string::npos);
+}
+
+TEST(OperatorAbiTest, GetNameRejectsNullOutputAndInvalidLength) {
+    const std::string name = "t_float_test_operator_name_invalid_args";
+    const auto metadata = make_metadata(0);
+    Tloat_OperatorId id = -1;
+    ASSERT_EQ(t_abi_register_operator(name.c_str(), &metadata, &id),
+              Tloat_Success);
+
+    EXPECT_EQ(t_abi_get_operator_name(id, nullptr, 128), Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_get_operator_name(id, nullptr, 0), Tloat_Error_Nullptr);
+
+    std::array<char, 128> out_name{};
+    EXPECT_EQ(t_abi_get_operator_name(id, out_name.data(), 0),
+              Tloat_Error_InputInvalid);
 }
 
 TEST(OperatorAbiTest, GetNameWithTooSmallBufferReturnsOutOfBound) {
@@ -105,10 +142,16 @@ TEST(OperatorAbiTest, GetNameWithTooSmallBufferReturnsOutOfBound) {
     EXPECT_EQ(t_abi_get_operator_name(id, out_name.data(),
                                       static_cast<int>(out_name.size())),
               Tloat_Error_OutOfBound);
+    EXPECT_NE(std::string(get_message()).find("too small"), std::string::npos);
+}
+
+TEST(OperatorAbiTest, GetMetadataRejectsNullOutput) {
+    EXPECT_EQ(t_abi_get_operator_metadata(-1, nullptr), Tloat_Error_Nullptr);
 }
 
 TEST(OperatorAbiTest, GetMetadataForUnknownIdReturnsNotFound) {
     Tloat_OperatorMetadata metadata{};
     EXPECT_EQ(t_abi_get_operator_metadata(-1, &metadata),
               Tloat_Error_NotFound);
+    EXPECT_NE(std::string(get_message()).find("metadata"), std::string::npos);
 }

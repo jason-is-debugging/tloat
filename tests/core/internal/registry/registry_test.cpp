@@ -4,7 +4,7 @@
 //  you may not use this file except in compliance with the License.
 //  You may obtain a copy of the License at
 //
-//       https://www.apache.org/licenses/LICENSE-2.0
+//     https://www.apache.org/licenses/LICENSE-2.0
 //
 //  Unless required by applicable law or agreed to in writing, software
 //  distributed under the License is distributed on an "AS IS" BASIS,
@@ -19,7 +19,6 @@
 
 #include <gtest/gtest.h>
 
-#include <sstream>
 #include <stdexcept>
 #include <string>
 
@@ -30,27 +29,47 @@ namespace {
 using TestRegistry = tloat::core::registry::Registry<
     "UnitTestRegistry", std::string, int>;
 
-TEST(RegistryTest, RegisterAndLookupEntry) {
+using StaticRegistry = tloat::core::registry::Registry<
+    "StaticRegisterRegistry", std::string, int>;
+
+TloatM_registry_static_register(StaticRegistry, std::string("static_alpha"), 1);
+TloatM_registry_static_register(StaticRegistry, std::string("static_beta"), 2);
+TloatM_registry_static_register(StaticRegistry, std::string("static_alpha"), 99);
+
+TloatM_registry_static_register_fixed(StaticRegistry, "static_gamma", 3);
+
+TloatM_registry_static_register(StaticRegistry, std::string("static_delta"), 4);
+
+TEST(RegistryTest, RegisterOnlyQueuesPendingEntriesUntilFirstUse) {
     auto& registry = TestRegistry::get_static_instance();
-    const auto id = registry.register_single("alpha", 11);
-    EXPECT_EQ(registry.get_id_by_name("alpha"), id);
-    EXPECT_EQ(registry.get_name(id), "alpha");
-    EXPECT_EQ(registry.get_metadata(id), 11);
+    EXPECT_TRUE(registry.register_single("alpha", 11));
+    EXPECT_TRUE(registry.register_single("beta", 12));
+    EXPECT_FALSE(registry.is_registered());
+    EXPECT_EQ(registry.pending_size(), 2);
+    EXPECT_EQ(registry.get_id_by_name("alpha"), 0);
+    EXPECT_TRUE(registry.is_registered());
+    EXPECT_EQ(registry.pending_size(), 0);
+    EXPECT_EQ(registry.get_id_by_name("beta"), 1);
+    EXPECT_EQ(registry.get_name(0), "alpha");
+    EXPECT_EQ(registry.get_metadata(0), 11);
+    EXPECT_EQ(registry.get_metadata("beta"), 12);
 }
 
-TEST(RegistryTest, DuplicateRegistrationKeepsOriginalIdAndMetadata) {
+TEST(RegistryTest, DuplicateRegistrationKeepsOriginalEntry) {
     auto& registry = TestRegistry::get_static_instance();
-    const auto first_id = registry.register_single("beta", 21);
-    const auto second_id = registry.register_single("beta", 22);
+    EXPECT_FALSE(registry.register_single("alpha", 999));
+    EXPECT_EQ(registry.pending_size(), 0);
+    EXPECT_EQ(registry.get_id_by_name("alpha"), 0);
+    EXPECT_EQ(registry.get_metadata(0), 11);
 
-    EXPECT_EQ(second_id, first_id);
-    EXPECT_EQ(registry.get_id_by_name("beta"), first_id);
-    EXPECT_EQ(registry.get_metadata(first_id), 21);
+    EXPECT_FALSE(registry.register_single("alpha", 888));
+    EXPECT_EQ(registry.get_metadata("alpha"), 11);
 }
 
 TEST(RegistryTest, LookupUnknownNameThrows) {
     auto& registry = TestRegistry::get_static_instance();
     EXPECT_THROW(registry.get_id_by_name("missing"), std::invalid_argument);
+    EXPECT_FALSE(registry.contains("missing"));
 }
 
 TEST(RegistryTest, LookupInvalidIdThrows) {
@@ -58,6 +77,41 @@ TEST(RegistryTest, LookupInvalidIdThrows) {
     EXPECT_THROW(registry.get_metadata(-1), std::invalid_argument);
     EXPECT_THROW(registry.get_name(TestRegistry::FailedID),
                  std::invalid_argument);
+    EXPECT_FALSE(registry.contains_id(-1));
+}
+
+TEST(RegistryStaticRegisterTest, MacroQueuesEntriesBeforeFirstUse) {
+    auto& registry = StaticRegistry::get_static_instance();
+    EXPECT_FALSE(registry.is_registered());
+    EXPECT_EQ(registry.pending_size(), 4);
+
+    EXPECT_EQ(registry.get_id_by_name("static_alpha"), 0);
+    EXPECT_EQ(registry.get_id_by_name("static_beta"), 1);
+    EXPECT_EQ(registry.get_id_by_name("static_gamma"), 2);
+    EXPECT_TRUE(registry.is_registered());
+    EXPECT_EQ(registry.pending_size(), 0);
+}
+
+TEST(RegistryStaticRegisterTest, FirstRegistrationWinsForDuplicates) {
+    auto& registry = StaticRegistry::get_static_instance();
+    EXPECT_EQ(registry.get_metadata("static_alpha"), 1);
+}
+
+TEST(RegistryStaticRegisterTest, EntriesQueuedAfterFirstUseAreRegistered) {
+    auto& registry = StaticRegistry::get_static_instance();
+    EXPECT_EQ(registry.get_id_by_name("static_delta"), 3);
+    ASSERT_TRUE(registry.is_registered());
+
+    EXPECT_TRUE(StaticRegistry::register_static(std::string("late"), 7));
+    EXPECT_EQ(registry.pending_size(), 1);
+    EXPECT_EQ(registry.get_id_by_name("late"), 4);
+    EXPECT_EQ(registry.get_metadata("late"), 7);
+    EXPECT_EQ(registry.pending_size(), 0);
+}
+
+TEST(RegistryStaticRegisterTest, FixedMacroRegistersEntry) {
+    auto& registry = StaticRegistry::get_static_instance();
+    EXPECT_EQ(registry.get_metadata("static_delta"), 4);
 }
 
 }  // namespace

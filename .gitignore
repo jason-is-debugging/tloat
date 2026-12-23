@@ -20,7 +20,7 @@ doc/doxygen/latex/
 
 # IDE and Editor files
 .vscode/settings.json
-.idea/
+#.idea/
 *.swp
 *.swo
 *~

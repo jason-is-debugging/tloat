@@ -21,24 +21,24 @@
 
 #include "abi_spec.h"
 
-#ifdef __cplusplus
-extern "C" {
-#endif
+    #ifdef __cplusplus
+    extern "C" {
+    #endif
 
-typedef struct Tloat_TensorShape_ Tloat_TensorShape;
+    typedef struct Tloat_TensorShape_ Tloat_TensorShape;
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_tensor_shape(Tloat_TensorShape **shape, int size);
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_destroy_tensor_shape(const Tloat_TensorShape *shape);
+    Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_tensor_shape(Tloat_TensorShape **shape, int size);
+    Tloat_ReturnCodeT TLOAT_CORE_API t_abi_destroy_tensor_shape(const Tloat_TensorShape *shape);
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_tensor_shape_from_data(Tloat_TensorShape **shape, int size, const int *shapes);
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_broadcast_tensor_shape(const Tloat_TensorShape *src1, const Tloat_TensorShape *src2, Tloat_TensorShape *dst);
+    Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_tensor_shape_from_data(Tloat_TensorShape **shape, int size, const int *shapes);
+    Tloat_ReturnCodeT TLOAT_CORE_API t_abi_broadcast_tensor_shape(const Tloat_TensorShape *src1, const Tloat_TensorShape *src2, Tloat_TensorShape *dst);
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_tensor_shape_dims(const Tloat_TensorShape *shape, int *out_ndim);
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_tensor_shape_data(const Tloat_TensorShape *shape, int *out_dims, int max_size);
+    Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_tensor_shape_dims(const Tloat_TensorShape *shape, int *out_ndim);
+    Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_tensor_shape_data(const Tloat_TensorShape *shape, int *out_dims, int max_size);
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_set_tensor_shape_dim(Tloat_TensorShape *shape, int idx, int dim_value);
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_compare_tensor_shape(const Tloat_TensorShape *lhs, const Tloat_TensorShape *rhs, int *out_equal);
+    Tloat_ReturnCodeT TLOAT_CORE_API t_abi_set_tensor_shape_dim(Tloat_TensorShape *shape, int idx, int dim_value);
+    Tloat_ReturnCodeT TLOAT_CORE_API t_abi_compare_tensor_shape(const Tloat_TensorShape *lhs, const Tloat_TensorShape *rhs, int *out_equal);
 
-#ifdef __cplusplus
-}
-#endif
+    #ifdef __cplusplus
+    }
+    #endif

@@ -25,17 +25,17 @@ using device_registry = Registry<
     "TloatDeviceRegistry", std::string, Tloat_DeviceTypeMetadata>;
 
 TloatM_registry_static_register(device_registry,
-                                std::string(DeviceName_CPU),
+                                std::string(constants::DeviceName_CPU),
                                 {1,
                                 {0}});
 
 TloatM_registry_static_register(device_registry,
-                                std::string(DeviceName_GPU),
+                                std::string(constants::DeviceName_GPU),
                                 {1,
                                 {0}});
 
 TloatM_registry_static_register(device_registry,
-                                std::string(DeviceName_Vectorize),
+                                std::string(constants::DeviceName_Vectorize),
                                 {1,
                                 {0}});
 

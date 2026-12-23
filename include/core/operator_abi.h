@@ -27,9 +27,13 @@ extern "C" {
 typedef int Tloat_OperatorId;
 typedef struct Tloat_Operator_ Tloat_Operator;
 
+
 typedef struct Tloat_OperatorMetadata_ {
     int version;
     int is_backward_supported;
+    int rank;
+    int type;
+
     int reserved[16];
 } Tloat_OperatorMetadata;
 

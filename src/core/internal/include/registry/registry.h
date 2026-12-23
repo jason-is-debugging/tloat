@@ -1,4 +1,5 @@
-// Copyright (c) 2026-2026 Contributors of Tloat(https://github.com/jason-is-debugging/Tloat)
+// Copyright (c) 2026-2026 Contributors of
+// Tloat(https://github.com/jason-is-debugging/Tloat)
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -93,8 +94,7 @@ public:
     template <utils::fixed_string StaticName>
     static bool register_static(const EntryMetadata& metadata) {
         return get_static_instance().register_single(
-            EntryName(std::string_view(StaticName)),
-            metadata);
+            EntryName(std::string_view(StaticName)), metadata);
     }
 
     [[nodiscard]] bool is_registered() const noexcept {
@@ -156,9 +156,9 @@ public:
         ensure_registered();
         const auto it = name_to_id_.find(name);
         if (it == name_to_id_.end()) {
-            throw std::invalid_argument("there is no entry for name: " + name +
-                " in this registry{" + registry_name() +
-                "}");
+            throw std::invalid_argument("there is no entry for name: " + name
+                                        + " in this registry{" + registry_name()
+                                        + "}");
         }
         return it->second;
     }
@@ -175,8 +175,8 @@ private:
     void ensure_valid_id(const ID& id) const {
         if (id < 0 || static_cast<std::size_t>(id) >= names_.size()) {
             throw std::invalid_argument(
-                "there is no entry for id: " + std::to_string(id) +
-                " in this registry{" + registry_name() + "}");
+                "there is no entry for id: " + std::to_string(id)
+                + " in this registry{" + registry_name() + "}");
         }
     }
 
@@ -203,18 +203,19 @@ private:
 // Both macros queue the entry into the registry's pending list during static
 // initialization; the actual ID assignment still happens lazily on first use.
 // Entries are deduplicated (first wins).
+
 #define TloatM_registry_concat_impl(a, b) a##b
 #define TloatM_registry_concat(a, b) TloatM_registry_concat_impl(a, b)
 
-#define TloatM_registry_static_register_impl(RegistryType, entry_name, ...)           \
-    [[maybe_unused]] inline const bool TloatM_registry_concat(                   \
+#define TloatM_registry_static_register_impl(RegistryType, entry_name, ...)    \
+    [[maybe_unused]] inline const bool TloatM_registry_concat(                 \
         tloat_registry_static_register_, __LINE__) =                           \
         RegistryType::register_static((entry_name), __VA_ARGS__)
 
-#define TloatM_registry_static_register(RegistryType, entry_name, ...)          \
-     TloatM_registry_static_register_impl(RegistryType, entry_name, __VA_ARGS__)
+#define TloatM_registry_static_register(RegistryType, entry_name, ...)         \
+    TloatM_registry_static_register_impl(RegistryType, entry_name, __VA_ARGS__)
 
-#define TloatM_registry_static_register_fixed(RegistryType, static_name, ...)   \
-    [[maybe_unused]] inline const bool M_TloatRegistryConcat(                   \
+#define TloatM_registry_static_register_fixed(RegistryType, static_name, ...)  \
+    [[maybe_unused]] inline const bool M_TloatRegistryConcat(                  \
         tloat_registry_static_register_, __LINE__) =                           \
         RegistryType::template register_static<static_name>(__VA_ARGS__)

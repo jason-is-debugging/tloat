@@ -24,35 +24,29 @@
 
 #include "internal/include/states.h"
 #include "internal/include/tensor_stride_impl.h"
+#include "internal/include/utils/error.h"
+
+namespace {
+
+using stride_type = Tloat_TensorStride::stride_type;
+using tloat::core::utils::fits_in_int;
+using tloat::core::utils::set_error;
+
+} // namespace
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-namespace {
-
-void set_tensor_stride_error(const char* message) {
-    tloat::core::States::set_message(message);
-}
-
-using stride_type = Tloat_TensorStride::stride_type;
-
-bool fits_in_int_stride(const stride_type value) {
-    return value >= std::numeric_limits<int>::min() &&
-           value <= std::numeric_limits<int>::max();
-}
-
-} // namespace
-
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_tensor_stride(
     Tloat_TensorStride** stride,
     const int size) {
     if (stride == nullptr) {
-        set_tensor_stride_error("the output tensor stride of creation is nullptr");
+        set_error("the output tensor stride of creation is nullptr");
         return Tloat_Error_Nullptr;
     }
     if (size < 0) {
-        set_tensor_stride_error("the size of tensor stride must not be negative");
+        set_error("the size of tensor stride must not be negative");
         return Tloat_Error_InputInvalid;
     }
 
@@ -62,7 +56,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_tensor_stride(
         *stride = new_stride;
         return Tloat_Success;
     } catch (const std::bad_alloc&) {
-        set_tensor_stride_error("failed to allocate tensor stride");
+        set_error("failed to allocate tensor stride");
         return Tloat_Error_AllocationFailed;
     }
 }
@@ -78,15 +72,15 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_tensor_stride_from_data(
     const int size,
     const int* strides) {
     if (stride == nullptr) {
-        set_tensor_stride_error("the output tensor stride of creation is nullptr");
+        set_error("the output tensor stride of creation is nullptr");
         return Tloat_Error_Nullptr;
     }
     if (size < 0) {
-        set_tensor_stride_error("the size of tensor stride must not be negative");
+        set_error("the size of tensor stride must not be negative");
         return Tloat_Error_InputInvalid;
     }
     if (size > 0 && strides == nullptr) {
-        set_tensor_stride_error("the input strides of tensor stride are nullptr");
+        set_error("the input strides of tensor stride are nullptr");
         return Tloat_Error_Nullptr;
     }
 
@@ -99,7 +93,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_tensor_stride_from_data(
         *stride = new_stride;
         return Tloat_Success;
     } catch (const std::bad_alloc&) {
-        set_tensor_stride_error("failed to allocate tensor stride");
+        set_error("failed to allocate tensor stride");
         return Tloat_Error_AllocationFailed;
     }
 }
@@ -108,17 +102,17 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_tensor_stride_ndim(
     const Tloat_TensorStride* stride,
     int* out_ndim) {
     if (stride == nullptr) {
-        set_tensor_stride_error("the tensor stride to read is nullptr");
+        set_error("the tensor stride to read is nullptr");
         return Tloat_Error_Nullptr;
     }
     if (out_ndim == nullptr) {
-        set_tensor_stride_error("the output ndim of tensor stride is nullptr");
+        set_error("the output ndim of tensor stride is nullptr");
         return Tloat_Error_Nullptr;
     }
 
     const auto ndim = stride->strides.size();
     if (ndim > static_cast<std::size_t>(std::numeric_limits<int>::max())) {
-        set_tensor_stride_error("the ndim of tensor stride overflows int");
+        set_error("the ndim of tensor stride overflows int");
         return Tloat_Error_OutOfBound;
     }
     *out_ndim = static_cast<int>(ndim);
@@ -130,27 +124,27 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_tensor_stride_data(
     int* out_strides,
     const int max_size) {
     if (stride == nullptr) {
-        set_tensor_stride_error("the tensor stride to read is nullptr");
+        set_error("the tensor stride to read is nullptr");
         return Tloat_Error_Nullptr;
     }
     if (out_strides == nullptr) {
-        set_tensor_stride_error("the output strides of tensor stride are nullptr");
+        set_error("the output strides of tensor stride are nullptr");
         return Tloat_Error_Nullptr;
     }
     if (max_size <= 0) {
-        set_tensor_stride_error(
+        set_error(
             "the output strides buffer size must be positive");
         return Tloat_Error_InputInvalid;
     }
     if (stride->strides.size() > static_cast<std::size_t>(max_size)) {
-        set_tensor_stride_error(
+        set_error(
             "the output strides buffer is too small for the stride");
         return Tloat_Error_OutOfBound;
     }
 
     for (std::size_t i = 0; i < stride->strides.size(); ++i) {
-        if (!fits_in_int_stride(stride->strides[i])) {
-            set_tensor_stride_error("a stride value overflows int");
+        if (!fits_in_int(stride->strides[i])) {
+            set_error("a stride value overflows int");
             return Tloat_Error_OutOfBound;
         }
         out_strides[i] = static_cast<int>(stride->strides[i]);
@@ -163,11 +157,11 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_set_tensor_stride_dim(
     const int idx,
     const int stride_value) {
     if (stride == nullptr) {
-        set_tensor_stride_error("the tensor stride to modify is nullptr");
+        set_error("the tensor stride to modify is nullptr");
         return Tloat_Error_Nullptr;
     }
     if (idx < 0 || static_cast<std::size_t>(idx) >= stride->strides.size()) {
-        set_tensor_stride_error(
+        set_error(
             "the stride index is out of the tensor stride range");
         return Tloat_Error_OutOfBound;
     }
@@ -182,12 +176,12 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_compare_tensor_stride(
     const Tloat_TensorStride* rhs,
     int* out_equal) {
     if (out_equal == nullptr) {
-        set_tensor_stride_error(
+        set_error(
             "the output equal result while comparing tensor stride is nullptr");
         return Tloat_Error_Nullptr;
     }
     if (lhs == nullptr || rhs == nullptr) {
-        set_tensor_stride_error("the tensor stride to compare is nullptr");
+        set_error("the tensor stride to compare is nullptr");
         return Tloat_Error_Nullptr;
     }
 

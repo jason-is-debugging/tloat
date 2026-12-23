@@ -37,7 +37,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_storage(
     uint64_t alignment,
     const Tloat_Device* device);
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_destroy_storage(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_destroy(
     const Tloat_Storage* storage);
 
 

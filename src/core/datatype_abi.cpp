@@ -25,8 +25,10 @@
 
 #include "internal/include/registry/registry_types.h"
 #include "internal/include/states.h"
+#include "internal/include/utils/error.h"
 
 using datatype_registry = tloat::core::registry::datatype_registry;
+using tloat::core::utils::set_error;
 
 static_assert(std::is_integral_v<Tloat_DataTypeId>,
               "the ABI DataType Id must be an integral type");
@@ -35,19 +37,19 @@ static_assert(sizeof(datatype_registry::ID) == sizeof(Tloat_DataTypeId),
               "the ID of Registry is not same size with ABI DataType Id "
               "definition");
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 namespace {
 
 void set_datatype_not_found_message(const char* kind, const Tloat_DataTypeId id) {
-    tloat::core::States::set_message(
-    ("There is no " + std::string(kind) + " for datatype id: " +
-        std::to_string(id)).c_str());
+    set_error(
+        ("There is no " + std::string(kind) + " for datatype id: " +
+            std::to_string(id)).c_str());
 }
 
 } // namespace
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_register_datatype(
     const char* name,
@@ -55,12 +57,12 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_register_datatype(
     const Tloat_DataTypeMetadata metadata,
     Tloat_DataTypeId* out_dtype_id) {
     if (name == nullptr) {
-        tloat::core::States::set_message(
+        set_error(
             "can not register a datatype with a null name");
         return Tloat_Error_InputInvalid;
     }
     if (out_dtype_id == nullptr) {
-        tloat::core::States::set_message(
+        set_error(
             "the output datatype id of registration is nullptr");
         return Tloat_Error_Nullptr;
     }
@@ -77,12 +79,12 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_lookup_datatype(
     const char* name,
     Tloat_DataTypeId* out_dtype_id) {
     if (name == nullptr) {
-        tloat::core::States::set_message(
+        set_error(
             "can not look up a datatype with a null name");
         return Tloat_Error_InputInvalid;
     }
     if (out_dtype_id == nullptr) {
-        tloat::core::States::set_message(
+        set_error(
             "the output datatype id of lookup is nullptr");
         return Tloat_Error_Nullptr;
     }
@@ -91,7 +93,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_lookup_datatype(
         *out_dtype_id = datatype_registry::get_static_instance().get_id_by_name(name);
         return Tloat_Success;
     } catch (std::invalid_argument&) {
-        tloat::core::States::set_message(
+        set_error(
             ("there is no datatype with name: " + std::string(name)).c_str());
         return Tloat_Error_NotFound;
     }
@@ -101,7 +103,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_datatype_bytes(
     const Tloat_DataTypeId dtype_id,
     int* out_bytes) {
     if (out_bytes == nullptr) {
-        tloat::core::States::set_message(
+        set_error(
             "the output bytes of datatype is nullptr");
         return Tloat_Error_Nullptr;
     }
@@ -123,12 +125,12 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_datatype_name(
     char* out_buf,
     const int max_buf_len) {
     if (out_buf == nullptr) {
-        tloat::core::States::set_message(
+        set_error(
             "the output name buffer of datatype is nullptr");
         return Tloat_Error_Nullptr;
     }
     if (max_buf_len <= 0) {
-        tloat::core::States::set_message(
+        set_error(
             "the output name buffer length of datatype must be positive");
         return Tloat_Error_InputInvalid;
     }
@@ -137,7 +139,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_datatype_name(
         const auto& name = datatype_registry::get_static_instance().get_name(
             static_cast<datatype_registry::ID>(dtype_id));
         if (name.size() + 1 > static_cast<std::size_t>(max_buf_len)) {
-            tloat::core::States::set_message(
+            set_error(
                 "the output name buffer is too small for the datatype name");
             return Tloat_Error_OutOfBound;
         }
@@ -154,7 +156,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_datatype_metadata(
     const Tloat_DataTypeId dtype_id,
     Tloat_DataTypeMetadata* out_metadata) {
     if (out_metadata == nullptr) {
-        tloat::core::States::set_message(
+        set_error(
             "the output metadata of datatype is nullptr");
         return Tloat_Error_Nullptr;
     }
@@ -173,7 +175,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_promotion_rank(
     const Tloat_DataTypeId dtype_id,
     Tloat_DataTypeRank* out_rank) {
     if (out_rank == nullptr) {
-        tloat::core::States::set_message(
+        set_error(
             "the output promotion rank of datatype is nullptr");
         return Tloat_Error_Nullptr;
     }

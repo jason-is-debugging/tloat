@@ -69,7 +69,7 @@ TEST_F(StorageAbiTest, CreateStorageExposesSizeDeviceAndData) {
     ASSERT_EQ(t_abi_storage_get_data(storage, &data), Tloat_Success);
     EXPECT_NE(data, nullptr);
 
-    EXPECT_EQ(t_abi_destroy_storage(storage), Tloat_Success);
+    EXPECT_EQ(t_abi_storage_destroy(storage), Tloat_Success);
 }
 
 TEST_F(StorageAbiTest, CreateStorageRejectsNullAndInvalidArguments) {
@@ -106,7 +106,7 @@ TEST_F(StorageAbiTest, GetFunctionsRejectNullArguments) {
               Tloat_Error_Nullptr);
     EXPECT_EQ(t_abi_storage_get_device(storage, nullptr),
               Tloat_Error_Nullptr);
-    EXPECT_EQ(t_abi_destroy_storage(storage), Tloat_Success);
+    EXPECT_EQ(t_abi_storage_destroy(storage), Tloat_Success);
 }
 
 TEST_F(StorageAbiTest, CopyFromAndToHostRoundTripsData) {
@@ -122,7 +122,7 @@ TEST_F(StorageAbiTest, CopyFromAndToHostRoundTripsData) {
               Tloat_Success);
     EXPECT_EQ(std::string(out.data(), payload.size()), payload);
 
-    EXPECT_EQ(t_abi_destroy_storage(storage), Tloat_Success);
+    EXPECT_EQ(t_abi_storage_destroy(storage), Tloat_Success);
 }
 
 TEST_F(StorageAbiTest, CopyFromHostRejectsNullAndOutOfBound) {
@@ -137,7 +137,7 @@ TEST_F(StorageAbiTest, CopyFromHostRejectsNullAndOutOfBound) {
     EXPECT_EQ(t_abi_storage_copy_from_host(storage, data, 9),
               Tloat_Error_OutOfBound);
 
-    EXPECT_EQ(t_abi_destroy_storage(storage), Tloat_Success);
+    EXPECT_EQ(t_abi_storage_destroy(storage), Tloat_Success);
 }
 
 TEST_F(StorageAbiTest, CopyToHostRejectsNullAndOutOfBound) {
@@ -151,7 +151,7 @@ TEST_F(StorageAbiTest, CopyToHostRejectsNullAndOutOfBound) {
     EXPECT_EQ(t_abi_storage_copy_to_host(storage, out.data(), 9),
               Tloat_Error_OutOfBound);
 
-    EXPECT_EQ(t_abi_destroy_storage(storage), Tloat_Success);
+    EXPECT_EQ(t_abi_storage_destroy(storage), Tloat_Success);
 }
 
 TEST_F(StorageAbiTest, StorageToStorageCopyRespectsSizes) {
@@ -174,9 +174,9 @@ TEST_F(StorageAbiTest, StorageToStorageCopyRespectsSizes) {
     EXPECT_EQ(t_abi_storage_copy_to(nullptr, src), Tloat_Error_Nullptr);
     EXPECT_EQ(t_abi_storage_copy_to(dst, nullptr), Tloat_Error_Nullptr);
 
-    EXPECT_EQ(t_abi_destroy_storage(src), Tloat_Success);
-    EXPECT_EQ(t_abi_destroy_storage(dst), Tloat_Success);
-    EXPECT_EQ(t_abi_destroy_storage(small), Tloat_Success);
+    EXPECT_EQ(t_abi_storage_destroy(src), Tloat_Success);
+    EXPECT_EQ(t_abi_storage_destroy(dst), Tloat_Success);
+    EXPECT_EQ(t_abi_storage_destroy(small), Tloat_Success);
 }
 
 TEST_F(StorageAbiTest, ViewSharesBlockAndCanReadAndWrite) {
@@ -197,8 +197,8 @@ TEST_F(StorageAbiTest, ViewSharesBlockAndCanReadAndWrite) {
     ASSERT_EQ(t_abi_storage_get_byte_size(view, &size), Tloat_Success);
     EXPECT_EQ(size, 16u);
 
-    EXPECT_EQ(t_abi_destroy_storage(view), Tloat_Success);
-    EXPECT_EQ(t_abi_destroy_storage(owner), Tloat_Success);
+    EXPECT_EQ(t_abi_storage_destroy(view), Tloat_Success);
+    EXPECT_EQ(t_abi_storage_destroy(owner), Tloat_Success);
 }
 
 TEST_F(StorageAbiTest, CreateViewRejectsNullArguments) {
@@ -209,5 +209,5 @@ TEST_F(StorageAbiTest, CreateViewRejectsNullArguments) {
     EXPECT_EQ(t_abi_storage_create_view(view, nullptr), Tloat_Error_Nullptr);
 
     delete view;
-    EXPECT_EQ(t_abi_destroy_storage(owner), Tloat_Success);
+    EXPECT_EQ(t_abi_storage_destroy(owner), Tloat_Success);
 }

@@ -28,7 +28,7 @@
     typedef struct Tloat_TensorShape_ Tloat_TensorShape;
 
     Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_tensor_shape(Tloat_TensorShape **shape, int size);
-    Tloat_ReturnCodeT TLOAT_CORE_API t_abi_destroy_tensor_shape(const Tloat_TensorShape *shape);
+    Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_destroy(const Tloat_TensorShape *shape);
 
     Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_tensor_shape_from_data(Tloat_TensorShape **shape, int size, const int *shapes);
     Tloat_ReturnCodeT TLOAT_CORE_API t_abi_broadcast_tensor_shape(const Tloat_TensorShape *src1, const Tloat_TensorShape *src2, Tloat_TensorShape *dst);

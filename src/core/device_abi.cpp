@@ -21,8 +21,10 @@
 #include "internal/include/states.h"
 #include "internal/include/device_impl.h"
 #include "internal/include/registry/registry_types.h"
+#include "internal/include/utils/error.h"
 
 using device_registry = tloat::core::registry::device_registry;
+using tloat::core::utils::set_error;
 
 static_assert(std::is_same_v<device_registry::ID, Tloat_DeviceTypeId>,
               "the ID of Registry is not same with ABI Operator Id definition");
@@ -37,7 +39,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_register_device_type(
     Tloat_DeviceTypeId* out_device_type_id
     ) {
     if (name == nullptr) {
-        tloat::core::States::set_message(
+        set_error(
             "can not register a device for a null name");
         return Tloat_Error_InputInvalid;
     }
@@ -58,12 +60,12 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_lookup_device_type(
             get_id_by_name(name);
         return Tloat_Success;
     } catch (std::invalid_argument&) {
-        tloat::core::States::set_message(
+        set_error(
             ("there is no such device with name: " + std::string(name)).
             c_str());
         return Tloat_Error_NotFound;
     } catch (std::exception&) {
-        tloat::core::States::set_message("Unknown error detected");
+        set_error("Unknown error detected");
         return Tloat_Error_Unknown;
     }
 }
@@ -78,7 +80,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_device_type_name(
                 device_type_id);
         if (device_type_name.length() > max_buf_len - 1) {
             // '\0' takes one
-            tloat::core::States::set_message(
+            set_error(
                 "The deivce typename is too long to fit output buffer");
             return Tloat_Error_OutOfBound;
         }
@@ -86,12 +88,12 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_device_type_name(
         out_buf[device_type_name.length()] = '\0';
         return Tloat_Success;
     } catch (std::invalid_argument&) {
-        tloat::core::States::set_message(
+        set_error(
         ("there is no such device with id: " + std::to_string(
             device_type_id)).c_str());
         return Tloat_Error_NotFound;
     } catch (std::exception&) {
-        tloat::core::States::set_message("Unknown error detected");
+        set_error("Unknown error detected");
         return Tloat_Error_Unknown;
     }
 }
@@ -105,12 +107,12 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_device_type_metadata(
         *out_metadata = device_type_metadata;
         return Tloat_Success;
     } catch (std::invalid_argument&) {
-        tloat::core::States::set_message(
+        set_error(
         ("there is no such device with id: " + std::to_string(
             device_type_id)).c_str());
         return Tloat_Error_NotFound;
     } catch (std::exception&) {
-        tloat::core::States::set_message("Unknown error detected");
+        set_error("Unknown error detected");
         return Tloat_Error_Unknown;
     }
 }
@@ -127,7 +129,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_device(
         *device = new_device;
         return Tloat_Success;
     } catch (std::bad_alloc& e) {
-        tloat::core::States::set_message(
+        set_error(
         ("Error creating new device: std::bad_alloc triggered with message" +
             std::string(e.what())).c_str());
         return Tloat_Error_AllocationFailed;
@@ -143,7 +145,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_device_type_id(
     const Tloat_Device* device,
     Tloat_DeviceTypeId* out_device_type_id) {
     if (!device) {
-        tloat::core::States::set_message(
+        set_error(
             "Error while get device type id: input a null pointer");
         return Tloat_Error_Nullptr;
     }
@@ -155,12 +157,12 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_device_index(
     const Tloat_Device* device,
     int* out_index) {
     if (!device) {
-        tloat::core::States::set_message(
+        set_error(
             "Error while get device index: input a null device");
         return Tloat_Error_Nullptr;
     }
     if (out_index == nullptr) {
-        tloat::core::States::set_message(
+        set_error(
             "The output index while getting device index is nullptr");
         return Tloat_Error_Nullptr;
     }
@@ -174,7 +176,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_compare_device(
     int* out_equal) {
 
     if (out_equal == nullptr) {
-        tloat::core::States::set_message(
+        set_error(
             "The output equal result while comparing device is nullptr");
         return Tloat_Error_Nullptr;
     }

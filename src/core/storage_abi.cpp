@@ -23,22 +23,21 @@
 #include "internal/include/memory/memory_manager.h"
 #include "internal/include/states.h"
 #include "internal/include/storage_impl.h"
-
-#ifdef __cplusplus
-extern "C" {
-#endif
+#include "internal/include/utils/error.h"
 
 namespace {
 
-void set_error(const char* message) {
-    tloat::core::States::set_message(message);
-}
+using tloat::core::utils::set_error;
 
 const Tloat_Storage_Block* block_of(const Tloat_Storage* storage) {
     return storage != nullptr ? storage->block : nullptr;
 }
 
 }  // namespace
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_storage(
     Tloat_Storage** storage,
@@ -68,7 +67,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_storage(
     }
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_destroy_storage(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_destroy(
     const Tloat_Storage* storage) {
     delete storage;
     return Tloat_Success;

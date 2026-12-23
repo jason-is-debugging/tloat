@@ -19,12 +19,9 @@
 
 #include "core/constants.h"
 #include "core/operator_abi.h"
-#include "internal/include/registry/registry.h"
+#include "internal/include/registry/registry_types.h"
 
 namespace tloat::core::registry {
-
-using operator_registry =
-    Registry<"OperatorRegistry", std::string, Tloat_OperatorMetadata>;
 
 // --------------------------- Basic Arithmetic ---------------------------
 TloatM_registry_static_register(operator_registry,

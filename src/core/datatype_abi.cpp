@@ -23,11 +23,10 @@
 #include <string>
 #include <type_traits>
 
-#include "internal/include/registry/registry.h"
+#include "internal/include/registry/registry_types.h"
 #include "internal/include/states.h"
 
-using datatype_registry = tloat::core::registry::Registry<
-    "DataTypeRegister", std::string, Tloat_DataTypeMetadata>;
+using datatype_registry = tloat::core::registry::datatype_registry;
 
 static_assert(std::is_integral_v<Tloat_DataTypeId>,
               "the ABI DataType Id must be an integral type");

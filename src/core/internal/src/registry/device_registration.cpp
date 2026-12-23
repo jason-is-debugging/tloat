@@ -18,11 +18,9 @@
 
 #include "core/constants.h"
 #include "core/device_abi.h"
-#include "internal/include/registry/registry.h"
+#include "internal/include/registry/registry_types.h"
 
 namespace tloat::core::registry {
-using device_registry = Registry<
-    "TloatDeviceRegistry", std::string, Tloat_DeviceTypeMetadata>;
 
 TloatM_registry_static_register(device_registry,
                                 std::string(constants::DeviceName_CPU),

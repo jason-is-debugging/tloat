@@ -19,11 +19,10 @@
 
 #include "core/operator_abi.h"
 
-#include "internal/include/registry/registry.h"
+#include "internal/include/registry/registry_types.h"
 #include "internal/include/states.h"
 
-using operator_registry = tloat::core::registry::Registry<
-    "OperatorRegister", std::string, Tloat_OperatorMetadata>;
+using operator_registry = tloat::core::registry::operator_registry;
 
 static_assert(std::is_same_v<operator_registry::ID, Tloat_OperatorId>,
               "the ID of Registry is not same with ABI Operator Id definition");

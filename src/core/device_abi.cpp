@@ -20,10 +20,9 @@
 
 #include "internal/include/states.h"
 #include "internal/include/device_impl.h"
-#include "internal/include/registry/registry.h"
+#include "internal/include/registry/registry_types.h"
 
-using device_registry = tloat::core::registry::Registry<
-    "DeviceRegister", std::string, Tloat_DeviceTypeMetadata>;
+using device_registry = tloat::core::registry::device_registry;
 
 static_assert(std::is_same_v<device_registry::ID, Tloat_DeviceTypeId>,
               "the ID of Registry is not same with ABI Operator Id definition");

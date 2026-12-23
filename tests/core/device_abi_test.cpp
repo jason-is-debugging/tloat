@@ -22,8 +22,10 @@
 #include <array>
 #include <gtest/gtest.h>
 #include <string>
+#include <string_view>
 
 #include "core/abi_spec.h"
+#include "core/constants.h"
 #include "core/device_abi.h"
 #include "internal/include/device_impl.h"
 
@@ -37,6 +39,86 @@ Tloat_DeviceTypeMetadata MakeDeviceTypeMetadata(const int version) {
 }
 
 } // namespace
+
+// The device types below are queued at static initialization time by
+// device_registration.cpp; these tests check the runtime behavior of that
+// registration through the public ABI.
+TEST(DeviceStaticRegistrationTest, BuiltinDeviceTypesAreLookupable) {
+    const std::array<std::string_view, 3> builtin_names = {
+        tloat::core::constants::DeviceName_CPU,
+        tloat::core::constants::DeviceName_GPU,
+        tloat::core::constants::DeviceName_Vectorize,
+    };
+
+    for (const auto& name : builtin_names) {
+        Tloat_DeviceTypeId id = -1;
+        ASSERT_EQ(t_abi_lookup_device_type(std::string(name).c_str(), &id),
+                  Tloat_Success)
+            << "builtin device type not registered: " << name;
+        EXPECT_GE(id, 0);
+    }
+}
+
+TEST(DeviceStaticRegistrationTest, BuiltinDeviceTypeIdsAreUnique) {
+    Tloat_DeviceTypeId cpu_id = -1;
+    Tloat_DeviceTypeId gpu_id = -1;
+    Tloat_DeviceTypeId vectorize_id = -1;
+    ASSERT_EQ(t_abi_lookup_device_type(
+                  std::string(tloat::core::constants::DeviceName_CPU).c_str(),
+                  &cpu_id),
+              Tloat_Success);
+    ASSERT_EQ(t_abi_lookup_device_type(
+                  std::string(tloat::core::constants::DeviceName_GPU).c_str(),
+                  &gpu_id),
+              Tloat_Success);
+    ASSERT_EQ(t_abi_lookup_device_type(
+                  std::string(tloat::core::constants::DeviceName_Vectorize)
+                      .c_str(),
+                  &vectorize_id),
+              Tloat_Success);
+
+    EXPECT_NE(cpu_id, gpu_id);
+    EXPECT_NE(cpu_id, vectorize_id);
+    EXPECT_NE(gpu_id, vectorize_id);
+}
+
+TEST(DeviceStaticRegistrationTest, BuiltinDeviceTypeNameRoundTrip) {
+    Tloat_DeviceTypeId id = -1;
+    ASSERT_EQ(t_abi_lookup_device_type(
+                  std::string(tloat::core::constants::DeviceName_CPU).c_str(),
+                  &id),
+              Tloat_Success);
+
+    std::array<char, 128> out_name{};
+    ASSERT_EQ(t_abi_get_device_type_name(
+                  id, out_name.data(), out_name.size()),
+              Tloat_Success);
+    EXPECT_STREQ(out_name.data(),
+                 std::string(tloat::core::constants::DeviceName_CPU).c_str());
+}
+
+TEST(DeviceStaticRegistrationTest, BuiltinDeviceTypeMetadataIsAvailable) {
+    Tloat_DeviceTypeId id = -1;
+    ASSERT_EQ(t_abi_lookup_device_type(
+                  std::string(tloat::core::constants::DeviceName_GPU).c_str(),
+                  &id),
+              Tloat_Success);
+
+    Tloat_DeviceTypeMetadata metadata{};
+    ASSERT_EQ(t_abi_get_device_type_metadata(id, &metadata), Tloat_Success);
+    EXPECT_EQ(metadata.version, 1);
+}
+
+TEST(DeviceStaticRegistrationTest, LookupIsStableAcrossCalls) {
+    const auto name = std::string(tloat::core::constants::DeviceName_CPU);
+    Tloat_DeviceTypeId first_id = -1;
+    Tloat_DeviceTypeId second_id = -1;
+    ASSERT_EQ(t_abi_lookup_device_type(name.c_str(), &first_id),
+              Tloat_Success);
+    ASSERT_EQ(t_abi_lookup_device_type(name.c_str(), &second_id),
+              Tloat_Success);
+    EXPECT_EQ(first_id, second_id);
+}
 
 TEST(DeviceAbiTest, RegisterLookupAndRoundTripDeviceType) {
     const std::string name = "t_float_test_device_register_round_trip";

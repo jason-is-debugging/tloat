@@ -24,6 +24,7 @@
 #include <string>
 
 #include "core/abi_spec.h"
+#include "core/constants.h"
 #include "core/operator_abi.h"
 
 namespace {
@@ -154,4 +155,30 @@ TEST(OperatorAbiTest, GetMetadataForUnknownIdReturnsNotFound) {
     EXPECT_EQ(t_abi_get_operator_metadata(-1, &metadata),
               Tloat_Error_NotFound);
     EXPECT_NE(std::string(get_message()).find("metadata"), std::string::npos);
+}
+
+// operator_registration.cpp queues the builtin operators at static
+// initialization time; check they are visible at runtime.
+TEST(OperatorStaticRegistrationTest, BuiltinOperatorsAreLookupable) {
+    const std::string add_name(tloat::core::constants::OperatorName_Add);
+    const std::string sub_name(tloat::core::constants::OperatorName_Sub);
+
+    Tloat_OperatorId add_id = -1;
+    ASSERT_EQ(t_abi_lookup_operator(add_name.c_str(), &add_id), Tloat_Success);
+
+    Tloat_OperatorId sub_id = -1;
+    ASSERT_EQ(t_abi_lookup_operator(sub_name.c_str(), &sub_id), Tloat_Success);
+
+    EXPECT_NE(add_id, sub_id);
+
+    std::array<char, 128> out_name{};
+    ASSERT_EQ(t_abi_get_operator_name(add_id, out_name.data(),
+                                      static_cast<int>(out_name.size())),
+              Tloat_Success);
+    EXPECT_STREQ(out_name.data(), add_name.c_str());
+
+    Tloat_OperatorMetadata metadata{};
+    ASSERT_EQ(t_abi_get_operator_metadata(add_id, &metadata), Tloat_Success);
+    EXPECT_EQ(metadata.version, tloat::core::constants::version);
+    EXPECT_EQ(metadata.is_backward_supported, 1);
 }

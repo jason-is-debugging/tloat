@@ -29,13 +29,9 @@
 
 namespace {
 
-Tloat_DeviceTypeMetadata MakeDeviceTypeMetadata(const int version,
-                                                const int type,
-                                                const int id) {
+Tloat_DeviceTypeMetadata MakeDeviceTypeMetadata(const int version) {
     Tloat_DeviceTypeMetadata metadata{};
     metadata.version = version;
-    metadata.type = type;
-    metadata.id = id;
     std::ranges::fill(metadata.reserved, 0);
     return metadata;
 }
@@ -44,7 +40,7 @@ Tloat_DeviceTypeMetadata MakeDeviceTypeMetadata(const int version,
 
 TEST(DeviceAbiTest, RegisterLookupAndRoundTripDeviceType) {
     const std::string name = "t_float_test_device_register_round_trip";
-    const auto metadata = MakeDeviceTypeMetadata(1, 2, 7);
+    const auto metadata = MakeDeviceTypeMetadata(1);
 
     Tloat_DeviceTypeId id = -1;
     ASSERT_EQ(t_abi_register_device_type(name.c_str(), &metadata, &id),
@@ -65,8 +61,6 @@ TEST(DeviceAbiTest, RegisterLookupAndRoundTripDeviceType) {
     Tloat_DeviceTypeMetadata out_metadata{};
     ASSERT_EQ(t_abi_get_device_type_metadata(id, &out_metadata), Tloat_Success);
     EXPECT_EQ(out_metadata.version, metadata.version);
-    EXPECT_EQ(out_metadata.type, metadata.type);
-    EXPECT_EQ(out_metadata.id, metadata.id);
     EXPECT_TRUE(std::equal(std::begin(out_metadata.reserved),
         std::end(out_metadata.reserved),
         std::begin(metadata.reserved)));
@@ -74,8 +68,8 @@ TEST(DeviceAbiTest, RegisterLookupAndRoundTripDeviceType) {
 
 TEST(DeviceAbiTest, RegisteringTheSameNameReturnsTheSameId) {
     const std::string name = "t_float_test_device_duplicate_name";
-    const auto first_metadata = MakeDeviceTypeMetadata(1, 1, 1);
-    const auto updated_metadata = MakeDeviceTypeMetadata(2, 2, 2);
+    const auto first_metadata = MakeDeviceTypeMetadata(1);
+    const auto updated_metadata = MakeDeviceTypeMetadata(2);
 
     Tloat_DeviceTypeId first_id = -1;
     ASSERT_EQ(
@@ -92,12 +86,10 @@ TEST(DeviceAbiTest, RegisteringTheSameNameReturnsTheSameId) {
     ASSERT_EQ(t_abi_get_device_type_metadata(first_id, &out_metadata),
               Tloat_Success);
     EXPECT_EQ(out_metadata.version, first_metadata.version);
-    EXPECT_EQ(out_metadata.type, first_metadata.type);
-    EXPECT_EQ(out_metadata.id, first_metadata.id);
 }
 
 TEST(DeviceAbiTest, RegisterDeviceTypeWithNullNameReturnsInputInvalid) {
-    const auto metadata = MakeDeviceTypeMetadata(1, 1, 1);
+    const auto metadata = MakeDeviceTypeMetadata(1);
     Tloat_DeviceTypeId id = 12345;
 
     EXPECT_EQ(t_abi_register_device_type(nullptr, &metadata, &id),
@@ -114,7 +106,7 @@ TEST(DeviceAbiTest, LookupUnknownDeviceTypeReturnsNotFound) {
 
 TEST(DeviceAbiTest, GetNameWithTooSmallBufferReturnsOutOfBound) {
     const std::string name = "t_float_test_device_small_buffer";
-    const auto metadata = MakeDeviceTypeMetadata(1, 1, 1);
+    const auto metadata = MakeDeviceTypeMetadata(1);
 
     Tloat_DeviceTypeId id = -1;
     ASSERT_EQ(t_abi_register_device_type(name.c_str(), &metadata, &id),

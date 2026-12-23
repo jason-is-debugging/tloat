@@ -62,7 +62,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_create_view(
     const Tloat_Storage* src);
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_copy_from_host(
-    const Tloat_Storage* dst,
+    Tloat_Storage* dst,
     const void* host_ptr,
     uint64_t nbytes);
 

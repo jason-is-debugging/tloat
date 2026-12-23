@@ -26,18 +26,8 @@
 extern "C" {
 #endif
 
-typedef unsigned int Tloat_DataTypeId;
-
-typedef enum Tloat_DataTypeRank_ {
-    Bool = 1,
-
-
-} Tloat_DataTypeRank;
-
-#define Tloat_TypeMetadataFieldString_Width "width"
-#define Tloat_TypeMetadataFieldId_Width 0
-
-#define Tloat_TypeMetadataFieldString_IsFloat "is_float"
+typedef int Tloat_DataTypeId;
+typedef int Tloat_DataTypeRank;
 
 typedef struct Tloat_DataTypeMetadata_ {
     int version;
@@ -45,25 +35,35 @@ typedef struct Tloat_DataTypeMetadata_ {
     int is_floating;
     int is_complex;
     int rank;
-    int reserved[8];
+
+    int reserved[32];
 } Tloat_DataTypeMetadata;
 
-#define Tloat_DataTypeId_Unknown    ((Tloat_DataTypeId)0)
-#define Tloat_DataTypeId_Float32    ((Tloat_DataTypeId)1)
-#define Tloat_DataTypeId_Float64    ((Tloat_DataTypeId)2)
-#define Tloat_DataTypeId_Int32      ((Tloat_DataTypeId)3)
-#define Tloat_DataTypeId_Int64      ((Tloat_DataTypeId)4)
-#define Tloat_DataTypeId_Uint8      ((Tloat_DataTypeId)5)
-#define Tloat_DataTypeId_Bool       ((Tloat_DataTypeId)6)
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_register_datatype(
+    const char* name,
+    Tloat_DataTypeMetadata metadata,
+    Tloat_DataTypeId* out_dtype_id);
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_register_datatype(const char *name, Tloat_DataTypeMetadata metadata, Tloat_DataTypeId *out_dtype_id);
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_lookup_datatype(const char *name, Tloat_DataTypeId *out_dtype_id);
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_lookup_datatype(
+    const char* name,
+    Tloat_DataTypeId* out_dtype_id);
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_datatype_bytes(Tloat_DataTypeId dtype_id, int *out_bytes);
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_datatype_name(Tloat_DataTypeId dtype_id, char *out_buf, int max_buf_len);
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_is_datatype_floating(Tloat_DataTypeId dtype_id, int *out_is_float);
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_datatype_bytes(
+    Tloat_DataTypeId dtype_id,
+    int* out_bytes);
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_datatype_metadata(Tloat_DataTypeId dtype_id, Tloat_DataTypeMetadata **out_metadata);
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_datatype_name(
+    Tloat_DataTypeId dtype_id,
+    char* out_buf,
+    int max_buf_len);
+
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_datatype_metadata(
+    Tloat_DataTypeId dtype_id,
+    Tloat_DataTypeMetadata* out_metadata);
+
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_promotion_rank(
+    Tloat_DataTypeId dtype_id,
+    Tloat_DataTypeRank* out_rank);
 
 #ifdef __cplusplus
 }

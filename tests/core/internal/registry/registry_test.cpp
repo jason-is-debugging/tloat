@@ -40,15 +40,13 @@ TloatM_registry_static_register_fixed(StaticRegistry, "static_gamma", 3);
 
 TloatM_registry_static_register(StaticRegistry, std::string("static_delta"), 4);
 
-TEST(RegistryTest, RegisterOnlyQueuesPendingEntriesUntilFirstUse) {
+TEST(RegistryTest, RegisterSingleRegistersImmediately) {
     auto& registry = TestRegistry::get_static_instance();
-    EXPECT_TRUE(registry.register_single("alpha", 11));
-    EXPECT_TRUE(registry.register_single("beta", 12));
-    EXPECT_FALSE(registry.is_registered());
-    EXPECT_EQ(registry.pending_size(), 2);
-    EXPECT_EQ(registry.get_id_by_name("alpha"), 0);
+    EXPECT_EQ(registry.register_single("alpha", 11), 0);
+    EXPECT_EQ(registry.register_single("beta", 12), 1);
     EXPECT_TRUE(registry.is_registered());
     EXPECT_EQ(registry.pending_size(), 0);
+    EXPECT_EQ(registry.get_id_by_name("alpha"), 0);
     EXPECT_EQ(registry.get_id_by_name("beta"), 1);
     EXPECT_EQ(registry.get_name(0), "alpha");
     EXPECT_EQ(registry.get_metadata(0), 11);
@@ -57,13 +55,39 @@ TEST(RegistryTest, RegisterOnlyQueuesPendingEntriesUntilFirstUse) {
 
 TEST(RegistryTest, DuplicateRegistrationKeepsOriginalEntry) {
     auto& registry = TestRegistry::get_static_instance();
-    EXPECT_FALSE(registry.register_single("alpha", 999));
+    EXPECT_EQ(registry.register_single("alpha", 999), 0);
     EXPECT_EQ(registry.pending_size(), 0);
     EXPECT_EQ(registry.get_id_by_name("alpha"), 0);
     EXPECT_EQ(registry.get_metadata(0), 11);
 
-    EXPECT_FALSE(registry.register_single("alpha", 888));
+    EXPECT_EQ(registry.register_single("alpha", 888), 0);
     EXPECT_EQ(registry.get_metadata("alpha"), 11);
+}
+
+TEST(RegistryTest, RegisterSingleForceOverwritesExistingEntry) {
+    using ForceRegistry = tloat::core::registry::Registry<
+        "ForceUnitTestRegistry", std::string, int>;
+    auto& registry = ForceRegistry::get_static_instance();
+    EXPECT_EQ(registry.register_single("alpha", 11), 0);
+    EXPECT_EQ(registry.register_single_force("alpha", 99), 0);
+    EXPECT_EQ(registry.size(), 1);
+    EXPECT_EQ(registry.get_metadata("alpha"), 99);
+
+    EXPECT_EQ(registry.register_single_force("beta", 22), 1);
+    EXPECT_EQ(registry.get_metadata("beta"), 22);
+}
+
+TEST(RegistryTest, PretendRegisterQueuesUntilFirstUse) {    using PretendRegistry = tloat::core::registry::Registry<
+        "PretendUnitTestRegistry", std::string, int>;
+    auto& registry = PretendRegistry::get_static_instance();
+    EXPECT_TRUE(registry.pretend_register_single("gamma", 21));
+    EXPECT_TRUE(registry.pretend_register_single("delta", 22));
+    EXPECT_FALSE(registry.is_registered());
+    EXPECT_EQ(registry.pending_size(), 2);
+    EXPECT_EQ(registry.get_id_by_name("gamma"), 0);
+    EXPECT_TRUE(registry.is_registered());
+    EXPECT_EQ(registry.pending_size(), 0);
+    EXPECT_EQ(registry.get_metadata("delta"), 22);
 }
 
 TEST(RegistryTest, LookupUnknownNameThrows) {

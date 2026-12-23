@@ -43,15 +43,15 @@ public:
 
     /** Register an allocator for its bound device (type + index). */
     static bool register_allocator(const Allocator& allocator) {
-        return AllocatorRegistry::get_static_instance().register_single(
-            key_for(allocator.device()), allocator);
+        return AllocatorRegistry::get_static_instance().
+            pretend_register_single(key_for(allocator.device()), allocator);
     }
 
     /** Register an allocator for every device of the given type. */
     static bool register_allocator(Tloat_DeviceTypeId device_type_id,
                                    const Allocator& allocator) {
-        return AllocatorRegistry::get_static_instance().register_single(
-            key_for(device_type_id), allocator);
+        return AllocatorRegistry::get_static_instance().
+            pretend_register_single(key_for(device_type_id), allocator);
     }
 
     [[nodiscard]] static bool has_allocator(const Tloat_Device& device) {

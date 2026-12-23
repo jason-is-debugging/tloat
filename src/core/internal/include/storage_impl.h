@@ -19,13 +19,11 @@
 #pragma once
 
 #include <atomic>
-#include <cstddef>
 #include <cstdint>
 #include <utility>
 
 #include "core/device_abi.h"
 #include "device_impl.h"
-#include "internal/include/memory/allocator.h"
 #include "internal/include/memory/memory_manager.h"
 
 #ifdef __cplusplus

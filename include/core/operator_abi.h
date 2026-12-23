@@ -31,10 +31,8 @@ typedef struct Tloat_Operator_ Tloat_Operator;
 typedef struct Tloat_OperatorMetadata_ {
     int version;
     int is_backward_supported;
-    int rank;
-    int type;
-
     int reserved[16];
+
 } Tloat_OperatorMetadata;
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_register_operator(

@@ -34,13 +34,17 @@
 namespace tloat::core::registry {
 
 /**
- * @brief Registry with deferred registration.
+ * @brief Registry with immediate and deferred registration.
  *
- * register_single only records (name, metadata) into a pending list. Actual
- * registration into the lookup tables happens once, on the first query
- * (get_id_by_name / get_name / get_metadata / ...), controlled by the
- * registered_ flag. This moves registration work from static initialization
- * to the first runtime use.
+ * - register_single: registers (name, metadata) into the lookup tables right
+ *   away and returns the assigned id. Use it for runtime registration.
+ * - register_single_force: like register_single, but silently overwrites the
+ *   metadata of an existing entry instead of warning and keeping the first.
+ * - pretend_register_single: only records (name, metadata) into a pending
+ *   list. Actual registration happens on the first query (get_id_by_name /
+ *   get_name / get_metadata / ...), controlled by the registered_ flag. Use
+ *   it for static initialization, so the work is moved to the first runtime
+ *   use.
  */
 template <utils::fixed_string Name, typename EntryName, typename EntryMetadata>
 class Registry {
@@ -65,9 +69,47 @@ public:
         return std::string(std::string_view(Name));
     }
 
-    /** Record an entry to be registered on first use.
-     *  @return true if recorded; false if already present (first wins). */
-    bool register_single(const EntryName& name, const EntryMetadata& metadata) {
+    /** Register an entry immediately.
+     *  @return the id of the entry; the original id if already present
+     *          (first wins). */
+    ID register_single(const EntryName& name, const EntryMetadata& metadata) {
+        ensure_registered();
+        const auto it = name_to_id_.find(name);
+        if (it != name_to_id_.end()) {
+            utils::t_warn("register ",
+                          name,
+                          " more than once in registry{",
+                          registry_name(),
+                          "}");
+            return it->second;
+        }
+        const auto id = next_id_++;
+        names_.push_back(name);
+        metadatas_.push_back(metadata);
+        name_to_id_.emplace(name, id);
+        return id;
+    }
+
+    /** Register an entry immediately, overwriting any existing entry with the
+     *  same name. No warning is emitted.
+     *  @return the id of the entry (the existing id when overwriting). */
+    ID register_single_force(const EntryName& name,
+                             const EntryMetadata& metadata) {
+        ensure_registered();
+        const auto it = name_to_id_.find(name);
+        if (it != name_to_id_.end()) {
+            metadatas_[static_cast<std::size_t>(it->second)] = metadata;
+            return it->second;
+        }
+        const auto id = next_id_++;
+        names_.push_back(name);
+        metadatas_.push_back(metadata);
+        name_to_id_.emplace(name, id);
+        return id;
+    }
+
+    /** Record an entry to be registered on first use. */
+    bool pretend_register_single(const EntryName& name, const EntryMetadata& metadata) {
         if (pending_names_.contains(name) || name_to_id_.contains(name)) {
             utils::t_warn("register ",
                           name,
@@ -87,13 +129,13 @@ public:
      *  @return true if recorded; false if already present (first wins). */
     static bool register_static(const EntryName& name,
                                 const EntryMetadata& metadata) {
-        return get_static_instance().register_single(name, metadata);
+        return get_static_instance().pretend_register_single(name, metadata);
     }
 
     /** Queue an entry during static initialization (fixed_string variant). */
     template <utils::fixed_string StaticName>
     static bool register_static(const EntryMetadata& metadata) {
-        return get_static_instance().register_single(
+        return get_static_instance().pretend_register_single(
             EntryName(std::string_view(StaticName)), metadata);
     }
 
@@ -108,10 +150,10 @@ public:
         registered_ = true;
 
         for (auto& [name, metadata] : pending_list_) {
-            const auto id = static_cast<ID>(names_.size());
-            name_to_id_.emplace(name, id);
+            const auto id = next_id_++;
             names_.push_back(name);
             metadatas_.push_back(metadata);
+            name_to_id_.emplace(name, id);
         }
         pending_list_.clear();
         pending_names_.clear();
@@ -181,6 +223,7 @@ private:
     }
 
     bool registered_ = false;
+    ID next_id_ = 0;
 
     std::unordered_map<EntryName, ID> name_to_id_;
     std::vector<EntryName> names_;
@@ -216,6 +259,6 @@ private:
     TloatM_registry_static_register_impl(RegistryType, entry_name, __VA_ARGS__)
 
 #define TloatM_registry_static_register_fixed(RegistryType, static_name, ...)  \
-    [[maybe_unused]] inline const bool M_TloatRegistryConcat(                  \
+    [[maybe_unused]] inline const bool TloatM_registry_concat(                  \
         tloat_registry_static_register_, __LINE__) =                           \
         RegistryType::template register_static<static_name>(__VA_ARGS__)

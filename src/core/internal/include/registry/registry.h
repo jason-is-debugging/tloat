@@ -251,7 +251,7 @@ private:
 #define TloatM_registry_concat(a, b) TloatM_registry_concat_impl(a, b)
 
 #define TloatM_registry_static_register_impl(RegistryType, entry_name, ...)    \
-    [[maybe_unused]] inline const bool TloatM_registry_concat(                 \
+    [[maybe_unused]] static const bool TloatM_registry_concat(                 \
         tloat_registry_static_register_, __LINE__) =                           \
         RegistryType::register_static((entry_name), __VA_ARGS__)
 
@@ -259,6 +259,6 @@ private:
     TloatM_registry_static_register_impl(RegistryType, entry_name, __VA_ARGS__)
 
 #define TloatM_registry_static_register_fixed(RegistryType, static_name, ...)  \
-    [[maybe_unused]] inline const bool TloatM_registry_concat(                  \
+    [[maybe_unused]] static const bool TloatM_registry_concat(                 \
         tloat_registry_static_register_, __LINE__) =                           \
         RegistryType::template register_static<static_name>(__VA_ARGS__)

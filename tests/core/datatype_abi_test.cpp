@@ -22,9 +22,12 @@
 #include <algorithm>
 #include <array>
 #include <string>
+#include <string_view>
 
 #include "core/abi_spec.h"
+#include "core/constants.h"
 #include "core/datatype_abi.h"
+#include "internal/include/datatype_impl.h"
 
 namespace {
 
@@ -188,4 +191,122 @@ TEST(DataTypeAbiTest, UnknownIdReturnsNotFound) {
     Tloat_DataTypeRank rank = 0;
     EXPECT_EQ(t_abi_get_promotion_rank(unknown_id, &rank),
               Tloat_Error_NotFound);
+}
+
+// datatype_registration.cpp queues the builtin datatypes at static
+// initialization time; check they are visible at runtime.
+TEST(DataTypeStaticRegistrationTest, BuiltinDatatypesAreLookupable) {
+    struct Expected {
+        std::string_view name;
+        int bytes;
+        int is_floating;
+        Tloat_DataTypeRank rank;
+    };
+    const std::array<Expected, 13> expected = {{
+        {tloat::core::constants::DTypeName_Float32, 4, 1,
+         tloat::core::Tloat_Rank_Fp32},
+        {tloat::core::constants::DTypeName_Float64, 8, 1,
+         tloat::core::Tloat_Rank_Fp64},
+        {tloat::core::constants::DTypeName_Float16, 2, 1,
+         tloat::core::Tloat_Rank_Fp16},
+        {tloat::core::constants::DTypeName_BFloat16, 2, 1,
+         tloat::core::Tloat_Rank_Bf16},
+        {tloat::core::constants::DTypeName_Int8, 1, 0,
+         tloat::core::Tloat_Rank_Int8},
+        {tloat::core::constants::DTypeName_Int16, 2, 0,
+         tloat::core::Tloat_Rank_Int16},
+        {tloat::core::constants::DTypeName_Int32, 4, 0,
+         tloat::core::Tloat_Rank_Int32},
+        {tloat::core::constants::DTypeName_Int64, 8, 0,
+         tloat::core::Tloat_Rank_Int64},
+        {tloat::core::constants::DTypeName_UInt8, 1, 0,
+         tloat::core::Tloat_Rank_Int8},
+        {tloat::core::constants::DTypeName_UInt16, 2, 0,
+         tloat::core::Tloat_Rank_Int16},
+        {tloat::core::constants::DTypeName_UInt32, 4, 0,
+         tloat::core::Tloat_Rank_Int32},
+        {tloat::core::constants::DTypeName_UInt64, 8, 0,
+         tloat::core::Tloat_Rank_Int64},
+        {tloat::core::constants::DTypeName_Bool, 1, 0,
+         tloat::core::Tloat_Rank_Bool},
+    }};
+
+    for (const auto& [name, bytes, is_floating, rank] : expected) {
+        const std::string type_name(name);
+        Tloat_DataTypeId id = -1;
+        ASSERT_EQ(t_abi_lookup_datatype(type_name.c_str(), &id), Tloat_Success)
+            << "builtin datatype not registered: " << name;
+
+        int out_bytes = 0;
+        ASSERT_EQ(t_abi_get_datatype_bytes(id, &out_bytes), Tloat_Success);
+        EXPECT_EQ(out_bytes, bytes) << "bytes mismatch for: " << name;
+
+        Tloat_DataTypeMetadata metadata{};
+        ASSERT_EQ(t_abi_get_datatype_metadata(id, &metadata), Tloat_Success);
+        EXPECT_EQ(metadata.version, tloat::core::constants::version);
+        EXPECT_EQ(metadata.bytes, bytes) << "metadata bytes for: " << name;
+        EXPECT_EQ(metadata.is_floating, is_floating)
+            << "is_floating for: " << name;
+        EXPECT_EQ(metadata.is_complex, 0) << "is_complex for: " << name;
+
+        Tloat_DataTypeRank out_rank = 0;
+        ASSERT_EQ(t_abi_get_promotion_rank(id, &out_rank), Tloat_Success);
+        EXPECT_EQ(out_rank, rank) << "rank for: " << name;
+
+        std::array<char, 32> out_name{};
+        ASSERT_EQ(t_abi_get_datatype_name(id, out_name.data(),
+                                          static_cast<int>(out_name.size())),
+                  Tloat_Success);
+        EXPECT_STREQ(out_name.data(), type_name.c_str());
+    }
+}
+
+TEST(DataTypeStaticRegistrationTest, BuiltinDatatypeIdsAreUnique) {
+    std::array<Tloat_DataTypeId, 13> ids{};
+    const std::array<std::string_view, 13> names = {
+        tloat::core::constants::DTypeName_Float32,
+        tloat::core::constants::DTypeName_Float64,
+        tloat::core::constants::DTypeName_Float16,
+        tloat::core::constants::DTypeName_BFloat16,
+        tloat::core::constants::DTypeName_Int8,
+        tloat::core::constants::DTypeName_Int16,
+        tloat::core::constants::DTypeName_Int32,
+        tloat::core::constants::DTypeName_Int64,
+        tloat::core::constants::DTypeName_UInt8,
+        tloat::core::constants::DTypeName_UInt16,
+        tloat::core::constants::DTypeName_UInt32,
+        tloat::core::constants::DTypeName_UInt64,
+        tloat::core::constants::DTypeName_Bool,
+    };
+
+    for (std::size_t i = 0; i < names.size(); ++i) {
+        ASSERT_EQ(t_abi_lookup_datatype(std::string(names[i]).c_str(), &ids[i]),
+                  Tloat_Success);
+    }
+    for (std::size_t i = 0; i < ids.size(); ++i) {
+        for (std::size_t j = i + 1; j < ids.size(); ++j) {
+            EXPECT_NE(ids[i], ids[j])
+                << names[i] << " and " << names[j] << " share an id";
+        }
+    }
+}
+
+TEST(DataTypeStaticRegistrationTest, FloatingTypesOutrankIntegers) {
+    Tloat_DataTypeId int32_id = -1;
+    Tloat_DataTypeId float32_id = -1;
+    ASSERT_EQ(t_abi_lookup_datatype(
+                  std::string(tloat::core::constants::DTypeName_Int32).c_str(),
+                  &int32_id),
+              Tloat_Success);
+    ASSERT_EQ(t_abi_lookup_datatype(
+                  std::string(tloat::core::constants::DTypeName_Float32).c_str(),
+                  &float32_id),
+              Tloat_Success);
+
+    Tloat_DataTypeRank int32_rank = 0;
+    Tloat_DataTypeRank float32_rank = 0;
+    ASSERT_EQ(t_abi_get_promotion_rank(int32_id, &int32_rank), Tloat_Success);
+    ASSERT_EQ(t_abi_get_promotion_rank(float32_id, &float32_rank),
+              Tloat_Success);
+    EXPECT_LT(int32_rank, float32_rank);
 }

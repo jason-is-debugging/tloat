@@ -1,7 +1,7 @@
 <component name="CopyrightManager">
-  <settings default="tloat">
+  <settings default="Tloat">
     <module2copyright>
-      <element module="All" copyright="tloat" />
+      <element module="All" copyright="Tloat" />
     </module2copyright>
     <LanguageOptions name="C/C++">
       <option name="fileTypeOverride" value="3" />

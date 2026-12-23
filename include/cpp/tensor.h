@@ -23,8 +23,11 @@
 
 namespace tloat {
 class Tensor {
-private:
+public:
 
+
+
+private:
 
 };
 }

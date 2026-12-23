@@ -52,7 +52,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_register_device_type(
     return Tloat_Success;
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_lookup_device_type(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_device_lookup_type(
     const char* name,
     Tloat_DeviceTypeId* out_device_type_id) {
     try {

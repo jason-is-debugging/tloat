@@ -84,6 +84,7 @@ typedef int Tloat_ReturnCodeT;
 #define Tloat_Error_CompileFailed           ((Tloat_ReturnCodeT)-401)
 #define Tloat_Error_GraphRunFailed          ((Tloat_ReturnCodeT)-402)
 #define Tloat_Error_ShapeInferFailed        ((Tloat_ReturnCodeT)-403)
+#define Tloat_Error_Unevaluated             ((Tloat_ReturnCodeT)-404)
 
 #define Tloat_Error_FileOpenFailed          ((Tloat_ReturnCodeT)-500)
 #define Tloat_Error_InvalidFileFormat       ((Tloat_ReturnCodeT)-501)

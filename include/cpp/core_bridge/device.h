@@ -23,7 +23,7 @@
 
 #include "core/device_abi.h"
 
-namespace tloat {
+namespace tloat::core_bridge {
 
 using device_type_id = Tloat_DeviceTypeId;
 using device_index = int;

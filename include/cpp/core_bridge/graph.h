@@ -19,7 +19,7 @@
 
 #pragma  once
 
-namespace tloat {
+namespace tloat::core_bridge {
 class Graph {
 public:
 

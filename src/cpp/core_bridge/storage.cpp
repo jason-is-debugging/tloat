@@ -21,7 +21,7 @@
 
 #include <stdexcept>
 
-namespace tloat {
+namespace tloat::core_bridge {
 
 Storage::Storage(const Device device,
                  const std::size_t nbytes,

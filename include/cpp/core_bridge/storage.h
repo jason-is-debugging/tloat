@@ -24,7 +24,7 @@
 #include "device.h"
 #include "core/storage_abi.h"
 
-namespace tloat {
+namespace tloat::core_bridge {
 class Storage {
 public:
     static constexpr std::int64_t Default_Alignment = 64;

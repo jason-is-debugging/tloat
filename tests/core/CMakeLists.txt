@@ -29,6 +29,7 @@ endif()
 add_executable(tloat_core_tests ${TLOAT_CORE_TEST_SOURCES}
         ../../src/core/tensor_shape_abi.cpp
         ../../src/core/internal/include/tensor_shape_impl.h
+        ../../include/cpp/core_bridge/tensor_handler.h
 )
 
 tloat_configure_test_target(tloat_core_tests)

@@ -21,7 +21,7 @@
 
 #include "core/datatype_abi.h"
 
-namespace tloat {
+namespace tloat::core_bridge {
 
 using datatype_id = Tloat_DataTypeId;
 using datatype_rank = Tloat_DataTypeRank;

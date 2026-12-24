@@ -21,7 +21,7 @@
 #include <array>
 #include <span>
 
-namespace tloat {
+namespace tloat::core_bridge {
 
 Device::Device(const std::string& name, const device_index index) {
     t_abi_create_device(&this->device_ptr_, query_device_type_id(name), index);

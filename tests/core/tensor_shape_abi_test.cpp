@@ -22,8 +22,8 @@
 #include <array>
 #include <string>
 
-#include "core/abi_spec.h"
-#include "core/tensor_shape_abi.h"
+#include "abi_spec.h"
+#include "tensor_shape_abi.h"
 
 namespace {
 

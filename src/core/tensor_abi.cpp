@@ -18,7 +18,7 @@
 //
 
 
-#include "core/tensor_abi.h"
+#include "tensor_abi.h"
 
 #include <cstdint>
 #include <limits>

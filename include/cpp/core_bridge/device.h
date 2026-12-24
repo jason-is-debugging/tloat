@@ -21,7 +21,7 @@
 
 #include <string>
 
-#include "core/device_abi.h"
+#include "device_abi.h"
 
 namespace tloat::core_bridge {
 

@@ -20,7 +20,7 @@
 
 #include <vector>
 
-#include "core/compute_graph_abi.h"
+#include "compute_graph_abi.h"
 #include "internal/include/tensor_impl.h"
 
 // Core-owned graph internals. Nodes are refcounted through shared_ptr so the

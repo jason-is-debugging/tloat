@@ -23,9 +23,9 @@
 #include <array>
 #include <string>
 
-#include "core/abi_spec.h"
-#include "core/constants.h"
-#include "core/operator_abi.h"
+#include "abi_spec.h"
+#include "constants.h"
+#include "operator_abi.h"
 
 namespace {
 

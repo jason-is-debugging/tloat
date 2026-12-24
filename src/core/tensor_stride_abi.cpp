@@ -16,7 +16,7 @@
 // Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
 //
 
-#include "core/tensor_stride_abi.h"
+#include "tensor_stride_abi.h"
 
 #include <limits>
 #include <new>

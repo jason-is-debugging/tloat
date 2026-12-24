@@ -16,8 +16,8 @@
 // Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
 //
 
-#include "core/constants.h"
-#include "core/device_abi.h"
+#include "constants.h"
+#include "device_abi.h"
 #include "internal/include/registry/registry_types.h"
 
 namespace tloat::core::registry {

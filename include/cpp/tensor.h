@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include "core/abi_spec.h"
+#include "abi_spec.h"
 
 namespace tloat {
 // handler of graph

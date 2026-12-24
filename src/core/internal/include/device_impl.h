@@ -17,7 +17,7 @@
 //
 
 #pragma once
-#include "core/device_abi.h"
+#include "device_abi.h"
 
 #ifdef __cplusplus
 extern "C" {

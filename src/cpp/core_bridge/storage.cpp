@@ -17,7 +17,7 @@
 //
 //
 
-#include "cpp/core_bridge/storage.h"
+#include "core_bridge/storage.h"
 
 #include <stdexcept>
 

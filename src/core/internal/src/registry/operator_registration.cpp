@@ -17,8 +17,8 @@
 // Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
 //
 
-#include "core/constants.h"
-#include "core/operator_abi.h"
+#include "constants.h"
+#include "operator_abi.h"
 #include "internal/include/registry/registry_types.h"
 
 namespace tloat::core::registry {

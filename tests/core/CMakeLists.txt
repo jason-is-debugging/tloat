@@ -26,11 +26,7 @@ if(NOT TLOAT_CORE_TEST_SOURCES)
     message(FATAL_ERROR "No core test sources found under ${CMAKE_CURRENT_SOURCE_DIR}")
 endif()
 
-add_executable(tloat_core_tests ${TLOAT_CORE_TEST_SOURCES}
-        ../../src/core/tensor_shape_abi.cpp
-        ../../src/core/internal/include/tensor_shape_impl.h
-        ../../include/cpp/core_bridge/tensor_handler.h
-)
+add_executable(tloat_core_tests ${TLOAT_CORE_TEST_SOURCES})
 
 tloat_configure_test_target(tloat_core_tests)
 

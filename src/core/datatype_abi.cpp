@@ -16,7 +16,7 @@
 // jason shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
 //
 
-#include "core/datatype_abi.h"
+#include "datatype_abi.h"
 
 #include <cstring>
 #include <stdexcept>

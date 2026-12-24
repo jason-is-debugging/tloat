@@ -17,6 +17,8 @@ endif()
 tloat_add_library(tloat_core ${_core_lib_type}
         SOURCES ${TLOAT_CORE_SOURCES}
         PUBLIC_HEADERS ${TLOAT_CORE_PUBLIC_ABI_HEADERS}
+        PUBLIC_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/include/core"
+        INSTALL_INCLUDE_DIR "include/core"
 )
 
 if(NOT TLOAT_BUILD_SHARED_LIBS)

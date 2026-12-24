@@ -16,7 +16,7 @@
 // Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
 //
 
-#include "cpp/core_bridge/device.h"
+#include "core_bridge/device.h"
 
 #include <array>
 #include <span>

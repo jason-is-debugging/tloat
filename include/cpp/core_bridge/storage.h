@@ -22,7 +22,7 @@
 #include <span>
 
 #include "device.h"
-#include "core/storage_abi.h"
+#include "storage_abi.h"
 
 namespace tloat::core_bridge {
 class Storage {

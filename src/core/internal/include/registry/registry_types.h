@@ -20,9 +20,9 @@
 
 #include <string>
 
-#include "core/datatype_abi.h"
-#include "core/device_abi.h"
-#include "core/operator_abi.h"
+#include "datatype_abi.h"
+#include "device_abi.h"
+#include "operator_abi.h"
 #include "internal/include/registry/registry.h"
 
 // Central definition of every registry type.

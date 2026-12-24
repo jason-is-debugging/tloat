@@ -18,7 +18,14 @@
 //
 
 #pragma once
+#include "internal/include/compute_graph_impl.h"
 
-namespace tloat:: {
+namespace tloat::core_bridge {
 
+class ComputeNodeHandler {
+public:
+
+private:
+    Tloat_ComputeGraph_ *compute_graph_;
+};
 }

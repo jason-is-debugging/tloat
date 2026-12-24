@@ -22,7 +22,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "core/tensor_abi.h"
+#include "tensor_abi.h"
 #include "internal/include/storage_impl.h"
 
 #ifdef __cplusplus

@@ -32,7 +32,7 @@ tloat_configure_test_target(tloat_cpp_tests)
 
 target_include_directories(tloat_cpp_tests
         PRIVATE
-        "${CMAKE_SOURCE_DIR}/include"
+        "${CMAKE_SOURCE_DIR}/include/cpp"
 )
 
 target_link_libraries(tloat_cpp_tests

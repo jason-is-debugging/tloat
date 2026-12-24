@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include "core/datatype_abi.h"
+#include "datatype_abi.h"
 
 namespace tloat::core_bridge {
 

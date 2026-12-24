@@ -18,7 +18,7 @@
 
 
 #pragma once
-#include "core/operator_abi.h"
+#include "operator_abi.h"
 
 #ifdef __cplusplus
 extern "C" {

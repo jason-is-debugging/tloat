@@ -16,10 +16,10 @@
 // jason shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
 //
 
-#include "core/abi_spec.h"
+#include "abi_spec.h"
 
 #include "internal/include/states.h"
 
-const char* get_message(void) {
+const char* get_message() {
     return tloat::core::States::get_message();
 }

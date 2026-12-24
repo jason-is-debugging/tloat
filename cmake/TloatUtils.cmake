@@ -2,7 +2,7 @@
 
 function(tloat_add_library TARGET_NAME LIBRARY_TYPE)
     set(options)
-    set(oneValueArgs)
+    set(oneValueArgs PUBLIC_INCLUDE_DIR INSTALL_INCLUDE_DIR)
     set(multiValueArgs SOURCES PUBLIC_HEADERS)
     cmake_parse_arguments(ARG "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
 
@@ -21,15 +21,22 @@ function(tloat_add_library TARGET_NAME LIBRARY_TYPE)
         target_compile_options(${TARGET_NAME} PRIVATE -Wall -Wextra -Wpedantic)
     endif()
 
+    if(NOT ARG_PUBLIC_INCLUDE_DIR)
+        message(FATAL_ERROR "tloat_add_library(${TARGET_NAME}) requires PUBLIC_INCLUDE_DIR")
+    endif()
+    if(NOT ARG_INSTALL_INCLUDE_DIR)
+        set(ARG_INSTALL_INCLUDE_DIR "include")
+    endif()
+
     target_include_directories(${TARGET_NAME}
             PUBLIC
-            $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/include>
-            $<INSTALL_INTERFACE:include>
+            $<BUILD_INTERFACE:${ARG_PUBLIC_INCLUDE_DIR}>
+            $<INSTALL_INTERFACE:${ARG_INSTALL_INCLUDE_DIR}>
     )
 
     if(ARG_PUBLIC_HEADERS)
         install(FILES ${ARG_PUBLIC_HEADERS}
-                DESTINATION include/core/abi
+                DESTINATION "${ARG_INSTALL_INCLUDE_DIR}"
         )
     endif()
 
@@ -38,7 +45,7 @@ function(tloat_add_library TARGET_NAME LIBRARY_TYPE)
             LIBRARY DESTINATION lib
             ARCHIVE DESTINATION lib
             RUNTIME DESTINATION bin
-            INCLUDES DESTINATION include
+            INCLUDES DESTINATION "${ARG_INSTALL_INCLUDE_DIR}"
     )
 endfunction()
 

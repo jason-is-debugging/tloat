@@ -21,10 +21,10 @@
 #include <string>
 #include <vector>
 
-#include "core/abi_spec.h"
-#include "core/compute_graph_abi.h"
-#include "core/constants.h"
-#include "core/tensor_abi.h"
+#include "abi_spec.h"
+#include "compute_graph_abi.h"
+#include "constants.h"
+#include "tensor_abi.h"
 #include "internal/include/tensor_impl.h"
 
 namespace {

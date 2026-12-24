@@ -21,7 +21,7 @@
 
 #include <type_traits>
 
-#include "cpp/tensor.h"
+#include "tensor.h"
 
 namespace {
 

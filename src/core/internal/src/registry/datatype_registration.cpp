@@ -16,8 +16,8 @@
 // Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
 //
 
-#include "core/constants.h"
-#include "core/datatype_abi.h"
+#include "constants.h"
+#include "datatype_abi.h"
 #include "internal/include/datatype_impl.h"
 #include "internal/include/registry/registry_types.h"
 

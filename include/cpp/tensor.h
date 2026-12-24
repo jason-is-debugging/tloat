@@ -22,6 +22,7 @@
 #include "core/abi_spec.h"
 
 namespace tloat {
+// handler of graph
 class Tensor {
 public:
 

@@ -19,16 +19,34 @@
 
 #pragma once
 
-#include "abi_spec.h"
+#include <stdexcept>
+
+#include "core/abi_spec.h"
 
 namespace tloat {
-// handler of graph
-class Tensor {
+
+// Exception thrown by the C++ frontend when a core ABI call fails.
+// `code()` is the raw Tloat_ReturnCodeT and `what()` also includes the
+// diagnostic message published by core via get_message().
+class Error : public std::runtime_error {
 public:
+    Error(Tloat_ReturnCodeT code, const char* context);
 
-
+    [[nodiscard]] Tloat_ReturnCodeT code() const noexcept;
 
 private:
-
+    Tloat_ReturnCodeT code_;
 };
+
+namespace core_bridge {
+
+[[noreturn]] void throw_abi_error(Tloat_ReturnCodeT code, const char* context);
+
+inline void check_abi(const Tloat_ReturnCodeT code, const char* context) {
+    if (code != Tloat_Success) {
+        throw_abi_error(code, context);
+    }
 }
+
+} // namespace core_bridge
+} // namespace tloat

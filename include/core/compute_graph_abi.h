@@ -15,6 +15,7 @@
 // Contributors:
 // Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
 //
+//
 
 #pragma once
 
@@ -22,66 +23,105 @@
 #include "core/operator_abi.h"
 #include "core/tensor_abi.h"
 
-// Compute graph ABI (minimal).
+// Compute graph ABI (node-level only).
 //
-// A Tloat_ComputeNode is an opaque handle to one node owned by the core-managed
-// graph. A node is either a leaf created from a tensor (including scalars such
-// as 10 promoted to a tensor) or an operator node combining existing nodes:
+// There is no graph object: a "graph" is only the conceptual set of nodes
+// reachable from a sink handle. Callers build expression DAGs by combining
+// existing node handles, and the core keeps every input link alive so a sink
+// alone is sufficient to traverse or evaluate the whole expression:
 //
-//   t2 + t3 -> mul = t_abi_graph_add_node(Mul, {t2, t3})
-//   t1 + mul -> ...  etc.
+//   x = t_abi_graph_add_node(Mul, {a, b}, 2, &x)
+//   y = t_abi_graph_add_node(Mul, {x, x}, 2, &y)   // repeated inputs are legal
 //
-// Node ids, subgraph bitmaps, revisions, caching and execution are all core
-// internals; the caller only builds the expression DAG by combining nodes and
-// passes the final sink node to the core.
+// Semantics:
+//   - Every node is a handle to one shared node body. The body is never
+//     duplicated just because a handle is reused in several places; the
+//     underlying tensor data lives in (shareable) storage, not in the node.
+//   - Node inputs / op_id are mutable (see set_node_op / set_node_inputs).
+//     Evaluation results belong to the execution context, not to the node,
+//     so sharing a node among multiple sinks does not conflate their results.
+//   - t_abi_graph_destroy_node releases only that one handle; the node body
+//     and its reachable subgraph stay alive as long as any handle still
+//     references them (directly or through a parent's input link).
+//   - Modifying the structure while another thread traverses the same nodes
+//     is the caller's responsibility (execution assumes no concurrent
+//     structural mutation, or takes a snapshot first).
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#define TLOAT_GRAPH_MAX_NODE_INPUTS 64
-
 typedef struct Tloat_ComputeNode_ Tloat_ComputeNode;
 
-// Create a leaf node holding `tensor`. The core keeps a reference to the
+// ---------------------------- Construction ----------------------------
+
+// Create a leaf node bound to `tensor`. The core retains a reference to the
 // tensor's storage; the caller may destroy its own tensor handle afterwards.
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_add_tensor_node(
     const Tloat_Tensor* tensor,
     Tloat_ComputeNode** out_node);
 
 // Create an operator node whose operands are `inputs` (n_inputs >= 1).
+// The same handle may appear multiple times in
+// `inputs` (e.g. {x, x} for x * x): the core keeps one reference per slot,
+// without copying the referenced node body.
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_add_node(
     Tloat_OperatorId op_id,
     const Tloat_ComputeNode** inputs,
     int n_inputs,
     Tloat_ComputeNode** out_node);
 
-// Release a handle. Caller keeps input handles alive while the graph uses them.
+// Release one node handle. The input links held by parent nodes keep their
+// referenced bodies alive, so releasing an intermediate handle does not
+// invalidate any sink that still reaches it.
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_destroy_node(
-    Tloat_ComputeNode* node);
+    const Tloat_ComputeNode* node);
 
-// Extract the tensor backing a node. For a leaf node this is the tensor passed
-// to t_abi_graph_add_tensor_node (its storage stays owned by the node).
+// ---------------------------- Inspection ----------------------------
+
+// Extract the tensor backing `node`. For a leaf node this is the tensor
+// passed to t_abi_graph_add_tensor_node (its storage stays owned by the node).
 // For an operator node, execution is not wired up yet; this returns
-// Tloat_Error_Unevaluated until the graph/dispatcher evaluation is added.
-// The returned tensor is a borrowed view; destroy this node only after using it.
+// Tloat_Error_Unevaluated until graph evaluation is added.
+// The returned tensor is a borrowed view; keep `node` alive while using it.
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_get_node_tensor(
     const Tloat_ComputeNode* node,
     const Tloat_Tensor** out_tensor);
 
-// Inspect a node (debugging / dispatcher-only single-op execution).
+// Query the operator of `node`; leaf nodes return -1.
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_get_node_op(
     const Tloat_ComputeNode* node,
     Tloat_OperatorId* out_op_id);
 
+// Query the number of input slots of `node`; leaf nodes return 0.
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_get_node_num_inputs(
     const Tloat_ComputeNode* node,
     int* out_count);
 
+// Query the input handle at `index` (0 <= index < num_inputs).
+// The returned handle is borrowed and stays valid while `node` is alive;
+// it may be identical to another input slot's handle.
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_get_node_input(
     const Tloat_ComputeNode* node,
     int index,
     const Tloat_ComputeNode** out_input);
+
+// ---------------------------- Mutation ----------------------------
+
+// Replace the operator of `node` in place. No copy of the node is made;
+// any other handle referring to the same body sees the new operator.
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_set_node_op(
+    const Tloat_ComputeNode* node,
+    Tloat_OperatorId op_id);
+
+// Atomically replace all input links of `node` (n_inputs >= 1; repeated
+// handles are allowed). Previous input
+// links are released and the new ones are retained. The caller must ensure
+// the replacement does not introduce a cycle.
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_set_node_inputs(
+    const Tloat_ComputeNode* node,
+    const Tloat_ComputeNode** inputs,
+    int n_inputs);
 
 #ifdef __cplusplus
 }

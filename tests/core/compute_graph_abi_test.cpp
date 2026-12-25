@@ -117,14 +117,6 @@ TEST(ComputeGraphAbiTest, NullAndInvalidArguments) {
     EXPECT_EQ(t_abi_graph_add_node(1, null_inputs, 1, &out),
               Tloat_Error_InputInvalid);
 
-    std::vector<const Tloat_ComputeNode*> too_many(
-        static_cast<std::size_t>(TLOAT_GRAPH_MAX_NODE_INPUTS) + 1, leaf);
-    EXPECT_EQ(t_abi_graph_add_node(1, too_many.data(),
-                  static_cast<int>(too_many.size()), &out),
-              Tloat_Error_InputInvalid);
-    EXPECT_NE(std::string(get_message()).find("input count"),
-              std::string::npos);
-
     EXPECT_EQ(t_abi_graph_destroy_node(leaf), Tloat_Success);
     EXPECT_EQ(t_abi_graph_destroy_node(nullptr), Tloat_Success);
 }

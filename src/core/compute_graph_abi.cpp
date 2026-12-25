@@ -16,7 +16,7 @@
 // Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
 //
 
-#include "compute_graph_abi.h"
+#include "core/compute_graph_abi.h"
 
 #include <memory>
 #include <new>

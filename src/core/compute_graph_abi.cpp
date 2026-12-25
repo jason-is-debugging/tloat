@@ -18,8 +18,11 @@
 
 #include "core/compute_graph_abi.h"
 
-#include <memory>
+#include <algorithm>
+#include <cstdlib>
+#include <cstddef>
 #include <new>
+#include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -30,16 +33,60 @@
 
 namespace {
 
-using NodeBody = Tloat_ComputeGraph_;
+using Node = Tloat_ComputeNode_;
 using tloat::core::registry::operator_registry;
 using tloat::core::utils::set_error;
 
-// Validate a caller-supplied input array and return the failure code, or
-// Tloat_Success after filling `out_inputs`.
-Tloat_ReturnCodeT
-validate_inputs(const Tloat_ComputeNode** inputs,
-                const int n_inputs,
-                std::vector<const Tloat_ComputeNode*>& out_inputs) {
+void retain(const Node* node) {
+    node->ref_count.fetch_add(1, std::memory_order_relaxed);
+}
+
+// Remove one downstream reference to `consumer` from `input->outputs`.
+void remove_output(Node* input, Node* consumer) {
+    auto& outputs = input->outputs;
+    if (const auto it = std::ranges::find(outputs, consumer); it != outputs.
+        end()) {
+        outputs.erase(it);
+    }
+}
+
+// Release one core reference to `node`, iteratively releasing core-owned
+// input links when the last reference goes away. Each dying node removes
+// itself from its inputs' `outputs` lists and drops one reference per input
+// slot (repeated links naturally drop multiple references).
+void release(Node* node) {
+    if (node == nullptr) {
+        return;
+    }
+    if (node->ref_count.fetch_sub(1, std::memory_order_acq_rel) != 1) {
+        return;
+    }
+
+    std::vector<Node*> dying;
+    dying.push_back(node);
+    std::vector<Node*> next;
+    while (!dying.empty()) {
+        next.clear();
+        for (Node* current : dying) {
+            for (Node* input : current->inputs) {
+                remove_output(input, current);
+                if (input->ref_count.fetch_sub(1, std::memory_order_acq_rel)
+                    == 1) {
+                    next.push_back(input);
+                }
+            }
+            delete current;
+        }
+        dying.swap(next);
+    }
+}
+
+// Validate the caller-supplied input array and retain one core reference per
+// slot, recording the link in both `out_inputs` and each input's `outputs`.
+Tloat_ReturnCodeT acquire_inputs(const Tloat_ComputeNode** inputs,
+                                 const int n_inputs,
+                                 Node* consumer,
+                                 std::vector<Node*>& out_inputs) {
     if (n_inputs <= 0) {
         set_error("invalid input count for compute node");
         return Tloat_Error_InputInvalid;
@@ -49,13 +96,30 @@ validate_inputs(const Tloat_ComputeNode** inputs,
         return Tloat_Error_Nullptr;
     }
     for (int i = 0; i < n_inputs; ++i) {
-        if (inputs[i] == nullptr || !inputs[i]->body) {
+        if (inputs[i] == nullptr) {
             set_error("an input compute node is null or released");
             return Tloat_Error_InputInvalid;
         }
     }
     try {
-        out_inputs.assign(inputs, inputs + n_inputs);
+        out_inputs.clear();
+        out_inputs.reserve(static_cast<std::size_t>(n_inputs));
+        for (int i = 0; i < n_inputs; ++i) {
+            auto* input = const_cast<Node*>(inputs[i]);
+            retain(input);
+            try {
+                input->outputs.push_back(consumer);
+                try {
+                    out_inputs.push_back(input);
+                } catch (...) {
+                    remove_output(input, consumer);
+                    throw;
+                }
+            } catch (...) {
+                release(input);
+                throw;
+            }
+        }
     } catch (const std::bad_alloc&) {
         set_error("failed to allocate compute node inputs");
         return Tloat_Error_AllocationFailed;
@@ -65,18 +129,17 @@ validate_inputs(const Tloat_ComputeNode** inputs,
 
 // Check whether `target` is reachable from `node` by following input links.
 // Used to reject structural mutations that would introduce a cycle.
-bool is_reachable(const NodeBody* node,
-                  const NodeBody* target,
-                  std::unordered_set<const NodeBody*>& visited) {
+bool is_reachable(const Node* node,
+                  const Node* target,
+                  std::unordered_set<const Node*>& visited) {
     if (node == nullptr || !visited.insert(node).second) {
         return false;
     }
     if (node == target) {
         return true;
     }
-    for (const Tloat_ComputeNode* input : node->inputs) {
-        if (input && input->body
-            && is_reachable(input->body.get(), target, visited)) {
+    for (const Node* input : node->inputs) {
+        if (is_reachable(input, target, visited)) {
             return true;
         }
     }
@@ -97,9 +160,9 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_add_tensor_node(
         return Tloat_Error_Nullptr;
     }
     try {
-        auto body = std::make_shared<NodeBody>();
-        body->leaf_tensor = *tensor; // acquires an owning storage reference
-        *out_node = new Tloat_ComputeNode{std::move(body)};
+        auto* node = new Node();
+        node->tensor = *tensor; // Tloat_Tensor owns a shared Tloat_Storage ref
+        *out_node = node;
         return Tloat_Success;
     } catch (const std::bad_alloc&) {
         set_error("failed to allocate compute node");
@@ -116,73 +179,77 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_add_node(
         set_error("the output compute node is nullptr");
         return Tloat_Error_Nullptr;
     }
-    if (n_inputs <= 0) {
-        set_error("invalid input count for compute node");
-        return Tloat_Error_InputInvalid;
-    }
+    Node* node = nullptr;
     try {
-        std::vector<const Tloat_ComputeNode*> input_handles;
-        const Tloat_ReturnCodeT rc =
-            validate_inputs(inputs, n_inputs, input_handles);
-        if (rc != Tloat_Success) {
-            return rc;
-        }
-        auto body = std::make_shared<NodeBody>();
-        body->op_id = op_id;
-        body->inputs = std::move(input_handles);
-        *out_node = new Tloat_ComputeNode{std::move(body)};
-        return Tloat_Success;
+        node = new Node();
     } catch (const std::bad_alloc&) {
         set_error("failed to allocate compute node");
         return Tloat_Error_AllocationFailed;
     }
+    node->op_id = op_id;
+    const Tloat_ReturnCodeT rc =
+        acquire_inputs(inputs, n_inputs, node, node->inputs);
+    if (rc != Tloat_Success) {
+        release(node);
+        return rc;
+    }
+    *out_node = node;
+    return Tloat_Success;
 }
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_destroy_node(
     const Tloat_ComputeNode* node) {
-    delete node;
+    release(const_cast<Node*>(node));
+    return Tloat_Success;
+}
+
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_copy_node(
+    const Tloat_ComputeNode* node,
+    Tloat_ComputeNode** out_node) {
+    if (node == nullptr || out_node == nullptr) {
+        set_error("the compute node or output compute node is nullptr");
+        return Tloat_Error_Nullptr;
+    }
+    auto* handle = const_cast<Node*>(node);
+    retain(handle);
+    *out_node = handle;
     return Tloat_Success;
 }
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_get_node_tensor(
     const Tloat_ComputeNode* node,
     const Tloat_Tensor** out_tensor) {
-    if (node == nullptr || !node->body || out_tensor == nullptr) {
+    if (node == nullptr || out_tensor == nullptr) {
         set_error("the compute node or output tensor is nullptr");
         return Tloat_Error_Nullptr;
     }
-    const auto& body = *node->body;
-    if (!body.inputs.empty()) {
-        if (!body.has_result) {
-            set_error("the operator node has not been evaluated yet");
-            return Tloat_Error_Unevaluated;
-        }
-        *out_tensor = &body.result_tensor;
-        return Tloat_Success;
+    if (!node->inputs.empty() && !node->has_result) {
+        set_error("the operator node has not been evaluated yet");
+        return Tloat_Error_Unevaluated;
     }
-    *out_tensor = &body.leaf_tensor;
+    *out_tensor = &node->tensor;
     return Tloat_Success;
 }
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_get_node_op(
     const Tloat_ComputeNode* node,
     Tloat_OperatorId* out_op_id) {
-    if (node == nullptr || !node->body || out_op_id == nullptr) {
+    if (node == nullptr || out_op_id == nullptr) {
         set_error("the compute node or output operator id is nullptr");
         return Tloat_Error_Nullptr;
     }
-    *out_op_id = node->body->op_id;
+    *out_op_id = node->op_id;
     return Tloat_Success;
 }
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_get_node_num_inputs(
     const Tloat_ComputeNode* node,
     int* out_count) {
-    if (node == nullptr || !node->body || out_count == nullptr) {
+    if (node == nullptr || out_count == nullptr) {
         set_error("the compute node or output count is nullptr");
         return Tloat_Error_Nullptr;
     }
-    *out_count = static_cast<int>(node->body->inputs.size());
+    *out_count = static_cast<int>(node->inputs.size());
     return Tloat_Success;
 }
 
@@ -190,23 +257,24 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_get_node_input(
     const Tloat_ComputeNode* node,
     const int index,
     const Tloat_ComputeNode** out_input) {
-    if (node == nullptr || !node->body || out_input == nullptr) {
+    if (node == nullptr || out_input == nullptr) {
         set_error("the compute node or output input node is nullptr");
         return Tloat_Error_Nullptr;
     }
-    const auto& inputs = node->body->inputs;
-    if (index < 0 || static_cast<std::size_t>(index) >= inputs.size()) {
+    if (index < 0 || static_cast<std::size_t>(index) >= node->inputs.size()) {
         set_error("the compute node input index is out of range");
         return Tloat_Error_OutOfBound;
     }
-    *out_input = inputs[static_cast<std::size_t>(index)];
+    Node* input = node->inputs[static_cast<std::size_t>(index)];
+    retain(input);
+    *out_input = input;
     return Tloat_Success;
 }
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_set_node_op(
     const Tloat_ComputeNode* node,
     const Tloat_OperatorId op_id) {
-    if (node == nullptr || !node->body) {
+    if (node == nullptr) {
         set_error("the compute node is nullptr or released");
         return Tloat_Error_Nullptr;
     }
@@ -214,9 +282,12 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_set_node_op(
         set_error("the operator id is not registered");
         return Tloat_Error_NotFound;
     }
-    node->body->op_id = op_id;
-    node->body->has_result = false;
-    node->body->result_tensor = Tloat_Tensor{};
+    auto* handle = const_cast<Node*>(node);
+    handle->op_id = op_id;
+    if (!handle->inputs.empty()) {
+        handle->has_result = false;
+        handle->tensor = Tloat_Tensor{};
+    }
     return Tloat_Success;
 }
 
@@ -224,38 +295,55 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_set_node_inputs(
     const Tloat_ComputeNode* node,
     const Tloat_ComputeNode** inputs,
     const int n_inputs) {
-    if (node == nullptr || !node->body) {
+    if (node == nullptr) {
         set_error("the compute node is nullptr or released");
         return Tloat_Error_Nullptr;
     }
-    std::vector<const Tloat_ComputeNode*> new_inputs;
-    if (const Tloat_ReturnCodeT rc = validate_inputs(
-        inputs,
-        n_inputs,
-        new_inputs); rc != Tloat_Success) {
-        return rc;
+    if (n_inputs <= 0) {
+        set_error("invalid input count for compute node");
+        return Tloat_Error_InputInvalid;
+    }
+    if (inputs == nullptr) {
+        set_error("the input compute nodes are nullptr");
+        return Tloat_Error_Nullptr;
+    }
+    for (int i = 0; i < n_inputs; ++i) {
+        if (inputs[i] == nullptr) {
+            set_error("an input compute node is null or released");
+            return Tloat_Error_InputInvalid;
+        }
     }
 
-    // Reject any new input that can already reach `node`, which would form a
-    // cycle in the expression DAG.
-    const NodeBody* target = node->body.get();
-    for (const Tloat_ComputeNode* input : new_inputs) {
-        if (std::unordered_set<const NodeBody*> visited; is_reachable(
-            input->body.get(),
-            target,
-            visited)) {
+    auto* handle = const_cast<Node*>(node);
+    std::unordered_set<const Node*> visited;
+    for (int i = 0; i < n_inputs; ++i) {
+        visited.clear();
+        if (is_reachable(const_cast<Node*>(inputs[i]), handle, visited)) {
             set_error("the replacement inputs introduce a cycle");
             return Tloat_Error_GraphBuildFailed;
         }
     }
 
-    // Commit atomically: swap in the validated links before releasing the old
-    // ones, so destroying an old input chain cannot invalidate `node->body`.
-    std::vector<const Tloat_ComputeNode*> old_inputs;
-    old_inputs.swap(node->body->inputs);
-    node->body->inputs = std::move(new_inputs);
-    node->body->has_result = false;
-    node->body->result_tensor = Tloat_Tensor{};
+    std::vector<Node*> new_inputs;
+    const Tloat_ReturnCodeT rc =
+        acquire_inputs(inputs, n_inputs, handle, new_inputs);
+    if (rc != Tloat_Success) {
+        return rc;
+    }
+
+    std::vector<Node*> old_inputs;
+    old_inputs.swap(handle->inputs);
+    // Remove one `outputs` entry per old link before releasing the old
+    // reference; `new_inputs` already added one entry per new link.
+    for (Node* old : old_inputs) {
+        remove_output(old, handle);
+    }
+    handle->inputs = std::move(new_inputs);
+    handle->has_result = false;
+    handle->tensor = Tloat_Tensor{};
+    for (Node* old : old_inputs) {
+        release(old);
+    }
     return Tloat_Success;
 }
 

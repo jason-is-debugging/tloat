@@ -18,26 +18,35 @@
 
 #pragma once
 
+#include <atomic>
+#include <cstddef>
 #include <vector>
 
 #include "core/compute_graph_abi.h"
 #include "internal/include/tensor_impl.h"
 
-// Core-owned graph internals. Nodes are refcounted through shared_ptr so the
-// DAG outlives individual node handles.
-struct Tloat_ComputeGraph_ {
-    std::vector<const Tloat_ComputeNode*> inputs;
+// There is no graph struct: a "graph" is only a conceptual DAG whose sole
+// actual entity is Tloat_ComputeNode_ (the sink node transitively represents
+// the whole expression).
+//
+// Core-owned references:
+//  - `inputs` holds one core reference per input ComputeNode (one per slot,
+//    so repeated inputs are legal); this keeps the upstream subgraph alive.
+//  - `outputs` holds non-owning references to the downstream ComputeNodes
+//    whose `inputs` contain this node, mirroring `inputs` without creating an
+//    ownership cycle. Entries are removed whenever an input link is dropped.
+//  - `tensor` is a value reference to a core Tloat_Tensor (the leaf's bound
+//    tensor, or an operator's evaluated result); Tloat_Tensor in turn owns a
+//    shared reference to its Tloat_Storage.
+//  - `ref_count` counts caller handles and core-owned `inputs` links alike,
+//    so all lifetime management lives inside core.
+struct Tloat_ComputeNode_ {
+    std::vector<Tloat_ComputeNode*> inputs;
+    std::vector<Tloat_ComputeNode*> outputs;
     Tloat_OperatorId op_id = -1;
 
-    // Leaf only: owning reference to the tensor's storage.
-    Tloat_Tensor leaf_tensor{};
-
-    // Evaluated tensor of an operator node (populated once graph execution
-    // is wired up); empty for a leaf or an unevaluated node.
-    Tloat_Tensor result_tensor{};
+    Tloat_Tensor tensor{};
     bool has_result = false;
-};
 
-struct Tloat_ComputeNode_ {
-    std::shared_ptr<Tloat_ComputeGraph_> body;
+    mutable std::atomic<std::size_t> ref_count{1};
 };

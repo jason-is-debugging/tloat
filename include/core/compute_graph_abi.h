@@ -34,15 +34,14 @@
 //   y = t_abi_graph_add_node(Mul, {x, x}, 2, &y)   // repeated inputs are legal
 //
 // Semantics:
-//   - Every node is a handle to one shared node body. The body is never
-//     duplicated just because a handle is reused in several places; the
-//     underlying tensor data lives in (shareable) storage, not in the node.
+//   - The graph is conceptual: there is only the node struct in core. Each
+//     node holds `inputs` (owned references to upstream nodes) and `outputs`
+//     (references to downstream nodes), plus its Tloat_Tensor (a value
+//     reference whose Tloat_Storage is shared).
 //   - Node inputs / op_id are mutable (see set_node_op / set_node_inputs).
-//     Evaluation results belong to the execution context, not to the node,
-//     so sharing a node among multiple sinks does not conflate their results.
-//   - t_abi_graph_destroy_node releases only that one handle; the node body
-//     and its reachable subgraph stay alive as long as any handle still
-//     references them (directly or through a parent's input link).
+//   - t_abi_graph_destroy_node releases only one core handle; a node and its
+//     reachable subgraph stay alive as long as any handle or parent input
+//     link still references them.
 //   - Modifying the structure while another thread traverses the same nodes
 //     is the caller's responsibility (execution assumes no concurrent
 //     structural mutation, or takes a snapshot first).
@@ -77,6 +76,14 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_add_node(
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_destroy_node(
     const Tloat_ComputeNode* node);
 
+// Create an independent handle referring to the same node body as `node`.
+// The core increments its internal reference count; neither the node body
+// nor the underlying tensor/storage is copied. The returned handle must be
+// released with t_abi_graph_destroy_node.
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_copy_node(
+    const Tloat_ComputeNode* node,
+    Tloat_ComputeNode** out_node);
+
 // ---------------------------- Inspection ----------------------------
 
 // Extract the tensor backing `node`. For a leaf node this is the tensor
@@ -99,8 +106,8 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_get_node_num_inputs(
     int* out_count);
 
 // Query the input handle at `index` (0 <= index < num_inputs).
-// The returned handle is borrowed and stays valid while `node` is alive;
-// it may be identical to another input slot's handle.
+// The returned handle is retained by core; the caller must release it with
+// t_abi_graph_destroy_node. Repeated input slots return the same handle.
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_get_node_input(
     const Tloat_ComputeNode* node,
     int index,

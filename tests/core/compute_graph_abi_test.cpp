@@ -45,7 +45,7 @@ Tloat_OperatorId op_id(const char* name) {
     return id;
 }
 
-Tloat_Tensor* make_scalar(float value) {
+Tloat_Tensor* make_scalar(const float value) {
     Tloat_Device* device = nullptr;
     EXPECT_EQ(t_abi_create_device(&device, 0, 0), Tloat_Success);
     Tloat_Storage* storage = nullptr;
@@ -63,8 +63,14 @@ Tloat_Tensor* make_scalar(float value) {
     return tensor;
 }
 
-Tloat_ComputeNode* add_tensor_node(float value) {
-    Tloat_Tensor* tensor = make_scalar(value);
+Tloat_ComputeNode* add_tensor_node_from_tensor(const Tloat_Tensor* tensor) {
+    Tloat_ComputeNode* node = nullptr;
+    EXPECT_EQ(t_abi_graph_add_tensor_node(tensor, &node), Tloat_Success);
+    return node;
+}
+
+Tloat_ComputeNode* add_tensor_node(const float value) {
+    const Tloat_Tensor* tensor = make_scalar(value);
     Tloat_ComputeNode* node = nullptr;
     EXPECT_EQ(t_abi_graph_add_tensor_node(tensor, &node), Tloat_Success);
     EXPECT_EQ(t_abi_tensor_destroy(tensor), Tloat_Success);
@@ -173,8 +179,8 @@ TEST(ComputeGraphAbiTest, BuildExpressionDag) {
 }
 
 TEST(ComputeGraphAbiTest, LeafNodeKeepsTensorStorageAlive) {
-    Tloat_Tensor* tensor = make_scalar(3.0f);
-    auto old_block = tensor->storage.block;
+    const Tloat_Tensor* tensor = make_scalar(3.0f);
+    const auto old_block = tensor->storage.block;
     Tloat_ComputeNode* node = nullptr;
     ASSERT_EQ(t_abi_graph_add_tensor_node(tensor, &node), Tloat_Success);
     // Storage outlives the caller's tensor handle via the leaf node.
@@ -204,9 +210,9 @@ TEST(ComputeGraphAbiTest, UnpackTensorFromOperatorNodeBeforeEvaluation) {
     auto* a = add_tensor_node(1.0f);
     auto* b = add_tensor_node(2.0f);
     const Tloat_ComputeNode* inputs[] = {a, b};
-    auto* sum = add_op_node(op_id("Add"), inputs, 2);
+    const auto* sum = add_op_node(op_id("Add"), inputs, 2);
 
-    const Tloat_Tensor* out = nullptr;
+     const Tloat_Tensor* out = nullptr;
     EXPECT_EQ(t_abi_graph_get_node_tensor(sum, &out),
               Tloat_Error_Unevaluated);
     EXPECT_NE(std::string(get_message()).find("not been evaluated"),
@@ -215,4 +221,100 @@ TEST(ComputeGraphAbiTest, UnpackTensorFromOperatorNodeBeforeEvaluation) {
     EXPECT_EQ(t_abi_graph_destroy_node(sum), Tloat_Success);
     EXPECT_EQ(t_abi_graph_destroy_node(b), Tloat_Success);
     EXPECT_EQ(t_abi_graph_destroy_node(a), Tloat_Success);
+}
+
+TEST(ComputeGraphAbiTest, SinkOwnsInputLinksAndRepeatedInputs) {
+    // Caller-created tensor handle's storage is shared with the leaf node.
+    Tloat_Tensor* tensor = make_scalar(11.0f);
+    const auto old_block = tensor->storage.block;
+    EXPECT_EQ(old_block->ref_count.load(), 1);
+    auto* a = add_tensor_node_from_tensor(tensor);
+    EXPECT_EQ(old_block->ref_count.load(), 2);
+    EXPECT_EQ(t_abi_tensor_destroy(tensor), Tloat_Success);
+    EXPECT_EQ(old_block->ref_count.load(), 1);
+
+    auto* b = add_tensor_node(13.0f);
+    const Tloat_ComputeNode* x_inputs[] = {a, b};
+    auto* x = add_op_node(op_id("Mul"), x_inputs, 2);
+
+    // Caller destroys all handles except the sink's path; the core-owned
+    // input links must keep the whole reachable subgraph alive.
+    EXPECT_EQ(t_abi_graph_destroy_node(a), Tloat_Success);
+    EXPECT_EQ(t_abi_graph_destroy_node(b), Tloat_Success);
+    const Tloat_ComputeNode* repeated[] = {x, x};
+    auto* y = add_op_node(op_id("Mul"), repeated, 2);
+    EXPECT_EQ(t_abi_graph_destroy_node(x), Tloat_Success);
+    EXPECT_EQ(t_abi_graph_destroy_node(y), Tloat_Success);
+
+    // Verify from a surviving sink, after dropping all caller-side handles to
+    // its inputs (including a repeated input).
+    auto* t1 = add_tensor_node(2.0f);
+    auto* t2 = add_tensor_node(3.0f);
+    const Tloat_ComputeNode* mul_in[] = {t1, t2};
+    auto* inner = add_op_node(op_id("Mul"), mul_in, 2);
+    const Tloat_ComputeNode* square[] = {inner, inner};
+    auto* sink = add_op_node(op_id("Mul"), square, 2);
+
+    EXPECT_EQ(t_abi_graph_destroy_node(t1), Tloat_Success);
+    EXPECT_EQ(t_abi_graph_destroy_node(t2), Tloat_Success);
+    EXPECT_EQ(t_abi_graph_destroy_node(inner), Tloat_Success);
+
+    Tloat_OperatorId queried = -1;
+    ASSERT_EQ(t_abi_graph_get_node_op(sink, &queried), Tloat_Success);
+    EXPECT_EQ(queried, op_id("Mul"));
+
+    int count = -1;
+    ASSERT_EQ(t_abi_graph_get_node_num_inputs(sink, &count), Tloat_Success);
+    EXPECT_EQ(count, 2);
+    const Tloat_ComputeNode* in0 = nullptr;
+    const Tloat_ComputeNode* in1 = nullptr;
+    ASSERT_EQ(t_abi_graph_get_node_input(sink, 0, &in0), Tloat_Success);
+    ASSERT_EQ(t_abi_graph_get_node_input(sink, 1, &in1), Tloat_Success);
+    EXPECT_EQ(in0, in1); // repeated links resolve to the same handle
+    EXPECT_EQ(t_abi_graph_destroy_node(in1), Tloat_Success);
+
+    // Walk into the retained inner node after its caller handle was destroyed.
+    ASSERT_EQ(t_abi_graph_get_node_op(in0, &queried), Tloat_Success);
+    EXPECT_EQ(queried, op_id("Mul"));
+    int inner_count = -1;
+    ASSERT_EQ(t_abi_graph_get_node_num_inputs(in0, &inner_count),
+              Tloat_Success);
+    EXPECT_EQ(inner_count, 2);
+    const Tloat_ComputeNode* leaf0 = nullptr;
+    const Tloat_ComputeNode* leaf1 = nullptr;
+    ASSERT_EQ(t_abi_graph_get_node_input(in0, 0, &leaf0), Tloat_Success);
+    ASSERT_EQ(t_abi_graph_get_node_input(in0, 1, &leaf1), Tloat_Success);
+    EXPECT_FLOAT_EQ(scalar_value_of(leaf0), 2.0f);
+    EXPECT_FLOAT_EQ(scalar_value_of(leaf1), 3.0f);
+
+    EXPECT_EQ(t_abi_graph_destroy_node(leaf0), Tloat_Success);
+    EXPECT_EQ(t_abi_graph_destroy_node(leaf1), Tloat_Success);
+    EXPECT_EQ(t_abi_graph_destroy_node(in0), Tloat_Success);
+    EXPECT_EQ(t_abi_graph_destroy_node(sink), Tloat_Success);
+}
+
+TEST(ComputeGraphAbiTest, SetNodeInputsUpdatesCoreOwnedLinks) {
+    auto* a = add_tensor_node(5.0f);
+    auto* b = add_tensor_node(6.0f);
+    const Tloat_ComputeNode* first[] = {a};
+    const auto* node = add_op_node(op_id("Neg"), first, 1);
+
+    const Tloat_ComputeNode* second[] = {b, b};
+    ASSERT_EQ(t_abi_graph_set_node_inputs(node, second, 2), Tloat_Success);
+    EXPECT_EQ(t_abi_graph_destroy_node(a), Tloat_Success);
+    EXPECT_EQ(t_abi_graph_destroy_node(b), Tloat_Success);
+
+    int count = -1;
+    ASSERT_EQ(t_abi_graph_get_node_num_inputs(node, &count), Tloat_Success);
+    EXPECT_EQ(count, 2);
+    const Tloat_ComputeNode* in0 = nullptr;
+    const Tloat_ComputeNode* in1 = nullptr;
+    ASSERT_EQ(t_abi_graph_get_node_input(node, 0, &in0), Tloat_Success);
+    ASSERT_EQ(t_abi_graph_get_node_input(node, 1, &in1), Tloat_Success);
+    EXPECT_EQ(in0, in1);
+    EXPECT_FLOAT_EQ(scalar_value_of(in0), 6.0f);
+
+    EXPECT_EQ(t_abi_graph_destroy_node(in1), Tloat_Success);
+    EXPECT_EQ(t_abi_graph_destroy_node(in0), Tloat_Success);
+    EXPECT_EQ(t_abi_graph_destroy_node(node), Tloat_Success);
 }

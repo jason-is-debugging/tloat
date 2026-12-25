@@ -23,9 +23,9 @@
 #include <cstdint>
 #include <string>
 
-#include "abi_spec.h"
-#include "constants.h"
-#include "tensor_abi.h"
+#include "core/abi_spec.h"
+#include "core/constants.h"
+#include "core/tensor_abi.h"
 #include "internal/include/device_impl.h"
 
 namespace {
@@ -297,7 +297,14 @@ TEST(TensorAbiTest, GetMetadataRejectsNullInputs) {
               Tloat_Error_OutOfBound);
 
     EXPECT_EQ(t_abi_tensor_get_dtype(tensor, nullptr), Tloat_Error_Nullptr);
-    EXPECT_EQ(t_abi_get_tensor_device(tensor, nullptr), Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_get_tensor_device(tensor, nullptr, nullptr),
+              Tloat_Error_Nullptr);
+    Tloat_DeviceTypeId out_type = -1;
+    int out_index = -1;
+    EXPECT_EQ(t_abi_get_tensor_device(tensor, &out_type, nullptr),
+              Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_get_tensor_device(tensor, nullptr, &out_index),
+              Tloat_Error_Nullptr);
     EXPECT_EQ(t_abi_get_tensor_offset(tensor, nullptr), Tloat_Error_Nullptr);
     EXPECT_EQ(t_abi_get_tensor_data(tensor, nullptr), Tloat_Error_Nullptr);
     EXPECT_EQ(t_abi_tensor_get_numel(tensor, nullptr), Tloat_Error_Nullptr);
@@ -316,9 +323,12 @@ TEST(TensorAbiTest, DeviceComesFromStorage) {
                   float32_id(), 0),
               Tloat_Success);
 
-    Tloat_Device out_device{};
-    ASSERT_EQ(t_abi_get_tensor_device(tensor, &out_device), Tloat_Success);
-    EXPECT_EQ(out_device.device_type_id, device->device_type_id);
+    Tloat_DeviceTypeId out_type = -1;
+    int out_index = -1;
+    ASSERT_EQ(t_abi_get_tensor_device(tensor, &out_type, &out_index),
+              Tloat_Success);
+    EXPECT_EQ(out_type, device->device_type_id);
+    EXPECT_EQ(out_index, device->device_index);
 
     EXPECT_EQ(t_abi_tensor_destroy(tensor), Tloat_Success);
     EXPECT_EQ(t_abi_destroy_device(device), Tloat_Success);

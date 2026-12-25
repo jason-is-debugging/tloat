@@ -23,8 +23,8 @@
 #include <cstring>
 #include <string>
 
-#include "abi_spec.h"
-#include "storage_abi.h"
+#include "core/abi_spec.h"
+#include "core/storage_abi.h"
 #include "internal/include/device_impl.h"
 #include "internal/include/storage_impl.h"
 

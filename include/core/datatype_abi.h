@@ -20,7 +20,7 @@
 
 #pragma once
 
-#include "abi_spec.h"
+#include "core/abi_spec.h"
 
 #ifdef __cplusplus
 extern "C" {

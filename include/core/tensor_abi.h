@@ -22,12 +22,12 @@
 
 #include <cstdint>
 
-#include "abi_spec.h"
-#include "datatype_abi.h"
-#include "device_abi.h"
-#include "storage_abi.h"
-#include "tensor_shape_abi.h"
-#include "tensor_stride_abi.h"
+#include "core/abi_spec.h"
+#include "core/datatype_abi.h"
+#include "core/device_abi.h"
+#include "core/storage_abi.h"
+#include "core/tensor_shape_abi.h"
+#include "core/tensor_stride_abi.h"
 
 // Tensor ABI: tensor creation/destruction, metadata access and in-place
 // metadata mutation only.
@@ -83,9 +83,11 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_dtype(
     const Tloat_Tensor* tensor,
     Tloat_DataTypeId* out_dtype);
 
+// Query the device type id and index backing the tensor storage.
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_tensor_device(
     const Tloat_Tensor* tensor,
-    Tloat_Device* out_device);
+    Tloat_DeviceTypeId* out_device_type_id,
+    int* out_device_index);
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_tensor_offset(
     const Tloat_Tensor* tensor,

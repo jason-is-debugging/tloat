@@ -18,9 +18,9 @@
 
 #pragma once
 
-#include "abi_spec.h"
-#include "operator_abi.h"
-#include "tensor_abi.h"
+#include "core/abi_spec.h"
+#include "core/operator_abi.h"
+#include "core/tensor_abi.h"
 
 // Compute graph ABI (minimal).
 //

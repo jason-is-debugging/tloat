@@ -22,8 +22,8 @@
 
 #include <cstdint>
 
-#include "abi_spec.h"
-#include "device_abi.h"
+#include "core/abi_spec.h"
+#include "core/device_abi.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

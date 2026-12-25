@@ -22,7 +22,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "tensor_stride_abi.h"
+#include "core/tensor_stride_abi.h"
 
 #ifdef __cplusplus
 extern "C" {

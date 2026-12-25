@@ -16,7 +16,7 @@
 // Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
 //
 
-#include "core_bridge/device.h"
+#include "cpp/core_bridge/device.h"
 
 #include <array>
 #include <span>
@@ -69,12 +69,6 @@ std::string query_device_type_name(const device_type_id& id) {
         != Tloat_Success) {
         return "";
     }
-    std::string name;
-    for (int i = 0; i < buf_size; ++i) {
-        if (buf[i] != '\0') {
-            name.append(buf.data(), i);
-        }
-    }
-    return name;
+    return std::string(buf.data());
 }
 }

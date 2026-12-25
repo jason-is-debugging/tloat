@@ -24,9 +24,9 @@
 #include <string>
 #include <string_view>
 
-#include "abi_spec.h"
-#include "constants.h"
-#include "device_abi.h"
+#include "core/abi_spec.h"
+#include "core/constants.h"
+#include "core/device_abi.h"
 #include "internal/include/device_impl.h"
 
 namespace {

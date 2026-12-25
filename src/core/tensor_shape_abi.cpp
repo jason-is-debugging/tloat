@@ -19,7 +19,7 @@
 //
 //
 
-#include "tensor_shape_abi.h"
+#include "core/tensor_shape_abi.h"
 
 #include <algorithm>
 #include <limits>

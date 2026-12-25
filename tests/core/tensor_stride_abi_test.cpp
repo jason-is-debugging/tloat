@@ -22,8 +22,8 @@
 #include <array>
 #include <string>
 
-#include "abi_spec.h"
-#include "tensor_stride_abi.h"
+#include "core/abi_spec.h"
+#include "core/tensor_stride_abi.h"
 
 namespace {
 

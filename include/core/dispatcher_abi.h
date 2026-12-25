@@ -20,11 +20,11 @@
 
 #pragma once
 
-#include "abi_spec.h"
-#include "datatype_abi.h"
-#include "device_abi.h"
-#include "operator_abi.h"
-#include "tensor_abi.h"
+#include "core/abi_spec.h"
+#include "core/datatype_abi.h"
+#include "core/device_abi.h"
+#include "core/operator_abi.h"
+#include "core/tensor_abi.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -21,7 +21,7 @@
 #include <cstddef>
 #include <string>
 
-#include "device_abi.h"
+#include "core/device_abi.h"
 #include "internal/include/device_impl.h"
 #include "internal/include/memory/allocator.h"
 #include "internal/include/registry/registry.h"

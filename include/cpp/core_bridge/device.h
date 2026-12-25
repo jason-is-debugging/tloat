@@ -21,7 +21,7 @@
 
 #include <string>
 
-#include "device_abi.h"
+#include "core/device_abi.h"
 
 namespace tloat::core_bridge {
 
@@ -32,13 +32,13 @@ class Device {
 public:
     Device(const std::string& name, device_index index);
 
-    Tloat_Device* get_abi_handler_ptr() const;
+    [[nodiscard]] Tloat_Device* get_abi_handler_ptr() const;
 
-    device_type_id get_device_type_id() const;
+    [[nodiscard]] device_type_id get_device_type_id() const;
 
-    device_index get_device_index() const;
+    [[nodiscard]] device_index get_device_index() const;
 
-    std::string get_device_name() const;
+    [[nodiscard]] std::string get_device_name() const;
 
 private:
     Tloat_Device* device_ptr_;

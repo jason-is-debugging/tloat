@@ -19,21 +19,27 @@
 
 #pragma once
 
-#include "datatype_abi.h"
+#include <string>
+
+#include "core/datatype_abi.h"
 
 namespace tloat::core_bridge {
 
 using datatype_id = Tloat_DataTypeId;
 using datatype_rank = Tloat_DataTypeRank;
 
+// Wrapper around a core datatype id resolved by name.
 class Datatype {
 public:
-    explicit Datatype(const datatype_id id) : id_(id) {
-    }
+    explicit Datatype(const datatype_id id) : id_(id) {}
+
+    static Datatype by_name(const std::string& name);
+
+    [[nodiscard]] datatype_id id() const { return id_; }
+    [[nodiscard]] int bytes() const;
 
 private:
     datatype_id id_;
 };
 
-
-}
+} // namespace tloat::core_bridge

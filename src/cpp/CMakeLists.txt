@@ -16,8 +16,8 @@ endif()
 tloat_add_library(tloat_cpp_frontend ${_cpp_frontend_lib_type}
         SOURCES ${TLOAT_CPP_FRONTEND_SOURCES}
         PUBLIC_HEADERS ${TLOAT_CPP_FRONTEND_PUBLIC_HEADERS}
-        PUBLIC_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/include/cpp"
-        INSTALL_INCLUDE_DIR "include/cpp"
+        PUBLIC_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/include"
+        INSTALL_INCLUDE_DIR "include"
 )
 
 if(NOT TLOAT_BUILD_SHARED_LIBS)

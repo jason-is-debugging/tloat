@@ -21,8 +21,8 @@
 
 #include <span>
 
-#include "device.h"
-#include "storage_abi.h"
+#include "cpp/core_bridge/device.h"
+#include "core/storage_abi.h"
 
 namespace tloat::core_bridge {
 class Storage {
@@ -30,11 +30,12 @@ public:
     static constexpr std::int64_t Default_Alignment = 64;
 
     Storage(Device device, std::size_t nbytes, std::int64_t alignment);
-    std::span<char> get() const;
 
-    std::size_t get_nbytes() const;
+    [[nodiscard]] std::span<char> get() const;
 
-    Tloat_Storage* get_abi_handler_pointer() const;
+    [[nodiscard]] std::size_t get_nbytes() const;
+
+    [[nodiscard]] Tloat_Storage* get_abi_handler_pointer() const;
 
 private:
     Tloat_Storage* storage_ptr_;

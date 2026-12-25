@@ -21,7 +21,7 @@
 #include <cstddef>
 #include <new>
 
-#include "device_abi.h"
+#include "core/device_abi.h"
 #include "internal/include/device_impl.h"
 
 namespace tloat::core::memory {

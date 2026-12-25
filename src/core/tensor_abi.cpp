@@ -18,7 +18,7 @@
 //
 
 
-#include "tensor_abi.h"
+#include "core/tensor_abi.h"
 
 #include <cstdint>
 #include <limits>
@@ -304,12 +304,16 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_dtype(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_tensor_device(
     const Tloat_Tensor* tensor,
-    Tloat_Device* out_device) {
-    if (tensor == nullptr || out_device == nullptr) {
+    Tloat_DeviceTypeId* out_device_type_id,
+    int* out_device_index) {
+    if (tensor == nullptr || out_device_type_id == nullptr ||
+        out_device_index == nullptr) {
         set_error("null tensor or null output pointer while getting device");
         return Tloat_Error_Nullptr;
     }
-    *out_device = tensor->storage.device();
+    const auto device = tensor->storage.device();
+    *out_device_type_id = device.device_type_id;
+    *out_device_index = device.device_index;
     return Tloat_Success;
 }
 

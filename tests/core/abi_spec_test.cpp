@@ -21,7 +21,7 @@
 
 #include <string_view>
 
-#include "abi_spec.h"
+#include "core/abi_spec.h"
 
 // ABI error codes are part of the public C interface. Pin their numeric values
 // so a later refactor cannot silently change binary compatibility.

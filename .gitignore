@@ -255,6 +255,7 @@ logs/
 *.7z
 
 # Documentation build
+docs/
 docs/build/
 docs/_build/
 

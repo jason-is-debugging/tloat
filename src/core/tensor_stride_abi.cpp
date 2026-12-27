@@ -38,7 +38,7 @@ using tloat::core::utils::set_error;
 extern "C" {
 #endif
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_tensor_stride(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_create(
     Tloat_TensorStride** stride,
     const int size) {
     if (stride == nullptr) {
@@ -61,7 +61,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_tensor_stride(
     }
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_destroy_tensor_stride(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_destroy(
     Tloat_TensorStride* stride) {
     delete stride;
     return Tloat_Success;
@@ -119,7 +119,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_tensor_stride_ndim(
     return Tloat_Success;
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_tensor_stride_data(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_get_data(
     const Tloat_TensorStride* stride,
     int* out_strides,
     const int max_size) {
@@ -152,7 +152,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_tensor_stride_data(
     return Tloat_Success;
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_set_tensor_stride_dim(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_set_dim(
     Tloat_TensorStride* stride,
     const int idx,
     const int stride_value) {
@@ -171,7 +171,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_set_tensor_stride_dim(
     return Tloat_Success;
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_compare_tensor_stride(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_compare(
     const Tloat_TensorStride* lhs,
     const Tloat_TensorStride* rhs,
     int* out_equal) {

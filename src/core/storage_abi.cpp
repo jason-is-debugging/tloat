@@ -39,7 +39,7 @@ const Tloat_Storage_Block* block_of(const Tloat_Storage* storage) {
 extern "C" {
 #endif
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_storage(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_create(
     Tloat_Storage** storage,
     const uint64_t nbytes,
     const uint64_t alignment,

@@ -25,550 +25,550 @@ namespace tloat::core::registry {
 
 // --------------------------- Basic Arithmetic ---------------------------
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Add),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Add),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Sub),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Sub),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Mul),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Mul),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Div),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Div),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Mod),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Mod),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Pow),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Pow),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_AddInplace),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_AddInplace),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_SubInplace),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_SubInplace),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_MulInplace),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_MulInplace),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_DivInplace),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_DivInplace),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Neg),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Neg),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Abs),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Abs),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Sign),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Sign),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 // --------------------------- Math Unary ---------------------------
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Sin),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Sin),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Cos),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Cos),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Tan),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Tan),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Asin),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Asin),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Acos),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Acos),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Atan),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Atan),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Exp),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Exp),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Log),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Log),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Log10),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Log10),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Sqrt),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Sqrt),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Rsqrt),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Rsqrt),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Square),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Square),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Cbrt),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Cbrt),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 // --------------------------- Comparison & Logic ---------------------------
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Eq),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Eq),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Ne),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Ne),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Lt),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Lt),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Le),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Le),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Gt),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Gt),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Ge),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Ge),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_And),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_And),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Or),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Or),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Xor),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Xor),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Not),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Not),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 // --------------------------- Reduction ---------------------------
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Sum),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Sum),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Mean),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Mean),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Max),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Max),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Min),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Min),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Prod),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Prod),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Argmax),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Argmax),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Argmin),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Argmin),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 // --------------------------- Shape / Memory / View ---------------------------
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Reshape),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Reshape),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_View),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_View),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Permute),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Permute),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Transpose),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Transpose),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Squeeze),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Squeeze),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Unsqueeze),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Unsqueeze),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Flatten),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Flatten),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Expand),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Expand),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_BroadcastTo),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_BroadcastTo),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Contiguous),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Contiguous),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Cat),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Cat),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Stack),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Stack),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Split),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Split),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Chunk),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Chunk),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Select),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Select),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Slice),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Slice),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 // --------------------------- Linear Algebra ---------------------------
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Matmul),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Matmul),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Bmm),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Bmm),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Dot),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Dot),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_TriangularSolve),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_TriangularSolve),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Inv),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Inv),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_TransposeMatmul),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_TransposeMatmul),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 // --------------------------- Activation ---------------------------
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Relu),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Relu),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Gelu),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Gelu),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Silu),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Silu),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Swish),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Swish),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Tanh),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Tanh),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Sigmoid),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Sigmoid),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Softplus),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Softplus),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Softmax),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Softmax),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_LogSoftmax),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_LogSoftmax),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 // --------------------------- NN / Loss / Normalization ---------------------------
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Conv2d),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Conv2d),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_ConvTranspose2d),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_ConvTranspose2d),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_MaxPool2d),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_MaxPool2d),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_AvgPool2d),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_AvgPool2d),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_BatchNorm),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_BatchNorm),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_LayerNorm),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_LayerNorm),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_RmsNorm),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_RmsNorm),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Dropout),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Dropout),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Embedding),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Embedding),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_CrossEntropy),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_CrossEntropy),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_MseLoss),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_MseLoss),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_L1Loss),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_L1Loss),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 // --------------------------- Random ---------------------------
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Randn),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Randn),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Rand),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Rand),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Randint),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Randint),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 
 TloatM_registry_static_register(operator_registry,
-                                 std::string(constants::OperatorName_Bernoulli),
-                                 {.version = constants::version,
+                                 std::string(Tloat_OperatorName_Bernoulli),
+                                 {.version = Tloat_CoreVersion,
                                   .is_backward_supported = true,
                                   .reserved = {}});
 

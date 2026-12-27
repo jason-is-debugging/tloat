@@ -32,8 +32,8 @@ namespace {
 
 Tloat_DataTypeId float32_id() {
     Tloat_DataTypeId id = -1;
-    EXPECT_EQ(t_abi_lookup_datatype(
-                  std::string(tloat::core::constants::DTypeName_Float32)
+    EXPECT_EQ(t_abi_datatype_lookup(
+                  std::string(Tloat_DTypeName_Float32)
                   .c_str(),
                   &id),
               Tloat_Success);
@@ -42,22 +42,22 @@ Tloat_DataTypeId float32_id() {
 
 Tloat_Device* make_cpu_device() {
     Tloat_Device* device = nullptr;
-    EXPECT_EQ(t_abi_create_device(&device, 0, 0), Tloat_Success);
+    EXPECT_EQ(t_abi_device_create(&device, 0, 0), Tloat_Success);
     return device;
 }
 
 Tloat_Storage* make_storage(const std::uint64_t nbytes) {
     Tloat_Device* device = make_cpu_device();
     Tloat_Storage* storage = nullptr;
-    EXPECT_EQ(t_abi_create_storage(&storage, nbytes, 64, device),
+    EXPECT_EQ(t_abi_storage_create(&storage, nbytes, 64, device),
               Tloat_Success);
-    EXPECT_EQ(t_abi_destroy_device(device), Tloat_Success);
+    EXPECT_EQ(t_abi_device_destroy(device), Tloat_Success);
     return storage;
 }
 
 Tloat_TensorShape* make_shape(const std::initializer_list<int> dims) {
     Tloat_TensorShape* shape = nullptr;
-    EXPECT_EQ(t_abi_create_tensor_shape_from_data(
+    EXPECT_EQ(t_abi_tensor_shape_create_from_data(
                   &shape, static_cast<int>(dims.size()), dims.begin()),
               Tloat_Success);
     return shape;
@@ -154,7 +154,7 @@ TEST(TensorAbiTest, NonCompactStridesAreNotContiguous) {
     EXPECT_EQ(contiguous, 0);
 
     EXPECT_EQ(t_abi_tensor_destroy(tensor), Tloat_Success);
-    EXPECT_EQ(t_abi_destroy_tensor_stride(stride), Tloat_Success);
+    EXPECT_EQ(t_abi_tensor_stride_destroy(stride), Tloat_Success);
     EXPECT_EQ(t_abi_tensor_shape_destroy(shape), Tloat_Success);
     EXPECT_EQ(t_abi_storage_destroy(storage), Tloat_Success);
 }
@@ -174,7 +174,7 @@ TEST(TensorAbiTest, ShapeStrideNdimMismatchReturnsShapeMismatch) {
               Tloat_Error_TensorShapeMismatch);
     EXPECT_EQ(tensor, nullptr);
 
-    EXPECT_EQ(t_abi_destroy_tensor_stride(stride), Tloat_Success);
+    EXPECT_EQ(t_abi_tensor_stride_destroy(stride), Tloat_Success);
     EXPECT_EQ(t_abi_tensor_shape_destroy(shape), Tloat_Success);
     EXPECT_EQ(t_abi_storage_destroy(storage), Tloat_Success);
 }
@@ -228,12 +228,12 @@ TEST(TensorAbiTest, OffsetShiftsDataPointerAndCountsTowardsBounds) {
               Tloat_Success);
 
     std::uint64_t offset = 0;
-    ASSERT_EQ(t_abi_get_tensor_offset(tensor, &offset), Tloat_Success);
+    ASSERT_EQ(t_abi_tensor_get_offset(tensor, &offset), Tloat_Success);
     EXPECT_EQ(offset, 2u);
 
     void* tensor_data = nullptr;
     void* storage_data = nullptr;
-    ASSERT_EQ(t_abi_get_tensor_data(tensor, &tensor_data), Tloat_Success);
+    ASSERT_EQ(t_abi_tensor_get_data(tensor, &tensor_data), Tloat_Success);
     ASSERT_EQ(t_abi_storage_get_data(storage, &storage_data), Tloat_Success);
     EXPECT_EQ(tensor_data,
               static_cast<char*>(storage_data) + 2 * sizeof(float));
@@ -305,8 +305,8 @@ TEST(TensorAbiTest, GetMetadataRejectsNullInputs) {
               Tloat_Error_Nullptr);
     EXPECT_EQ(t_abi_get_tensor_device(tensor, nullptr, &out_index),
               Tloat_Error_Nullptr);
-    EXPECT_EQ(t_abi_get_tensor_offset(tensor, nullptr), Tloat_Error_Nullptr);
-    EXPECT_EQ(t_abi_get_tensor_data(tensor, nullptr), Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_tensor_get_offset(tensor, nullptr), Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_tensor_get_data(tensor, nullptr), Tloat_Error_Nullptr);
     EXPECT_EQ(t_abi_tensor_get_numel(tensor, nullptr), Tloat_Error_Nullptr);
     EXPECT_EQ(t_abi_tensor_get_nbytes(tensor, nullptr), Tloat_Error_Nullptr);
 
@@ -331,7 +331,7 @@ TEST(TensorAbiTest, DeviceComesFromStorage) {
     EXPECT_EQ(out_index, device->device_index);
 
     EXPECT_EQ(t_abi_tensor_destroy(tensor), Tloat_Success);
-    EXPECT_EQ(t_abi_destroy_device(device), Tloat_Success);
+    EXPECT_EQ(t_abi_device_destroy(device), Tloat_Success);
     EXPECT_EQ(t_abi_storage_destroy(storage), Tloat_Success);
 }
 
@@ -343,16 +343,16 @@ TEST(TensorAbiTest, SetMetadataRejectsInvalidInputs) {
                   float32_id(), 0),
               Tloat_Success);
 
-    EXPECT_EQ(t_abi_set_tensor_dim(nullptr, 0, 1), Tloat_Error_Nullptr);
-    EXPECT_EQ(t_abi_set_tensor_dim(tensor, -1, 1), Tloat_Error_OutOfBound);
-    EXPECT_EQ(t_abi_set_tensor_dim(tensor, 3, 1), Tloat_Error_OutOfBound);
-    EXPECT_EQ(t_abi_set_tensor_dim(tensor, 0, -1), Tloat_Error_InputInvalid);
+    EXPECT_EQ(t_abi_tensor_set_dim(nullptr, 0, 1), Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_tensor_set_dim(tensor, -1, 1), Tloat_Error_OutOfBound);
+    EXPECT_EQ(t_abi_tensor_set_dim(tensor, 3, 1), Tloat_Error_OutOfBound);
+    EXPECT_EQ(t_abi_tensor_set_dim(tensor, 0, -1), Tloat_Error_InputInvalid);
 
-    EXPECT_EQ(t_abi_set_tensor_stride(nullptr, 0, 1), Tloat_Error_Nullptr);
-    EXPECT_EQ(t_abi_set_tensor_stride(tensor, -1, 1), Tloat_Error_OutOfBound);
-    EXPECT_EQ(t_abi_set_tensor_stride(tensor, 3, 1), Tloat_Error_OutOfBound);
+    EXPECT_EQ(t_abi_tensor_set_stride(nullptr, 0, 1), Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_tensor_set_stride(tensor, -1, 1), Tloat_Error_OutOfBound);
+    EXPECT_EQ(t_abi_tensor_set_stride(tensor, 3, 1), Tloat_Error_OutOfBound);
 
-    EXPECT_EQ(t_abi_set_tensor_offset(nullptr, 0), Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_tensor_set_offset(nullptr, 0), Tloat_Error_Nullptr);
 
     EXPECT_EQ(t_abi_tensor_destroy(tensor), Tloat_Success);
     EXPECT_EQ(t_abi_tensor_shape_destroy(shape), Tloat_Success);
@@ -368,14 +368,14 @@ TEST(TensorAbiTest, MutatingMetadataIsRecheckedByValidate) {
               Tloat_Success);
     ASSERT_EQ(t_abi_tensor_validate(tensor), Tloat_Success);
 
-    ASSERT_EQ(t_abi_set_tensor_dim(tensor, 0, 4), Tloat_Success);
+    ASSERT_EQ(t_abi_tensor_set_dim(tensor, 0, 4), Tloat_Success);
     EXPECT_EQ(t_abi_tensor_validate(tensor), Tloat_Error_OutOfBound);
 
-    ASSERT_EQ(t_abi_set_tensor_dim(tensor, 0, 2), Tloat_Success);
-    ASSERT_EQ(t_abi_set_tensor_offset(tensor, 1), Tloat_Success);
+    ASSERT_EQ(t_abi_tensor_set_dim(tensor, 0, 2), Tloat_Success);
+    ASSERT_EQ(t_abi_tensor_set_offset(tensor, 1), Tloat_Success);
     EXPECT_EQ(t_abi_tensor_validate(tensor), Tloat_Error_OutOfBound);
 
-    ASSERT_EQ(t_abi_set_tensor_offset(tensor, 0), Tloat_Success);
+    ASSERT_EQ(t_abi_tensor_set_offset(tensor, 0), Tloat_Success);
     EXPECT_EQ(t_abi_tensor_validate(tensor), Tloat_Success);
 
     EXPECT_EQ(t_abi_tensor_destroy(tensor), Tloat_Success);

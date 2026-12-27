@@ -23,17 +23,17 @@
 namespace tloat::core::registry {
 
 TloatM_registry_static_register(device_registry,
-                                std::string(constants::DeviceName_CPU),
+                                std::string(Tloat_DeviceName_CPU),
                                 {1,
                                 {0}});
 
 TloatM_registry_static_register(device_registry,
-                                std::string(constants::DeviceName_GPU),
+                                std::string(Tloat_DeviceName_GPU),
                                 {1,
                                 {0}});
 
 TloatM_registry_static_register(device_registry,
-                                std::string(constants::DeviceName_Vectorize),
+                                std::string(Tloat_DeviceName_Vectorize),
                                 {1,
                                 {0}});
 

@@ -40,7 +40,7 @@ using tloat::core::utils::fits_in_int;
 
 // Element byte size looked up from the datatype registry.
 bool element_size_of(const Tloat_DataTypeId dtype, int& out_bytes) {
-    return t_abi_get_datatype_bytes(dtype, &out_bytes) == Tloat_Success &&
+    return t_abi_datatype_get_bytes(dtype, &out_bytes) == Tloat_Success &&
         out_bytes > 0;
 }
 
@@ -317,7 +317,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_tensor_device(
     return Tloat_Success;
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_tensor_offset(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_offset(
     const Tloat_Tensor* tensor,
     uint64_t* out_offset) {
     if (tensor == nullptr || out_offset == nullptr) {
@@ -328,7 +328,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_tensor_offset(
     return Tloat_Success;
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_tensor_data(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_data(
     const Tloat_Tensor* tensor,
     void** out_ptr) {
     if (tensor == nullptr || out_ptr == nullptr) {
@@ -422,7 +422,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shares_storage(
 
 // --------------------------- In-place mutation ---------------------------
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_set_tensor_dim(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_set_dim(
     Tloat_Tensor* tensor,
     const int idx,
     const int dim_value) {
@@ -442,7 +442,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_set_tensor_dim(
     return Tloat_Success;
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_set_tensor_stride(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_set_stride(
     Tloat_Tensor* tensor,
     const int idx,
     const int stride_value) {
@@ -458,7 +458,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_set_tensor_stride(
     return Tloat_Success;
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_set_tensor_offset(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_set_offset(
     Tloat_Tensor* tensor,
     const uint64_t offset) {
     if (tensor == nullptr) {

@@ -179,7 +179,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_add_node(
         set_error("the output compute node is nullptr");
         return Tloat_Error_Nullptr;
     }
-    Node* node = nullptr;
+    Node* node;
     try {
         node = new Node();
     } catch (const std::bad_alloc&) {
@@ -204,15 +204,14 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_destroy_node(
 }
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_copy_node(
-    const Tloat_ComputeNode* node,
+    Tloat_ComputeNode* node,
     Tloat_ComputeNode** out_node) {
     if (node == nullptr || out_node == nullptr) {
         set_error("the compute node or output compute node is nullptr");
         return Tloat_Error_Nullptr;
     }
-    auto* handle = const_cast<Node*>(node);
-    retain(handle);
-    *out_node = handle;
+    retain(node);
+    *out_node = node;
     return Tloat_Success;
 }
 

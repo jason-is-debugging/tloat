@@ -41,13 +41,13 @@ TEST(AbiSpecTest, DomainErrorsHaveStableValues) {
     EXPECT_EQ(Tloat_Error_NoGrad, -600);
 }
 
-TEST(AbiSpecTest, ReturnMessageBufferSizeIsStable) {
-    EXPECT_EQ(ReturnMessageBufferSize, 1024);
+TEST(AbiSpecTest, TLOAT_RETURN_MESSAGE_BUFFER_SIZEIsStable) {
+    EXPECT_EQ(TLOAT_RETURN_MESSAGE_BUFFER_SIZE, 1024);
 }
 
 TEST(AbiSpecTest, GetMessageReturnsACString) {
     const char* message = get_message();
     ASSERT_NE(message, nullptr);
     EXPECT_LE(std::string_view(message).size(),
-              static_cast<std::size_t>(ReturnMessageBufferSize - 1));
+              static_cast<std::size_t>(TLOAT_RETURN_MESSAGE_BUFFER_SIZE - 1));
 }

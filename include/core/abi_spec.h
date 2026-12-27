@@ -18,7 +18,6 @@
 //
 
 #pragma once
-#include <string_view>
 
 #if defined(TLOAT_CORE_STATIC)
 #define TLOAT_CORE_API
@@ -34,16 +33,48 @@
 #define TLOAT_CORE_API
 #endif
 
-constexpr int ReturnMessageBufferSize = 1024;
+/** @brief Capacity of the core diagnostic message buffer.
+ *  @ingroup tloat_core_abi
+ *  @details Value 1024; stores the string returned by get_message().
+ */
+#define TLOAT_RETURN_MESSAGE_BUFFER_SIZE 1024
 
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-// the message length is 1 - 1024(including '\0')
+/**
+ * @brief Retrieve the diagnostic message for the most recent core ABI error.
+ * @ingroup tloat_core_abi
+ * @details The message length is 1 - 1024(including '\0'), with
+ * @c TLOAT_RETURN_MESSAGE_BUFFER_SIZE = 1024. Read it after a failed call that reports
+ * an error through @c Tloat_ReturnCodeT.
+ * @return Pointer to the core-internal diagnostic string;
+  DO NOT FREE IT, Do Not Free It.
+ * @warning No thread-safety guarantee is provided for this buffer.
+ * @see Tloat_ReturnCodeT
+ */
 TLOAT_CORE_API const char* get_message(void);
 
+/**
+ * @defgroup tloat_core_abi Core C ABI
+ * @brief C ABI layer of Tloat: opaque handles, return codes and diagnostics.
+ * @details Public symbols in the @c include/core headers. Errors are
+ * reported as @c Tloat_ReturnCodeT and the diagnostic string published by
+ * get_message(). Handles are opaque @c Tloat_* types managed through core
+ * retain/release and destroy functions; C ABI functions do not throw
+ * exceptions.
+ */
+/**
+ * @brief Return code type for all core C ABI functions.
+ * @ingroup tloat_core_abi
+ * @details Zero (@c Tloat_Success) means success; negative values identify
+ * error segments: general (-1..), tensor (-100..), device (-200..),
+ * kernel (-300..), graph (-400..), file (-500..) and
+ * autograd/graph lifecycle (-600..-). Inspect get_message() for details.
+ * @see get_message()
+ */
 typedef int Tloat_ReturnCodeT;
 
 #define Tloat_Success                       ((Tloat_ReturnCodeT)0)

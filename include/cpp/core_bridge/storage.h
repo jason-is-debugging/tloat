@@ -19,22 +19,80 @@
 
 #pragma once
 
+#include <cstdint>
 #include <span>
 
 #include "cpp/core_bridge/device.h"
 #include "core/storage_abi.h"
 
 namespace tloat::core_bridge {
+/** @brief Bridge wrapper around a core storage handle.
+ *  @ingroup tloat_cpp_core_bridge
+ *  @details Holds one `Tloat_Storage*` created via t_abi_storage_create
+ *  (`src/cpp/core_bridge/storage.cpp:30-35`). Core failures are reported as
+ *  std::runtime_error rather than tloat::Error
+ *  (`src/cpp/core_bridge/storage.cpp:34-35,43-45,54-56`); no destructor or
+ *  release of `storage_ptr_` is implemented in this translation unit.
+ *  @warning `storage_ptr_` is an (out-retained-caller-owned) handle from
+ *  t_abi_storage_create (`src/core/storage_abi.cpp:43-68`): the caller must
+ *  release it with t_abi_storage_destroy or leak it, and must not destroy it
+ *  through the borrowed pointer returned by get_abi_handler_pointer().
+ *  @note No thread-safety guarantee is documented for this wrapper.
+ */
 class Storage {
 public:
+    /** @brief Default alignment passed to core storage creation.
+     *  @ingroup tloat_cpp_core_bridge
+     *  @details Value 64 (`include/cpp/core_bridge/storage.h:44`) used by
+     *  t_abi_storage_create for the default alignment of a Storage.
+     */
     static constexpr std::int64_t Default_Alignment = 64;
 
+    /** @brief Create core storage with the given size and alignment.
+     *  @details Calls t_abi_storage_create with the handle from
+     *  `device.get_abi_handler_ptr()`
+     *  (`src/cpp/core_bridge/storage.cpp:28-36`).
+     *  @param[in] device (in-borrowed) Device passed by value; the copy
+     *  aliases the same underlying `Tloat_Device*` without copying or
+     *  releasing the core handle.
+     *  @param[in] nbytes Requested storage size in bytes.
+     *  @param[in] alignment Requested alignment passed to core.
+     *  @pre `device.get_abi_handler_ptr()` is non-null and `alignment` is a
+     *  non-zero power of two (`src/core/storage_abi.cpp:51-58`).
+     *  @post On success `get_abi_handler_pointer()` returns `storage_ptr_`
+     *  produced by core; on failure no handle is stored.
+     *  @throws std::runtime_error When t_abi_storage_create does not return
+     *  @c Tloat_Success (`src/cpp/core_bridge/storage.cpp:33-35`).
+     */
     Storage(Device device, std::size_t nbytes, std::int64_t alignment);
 
+    /** @brief Return a span aliasing the storage's core data block.
+     *  @details Calls t_abi_storage_get_data and t_abi_storage_get_byte_size
+     *  (`src/cpp/core_bridge/storage.cpp:39-48`).
+     *  @return (out-borrowed-view) Span of `char` over the core block memory
+     *  bound to `storage_ptr_` and its owning handle(s); when `get_nbytes()`
+     *  is 0 the span size is 0 (t_abi_storage_get_data is still called). No
+     *  retain occurs, so keep the owning storage handle alive and do not
+     *  free the span data.
+     *  @throws std::runtime_error When either core query does not return
+     *  @c Tloat_Success (`src/cpp/core_bridge/storage.cpp:43-45,54-56`).
+     */
     [[nodiscard]] std::span<char> get() const;
 
+    /** @brief Query the byte size of the core storage.
+     *  @return Byte size reported by t_abi_storage_get_byte_size
+     *  (`src/cpp/core_bridge/storage.cpp:51-58`).
+     *  @throws std::runtime_error When the core call does not return
+     *  @c Tloat_Success (`src/cpp/core_bridge/storage.cpp:54-56`).
+     */
     [[nodiscard]] std::size_t get_nbytes() const;
 
+    /** @brief Return the underlying core storage handle without retaining.
+     *  @return (out-borrowed-view) The internal `storage_ptr_` alias
+     *  (`src/cpp/core_bridge/storage.cpp:59-60`), bound to this Storage's
+     *  handle; no retain occurs, so keep this Storage's handle alive while
+     *  using the pointer and do not destroy it through this pointer.
+     */
     [[nodiscard]] Tloat_Storage* get_abi_handler_pointer() const;
 
 private:

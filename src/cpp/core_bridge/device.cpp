@@ -24,7 +24,7 @@
 namespace tloat::core_bridge {
 
 Device::Device(const std::string& name, const device_index index) {
-    t_abi_create_device(&this->device_ptr_, query_device_type_id(name), index);
+    t_abi_device_create(&this->device_ptr_, query_device_type_id(name), index);
 }
 
 Tloat_Device* Device::get_abi_handler_ptr() const {
@@ -33,7 +33,7 @@ Tloat_Device* Device::get_abi_handler_ptr() const {
 
 device_type_id Device::get_device_type_id() const {
     device_type_id res;
-    if (t_abi_get_device_type_id(device_ptr_, &res) != Tloat_Success) {
+    if (t_abi_device_get_type_id(device_ptr_, &res) != Tloat_Success) {
         return -1;
     }
     return res;
@@ -41,7 +41,7 @@ device_type_id Device::get_device_type_id() const {
 
 device_index Device::get_device_index() const {
     device_index res;
-    if (t_abi_get_device_index(device_ptr_, &res) != Tloat_Success) {
+    if (t_abi_device_get_index(device_ptr_, &res) != Tloat_Success) {
         return -1;
     }
     return res;
@@ -65,7 +65,7 @@ device_type_id query_device_type_id(const std::string& name) {
 std::string query_device_type_name(const device_type_id& id) {
     constexpr int buf_size = 1024;
     std::array<char, buf_size> buf;
-    if (t_abi_get_device_type_name(id, buf.data(), buf.size())
+    if (t_abi_device_get_type_name(id, buf.data(), buf.size())
         != Tloat_Success) {
         return "";
     }

@@ -45,9 +45,9 @@ Tloat_DeviceTypeMetadata MakeDeviceTypeMetadata(const int version) {
 // registration through the public ABI.
 TEST(DeviceStaticRegistrationTest, BuiltinDeviceTypesAreLookupable) {
     const std::array<std::string_view, 3> builtin_names = {
-        tloat::core::constants::DeviceName_CPU,
-        tloat::core::constants::DeviceName_GPU,
-        tloat::core::constants::DeviceName_Vectorize,
+        Tloat_DeviceName_CPU,
+        Tloat_DeviceName_GPU,
+        Tloat_DeviceName_Vectorize,
     };
 
     for (const auto& name : builtin_names) {
@@ -64,15 +64,15 @@ TEST(DeviceStaticRegistrationTest, BuiltinDeviceTypeIdsAreUnique) {
     Tloat_DeviceTypeId gpu_id = -1;
     Tloat_DeviceTypeId vectorize_id = -1;
     ASSERT_EQ(t_abi_device_lookup_type(
-                  std::string(tloat::core::constants::DeviceName_CPU).c_str(),
+                  std::string(Tloat_DeviceName_CPU).c_str(),
                   &cpu_id),
               Tloat_Success);
     ASSERT_EQ(t_abi_device_lookup_type(
-                  std::string(tloat::core::constants::DeviceName_GPU).c_str(),
+                  std::string(Tloat_DeviceName_GPU).c_str(),
                   &gpu_id),
               Tloat_Success);
     ASSERT_EQ(t_abi_device_lookup_type(
-                  std::string(tloat::core::constants::DeviceName_Vectorize)
+                  std::string(Tloat_DeviceName_Vectorize)
                       .c_str(),
                   &vectorize_id),
               Tloat_Success);
@@ -85,32 +85,32 @@ TEST(DeviceStaticRegistrationTest, BuiltinDeviceTypeIdsAreUnique) {
 TEST(DeviceStaticRegistrationTest, BuiltinDeviceTypeNameRoundTrip) {
     Tloat_DeviceTypeId id = -1;
     ASSERT_EQ(t_abi_device_lookup_type(
-                  std::string(tloat::core::constants::DeviceName_CPU).c_str(),
+                  std::string(Tloat_DeviceName_CPU).c_str(),
                   &id),
               Tloat_Success);
 
     std::array<char, 128> out_name{};
-    ASSERT_EQ(t_abi_get_device_type_name(
+    ASSERT_EQ(t_abi_device_get_type_name(
                   id, out_name.data(), out_name.size()),
               Tloat_Success);
     EXPECT_STREQ(out_name.data(),
-                 std::string(tloat::core::constants::DeviceName_CPU).c_str());
+                 std::string(Tloat_DeviceName_CPU).c_str());
 }
 
 TEST(DeviceStaticRegistrationTest, BuiltinDeviceTypeMetadataIsAvailable) {
     Tloat_DeviceTypeId id = -1;
     ASSERT_EQ(t_abi_device_lookup_type(
-                  std::string(tloat::core::constants::DeviceName_GPU).c_str(),
+                  std::string(Tloat_DeviceName_GPU).c_str(),
                   &id),
               Tloat_Success);
 
     Tloat_DeviceTypeMetadata metadata{};
-    ASSERT_EQ(t_abi_get_device_type_metadata(id, &metadata), Tloat_Success);
+    ASSERT_EQ(t_abi_device_get_type_metadata(id, &metadata), Tloat_Success);
     EXPECT_EQ(metadata.version, 1);
 }
 
 TEST(DeviceStaticRegistrationTest, LookupIsStableAcrossCalls) {
-    const auto name = std::string(tloat::core::constants::DeviceName_CPU);
+    const auto name = std::string(Tloat_DeviceName_CPU);
     Tloat_DeviceTypeId first_id = -1;
     Tloat_DeviceTypeId second_id = -1;
     ASSERT_EQ(t_abi_device_lookup_type(name.c_str(), &first_id),
@@ -125,7 +125,7 @@ TEST(DeviceAbiTest, RegisterLookupAndRoundTripDeviceType) {
     const auto metadata = MakeDeviceTypeMetadata(1);
 
     Tloat_DeviceTypeId id = -1;
-    ASSERT_EQ(t_abi_register_device_type(name.c_str(), &metadata, &id),
+    ASSERT_EQ(t_abi_device_register_type(name.c_str(), &metadata, &id),
               Tloat_Success);
     EXPECT_GE(id, 0);
 
@@ -135,13 +135,13 @@ TEST(DeviceAbiTest, RegisterLookupAndRoundTripDeviceType) {
     EXPECT_EQ(looked_up_id, id);
 
     std::array<char, 128> out_name{};
-    ASSERT_EQ(t_abi_get_device_type_name(
+    ASSERT_EQ(t_abi_device_get_type_name(
                   id, out_name.data(), out_name.size()),
               Tloat_Success);
     EXPECT_STREQ(out_name.data(), name.c_str());
 
     Tloat_DeviceTypeMetadata out_metadata{};
-    ASSERT_EQ(t_abi_get_device_type_metadata(id, &out_metadata), Tloat_Success);
+    ASSERT_EQ(t_abi_device_get_type_metadata(id, &out_metadata), Tloat_Success);
     EXPECT_EQ(out_metadata.version, metadata.version);
     EXPECT_TRUE(std::equal(std::begin(out_metadata.reserved),
         std::end(out_metadata.reserved),
@@ -155,17 +155,17 @@ TEST(DeviceAbiTest, RegisteringTheSameNameReturnsTheSameId) {
 
     Tloat_DeviceTypeId first_id = -1;
     ASSERT_EQ(
-        t_abi_register_device_type(name.c_str(), &first_metadata, &first_id),
+        t_abi_device_register_type(name.c_str(), &first_metadata, &first_id),
         Tloat_Success);
 
     Tloat_DeviceTypeId second_id = -1;
     ASSERT_EQ(
-        t_abi_register_device_type(name.c_str(), &updated_metadata, &second_id),
+        t_abi_device_register_type(name.c_str(), &updated_metadata, &second_id),
         Tloat_Success);
     EXPECT_EQ(second_id, first_id);
 
     Tloat_DeviceTypeMetadata out_metadata{};
-    ASSERT_EQ(t_abi_get_device_type_metadata(first_id, &out_metadata),
+    ASSERT_EQ(t_abi_device_get_type_metadata(first_id, &out_metadata),
               Tloat_Success);
     EXPECT_EQ(out_metadata.version, first_metadata.version);
 }
@@ -174,7 +174,7 @@ TEST(DeviceAbiTest, RegisterDeviceTypeWithNullNameReturnsInputInvalid) {
     const auto metadata = MakeDeviceTypeMetadata(1);
     Tloat_DeviceTypeId id = 12345;
 
-    EXPECT_EQ(t_abi_register_device_type(nullptr, &metadata, &id),
+    EXPECT_EQ(t_abi_device_register_type(nullptr, &metadata, &id),
               Tloat_Error_InputInvalid);
 }
 
@@ -191,80 +191,80 @@ TEST(DeviceAbiTest, GetNameWithTooSmallBufferReturnsOutOfBound) {
     const auto metadata = MakeDeviceTypeMetadata(1);
 
     Tloat_DeviceTypeId id = -1;
-    ASSERT_EQ(t_abi_register_device_type(name.c_str(), &metadata, &id),
+    ASSERT_EQ(t_abi_device_register_type(name.c_str(), &metadata, &id),
               Tloat_Success);
 
     std::array<char, 2> out_name{};
-    EXPECT_EQ(t_abi_get_device_type_name(
+    EXPECT_EQ(t_abi_device_get_type_name(
                   id, out_name.data(), out_name.size()),
               Tloat_Error_OutOfBound);
 }
 
 TEST(DeviceAbiTest, GetMetadataForUnknownIdReturnsNotFound) {
     Tloat_DeviceTypeMetadata metadata{};
-    EXPECT_EQ(t_abi_get_device_type_metadata(-1, &metadata),
+    EXPECT_EQ(t_abi_device_get_type_metadata(-1, &metadata),
               Tloat_Error_NotFound);
 }
 
 TEST(DeviceAbiTest, CreateGetAndDestroyDevice) {
     Tloat_Device* device = nullptr;
-    ASSERT_EQ(t_abi_create_device(&device, 1, 3), Tloat_Success);
+    ASSERT_EQ(t_abi_device_create(&device, 1, 3), Tloat_Success);
     ASSERT_NE(device, nullptr);
 
     Tloat_DeviceTypeId type_id = -1;
-    ASSERT_EQ(t_abi_get_device_type_id(device, &type_id), Tloat_Success);
+    ASSERT_EQ(t_abi_device_get_type_id(device, &type_id), Tloat_Success);
     EXPECT_EQ(type_id, 1);
 
     int index = -1;
-    ASSERT_EQ(t_abi_get_device_index(device, &index), Tloat_Success);
+    ASSERT_EQ(t_abi_device_get_index(device, &index), Tloat_Success);
     EXPECT_EQ(index, 3);
 
-    EXPECT_EQ(t_abi_destroy_device(device), Tloat_Success);
+    EXPECT_EQ(t_abi_device_destroy(device), Tloat_Success);
 }
 
 TEST(DeviceAbiTest, GetDeviceTypeFunctionsRejectNullDevice) {
     Tloat_DeviceTypeId type_id = 12345;
-    EXPECT_EQ(t_abi_get_device_type_id(nullptr, &type_id), Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_device_get_type_id(nullptr, &type_id), Tloat_Error_Nullptr);
 
     int index = 12345;
-    EXPECT_EQ(t_abi_get_device_index(nullptr, &index), Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_device_get_index(nullptr, &index), Tloat_Error_Nullptr);
 }
 
 TEST(DeviceAbiTest, GetDeviceIndexRejectsNullOutput) {
     Tloat_Device* device = nullptr;
-    ASSERT_EQ(t_abi_create_device(&device, 0, 0), Tloat_Success);
+    ASSERT_EQ(t_abi_device_create(&device, 0, 0), Tloat_Success);
     ASSERT_NE(device, nullptr);
 
-    EXPECT_EQ(t_abi_get_device_index(device, nullptr), Tloat_Error_Nullptr);
-    EXPECT_EQ(t_abi_destroy_device(device), Tloat_Success);
+    EXPECT_EQ(t_abi_device_get_index(device, nullptr), Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_device_destroy(device), Tloat_Success);
 }
 
 TEST(DeviceAbiTest, CompareDeviceHandlesOutputsAndPointerAliases) {
     Tloat_Device* lhs = nullptr;
     Tloat_Device* rhs = nullptr;
-    ASSERT_EQ(t_abi_create_device(&lhs, 0, 1), Tloat_Success);
-    ASSERT_EQ(t_abi_create_device(&rhs, 0, 1), Tloat_Success);
+    ASSERT_EQ(t_abi_device_create(&lhs, 0, 1), Tloat_Success);
+    ASSERT_EQ(t_abi_device_create(&rhs, 0, 1), Tloat_Success);
     ASSERT_NE(lhs, nullptr);
     ASSERT_NE(rhs, nullptr);
 
     int equal = 0;
-    ASSERT_EQ(t_abi_compare_device(lhs, rhs, &equal), Tloat_Success);
+    ASSERT_EQ(t_abi_device_compare(lhs, rhs, &equal), Tloat_Success);
     EXPECT_EQ(equal, 1);
 
     rhs->device_index = 2;
-    ASSERT_EQ(t_abi_compare_device(lhs, rhs, &equal), Tloat_Success);
+    ASSERT_EQ(t_abi_device_compare(lhs, rhs, &equal), Tloat_Success);
     EXPECT_EQ(equal, 0);
 
     equal = 0;
-    ASSERT_EQ(t_abi_compare_device(lhs, lhs, &equal), Tloat_Success);
+    ASSERT_EQ(t_abi_device_compare(lhs, lhs, &equal), Tloat_Success);
     EXPECT_EQ(equal, 1);
 
     equal = 1;
-    ASSERT_EQ(t_abi_compare_device(lhs, nullptr, &equal), Tloat_Success);
+    ASSERT_EQ(t_abi_device_compare(lhs, nullptr, &equal), Tloat_Success);
     EXPECT_EQ(equal, 0);
 
-    EXPECT_EQ(t_abi_compare_device(lhs, rhs, nullptr), Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_device_compare(lhs, rhs, nullptr), Tloat_Error_Nullptr);
 
-    EXPECT_EQ(t_abi_destroy_device(lhs), Tloat_Success);
-    EXPECT_EQ(t_abi_destroy_device(rhs), Tloat_Success);
+    EXPECT_EQ(t_abi_device_destroy(lhs), Tloat_Success);
+    EXPECT_EQ(t_abi_device_destroy(rhs), Tloat_Success);
 }

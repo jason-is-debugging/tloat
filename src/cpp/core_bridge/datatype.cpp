@@ -25,15 +25,15 @@ namespace tloat::core_bridge {
 
 Datatype Datatype::by_name(const std::string& name) {
     datatype_id id = -1;
-    check_abi(t_abi_lookup_datatype(name.c_str(), &id),
-              "t_abi_lookup_datatype");
+    check_abi(t_abi_datatype_lookup(name.c_str(), &id),
+              "t_abi_datatype_lookup");
     return Datatype(id);
 }
 
 int Datatype::bytes() const {
     int out = 0;
-    check_abi(t_abi_get_datatype_bytes(id_, &out),
-              "t_abi_get_datatype_bytes");
+    check_abi(t_abi_datatype_get_bytes(id_, &out),
+              "t_abi_datatype_get_bytes");
     return out;
 }
 

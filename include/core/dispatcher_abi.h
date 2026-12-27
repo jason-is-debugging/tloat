@@ -30,51 +30,80 @@
 extern "C" {
 #endif
 
+/** @brief Value struct key describing a dtype, device type and operator ID.
+ *  @ingroup tloat_core_abi
+ */
 typedef struct Tloat_DispatchKey_ {
     Tloat_DataTypeId dtype_id;
     Tloat_DeviceTypeId device_type_id;
     Tloat_OperatorId op_id;
 } Tloat_DispatchKey;
 
+/** @brief Function pointer type for an operator kernel with user data.
+ *  @ingroup tloat_core_abi
+ */
 typedef Tloat_ReturnCodeT (*Tloat_OpKernelFn)(
-    Tloat_Tensor **inputs,
+    Tloat_Tensor** inputs,
     int n_inputs,
-    Tloat_Tensor **outputs,
+    Tloat_Tensor** outputs,
     int n_outputs,
-    void *user_data
-);
+    void* user_data
+    );
 
+/** @brief Opaque forward-declared dispatcher handle type.
+ *  @ingroup tloat_core_abi
+ */
 typedef struct Tloat_Dispatcher_ Tloat_Dispatcher;
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_dispatcher(Tloat_Dispatcher **dispatcher);
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_destroy_dispatcher(Tloat_Dispatcher *dispatcher);
+/** @brief Create a dispatcher handle.
+ *  @ingroup tloat_core_abi
+ */
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_dispatcher_create(
+    Tloat_Dispatcher** dispatcher);
+/** @brief Destroy a dispatcher handle.
+ *  @ingroup tloat_core_abi
+ */
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_dispatcher_destroy(
+    Tloat_Dispatcher* dispatcher);
 
+/** @brief Register a kernel for a dispatch key.
+ *  @ingroup tloat_core_abi
+ */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_dispatcher_register_kernel(
-    Tloat_Dispatcher *dispatcher,
-    const Tloat_DispatchKey *key,
+    Tloat_Dispatcher* dispatcher,
+    const Tloat_DispatchKey* key,
     Tloat_OpKernelFn kernel_fn,
-    void *user_data
-);
+    void* user_data
+    );
 
+/** @brief Dispatch an operator ID on tensors.
+ *  @ingroup tloat_core_abi
+ */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_dispatcher_dispatch(
-    Tloat_Dispatcher *dispatcher,
+    Tloat_Dispatcher* dispatcher,
     Tloat_OperatorId op_id,
-    Tloat_Tensor **inputs,
+    Tloat_Tensor** inputs,
     int n_inputs,
-    Tloat_Tensor **outputs,
+    Tloat_Tensor** outputs,
     int n_outputs
-);
+    );
 
+/** @brief Query kernel presence for a key.
+ *  @ingroup tloat_core_abi
+ */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_dispatcher_has_kernel(
-    Tloat_Dispatcher *dispatcher,
-    const Tloat_DispatchKey *key,
-    int *out_has
-);
+    Tloat_Dispatcher* dispatcher,
+    const Tloat_DispatchKey* key,
+    int* out_has
+    );
 
+/** @brief Unregister a kernel for a key.
+ *  @ingroup tloat_core_abi
+ */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_dispatcher_unregister_kernel(
-    Tloat_Dispatcher *dispatcher,
-    const Tloat_DispatchKey *key
-);
+    Tloat_Dispatcher* dispatcher,
+    const Tloat_DispatchKey* key
+    );
 
 #ifdef __cplusplus
 }

@@ -44,7 +44,7 @@ protected:
     Tloat_Storage* create_storage(std::uint64_t nbytes = 16,
                                   std::uint64_t alignment = 8) {
         Tloat_Storage* storage = nullptr;
-        EXPECT_EQ(t_abi_create_storage(&storage, nbytes, alignment, &device),
+        EXPECT_EQ(t_abi_storage_create(&storage, nbytes, alignment, &device),
                   Tloat_Success);
         EXPECT_NE(storage, nullptr);
         return storage;
@@ -73,17 +73,17 @@ TEST_F(StorageAbiTest, CreateStorageExposesSizeDeviceAndData) {
 }
 
 TEST_F(StorageAbiTest, CreateStorageRejectsNullAndInvalidArguments) {
-    EXPECT_EQ(t_abi_create_storage(nullptr, 16, 8, &device),
+    EXPECT_EQ(t_abi_storage_create(nullptr, 16, 8, &device),
               Tloat_Error_Nullptr);
-    EXPECT_EQ(t_abi_create_storage(nullptr, 16, 8, nullptr),
+    EXPECT_EQ(t_abi_storage_create(nullptr, 16, 8, nullptr),
               Tloat_Error_Nullptr);
 
     Tloat_Storage* storage = nullptr;
-    EXPECT_EQ(t_abi_create_storage(&storage, 16, 8, nullptr),
+    EXPECT_EQ(t_abi_storage_create(&storage, 16, 8, nullptr),
               Tloat_Error_Nullptr);
     EXPECT_EQ(storage, nullptr);
 
-    EXPECT_EQ(t_abi_create_storage(&storage, 16, 3, &device),
+    EXPECT_EQ(t_abi_storage_create(&storage, 16, 3, &device),
               Tloat_Error_InputInvalid);
     EXPECT_EQ(storage, nullptr);
 }

@@ -44,23 +44,23 @@ TEST(OperatorAbiTest, RegisterLookupAndRoundTripMetadata) {
     const auto metadata = make_metadata(1);
 
     Tloat_OperatorId id = -1;
-    ASSERT_EQ(t_abi_register_operator(name.c_str(), &metadata, &id),
+    ASSERT_EQ(t_abi_operator_register(name.c_str(), &metadata, &id),
               Tloat_Success);
     EXPECT_GE(id, 0);
 
     Tloat_OperatorId looked_up_id = -1;
-    ASSERT_EQ(t_abi_lookup_operator(name.c_str(), &looked_up_id),
+    ASSERT_EQ(t_abi_operator_lookup(name.c_str(), &looked_up_id),
               Tloat_Success);
     EXPECT_EQ(looked_up_id, id);
 
     std::array<char, 128> out_name{};
-    ASSERT_EQ(t_abi_get_operator_name(id, out_name.data(),
+    ASSERT_EQ(t_abi_operator_get_name(id, out_name.data(),
                                      static_cast<int>(out_name.size())),
               Tloat_Success);
     EXPECT_STREQ(out_name.data(), name.c_str());
 
     Tloat_OperatorMetadata out_metadata{};
-    ASSERT_EQ(t_abi_get_operator_metadata(id, &out_metadata), Tloat_Success);
+    ASSERT_EQ(t_abi_operator_get_metadata(id, &out_metadata), Tloat_Success);
     EXPECT_EQ(out_metadata.version, metadata.version);
     EXPECT_EQ(out_metadata.is_backward_supported,
               metadata.is_backward_supported);
@@ -72,17 +72,17 @@ TEST(OperatorAbiTest, RegisteringTheSameNameReturnsTheSameId) {
     const auto second_metadata = make_metadata(1);
 
     Tloat_OperatorId first_id = -1;
-    ASSERT_EQ(t_abi_register_operator(name.c_str(), &first_metadata, &first_id),
+    ASSERT_EQ(t_abi_operator_register(name.c_str(), &first_metadata, &first_id),
               Tloat_Success);
 
     Tloat_OperatorId second_id = -1;
     ASSERT_EQ(
-        t_abi_register_operator(name.c_str(), &second_metadata, &second_id),
+        t_abi_operator_register(name.c_str(), &second_metadata, &second_id),
         Tloat_Success);
     EXPECT_EQ(second_id, first_id);
 
     Tloat_OperatorMetadata out_metadata{};
-    ASSERT_EQ(t_abi_get_operator_metadata(first_id, &out_metadata),
+    ASSERT_EQ(t_abi_operator_get_metadata(first_id, &out_metadata),
               Tloat_Success);
     EXPECT_EQ(out_metadata.version, first_metadata.version);
     EXPECT_EQ(out_metadata.is_backward_supported,
@@ -94,23 +94,23 @@ TEST(OperatorAbiTest, RegisterRejectsNullInputs) {
     const auto metadata = make_metadata(0);
     Tloat_OperatorId id = 12345;
 
-    EXPECT_EQ(t_abi_register_operator(nullptr, &metadata, &id),
+    EXPECT_EQ(t_abi_operator_register(nullptr, &metadata, &id),
               Tloat_Error_InputInvalid);
-    EXPECT_EQ(t_abi_register_operator(name.c_str(), nullptr, &id),
+    EXPECT_EQ(t_abi_operator_register(name.c_str(), nullptr, &id),
               Tloat_Error_Nullptr);
-    EXPECT_EQ(t_abi_register_operator(name.c_str(), &metadata, nullptr),
+    EXPECT_EQ(t_abi_operator_register(name.c_str(), &metadata, nullptr),
               Tloat_Error_Nullptr);
 }
 
 TEST(OperatorAbiTest, LookupRejectsNullInputs) {
     Tloat_OperatorId id = 12345;
-    EXPECT_EQ(t_abi_lookup_operator(nullptr, &id), Tloat_Error_InputInvalid);
-    EXPECT_EQ(t_abi_lookup_operator("anything", nullptr), Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_operator_lookup(nullptr, &id), Tloat_Error_InputInvalid);
+    EXPECT_EQ(t_abi_operator_lookup("anything", nullptr), Tloat_Error_Nullptr);
 }
 
 TEST(OperatorAbiTest, LookupUnknownNameReturnsNotFound) {
     Tloat_OperatorId id = 12345;
-    EXPECT_EQ(t_abi_lookup_operator("t_float_test_operator_missing", &id),
+    EXPECT_EQ(t_abi_operator_lookup("t_float_test_operator_missing", &id),
               Tloat_Error_NotFound);
     EXPECT_NE(std::string(get_message()).find("t_float_test_operator_missing"),
               std::string::npos);
@@ -120,14 +120,14 @@ TEST(OperatorAbiTest, GetNameRejectsNullOutputAndInvalidLength) {
     const std::string name = "t_float_test_operator_name_invalid_args";
     const auto metadata = make_metadata(0);
     Tloat_OperatorId id = -1;
-    ASSERT_EQ(t_abi_register_operator(name.c_str(), &metadata, &id),
+    ASSERT_EQ(t_abi_operator_register(name.c_str(), &metadata, &id),
               Tloat_Success);
 
-    EXPECT_EQ(t_abi_get_operator_name(id, nullptr, 128), Tloat_Error_Nullptr);
-    EXPECT_EQ(t_abi_get_operator_name(id, nullptr, 0), Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_operator_get_name(id, nullptr, 128), Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_operator_get_name(id, nullptr, 0), Tloat_Error_Nullptr);
 
     std::array<char, 128> out_name{};
-    EXPECT_EQ(t_abi_get_operator_name(id, out_name.data(), 0),
+    EXPECT_EQ(t_abi_operator_get_name(id, out_name.data(), 0),
               Tloat_Error_InputInvalid);
 }
 
@@ -136,23 +136,23 @@ TEST(OperatorAbiTest, GetNameWithTooSmallBufferReturnsOutOfBound) {
     const auto metadata = make_metadata(0);
 
     Tloat_OperatorId id = -1;
-    ASSERT_EQ(t_abi_register_operator(name.c_str(), &metadata, &id),
+    ASSERT_EQ(t_abi_operator_register(name.c_str(), &metadata, &id),
               Tloat_Success);
 
     std::array<char, 2> out_name{};
-    EXPECT_EQ(t_abi_get_operator_name(id, out_name.data(),
+    EXPECT_EQ(t_abi_operator_get_name(id, out_name.data(),
                                       static_cast<int>(out_name.size())),
               Tloat_Error_OutOfBound);
     EXPECT_NE(std::string(get_message()).find("too small"), std::string::npos);
 }
 
 TEST(OperatorAbiTest, GetMetadataRejectsNullOutput) {
-    EXPECT_EQ(t_abi_get_operator_metadata(-1, nullptr), Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_operator_get_metadata(-1, nullptr), Tloat_Error_Nullptr);
 }
 
 TEST(OperatorAbiTest, GetMetadataForUnknownIdReturnsNotFound) {
     Tloat_OperatorMetadata metadata{};
-    EXPECT_EQ(t_abi_get_operator_metadata(-1, &metadata),
+    EXPECT_EQ(t_abi_operator_get_metadata(-1, &metadata),
               Tloat_Error_NotFound);
     EXPECT_NE(std::string(get_message()).find("metadata"), std::string::npos);
 }
@@ -160,25 +160,25 @@ TEST(OperatorAbiTest, GetMetadataForUnknownIdReturnsNotFound) {
 // operator_registration.cpp queues the builtin operators at static
 // initialization time; check they are visible at runtime.
 TEST(OperatorStaticRegistrationTest, BuiltinOperatorsAreLookupable) {
-    const std::string add_name(tloat::core::constants::OperatorName_Add);
-    const std::string sub_name(tloat::core::constants::OperatorName_Sub);
+    const std::string add_name(Tloat_OperatorName_Add);
+    const std::string sub_name(Tloat_OperatorName_Sub);
 
     Tloat_OperatorId add_id = -1;
-    ASSERT_EQ(t_abi_lookup_operator(add_name.c_str(), &add_id), Tloat_Success);
+    ASSERT_EQ(t_abi_operator_lookup(add_name.c_str(), &add_id), Tloat_Success);
 
     Tloat_OperatorId sub_id = -1;
-    ASSERT_EQ(t_abi_lookup_operator(sub_name.c_str(), &sub_id), Tloat_Success);
+    ASSERT_EQ(t_abi_operator_lookup(sub_name.c_str(), &sub_id), Tloat_Success);
 
     EXPECT_NE(add_id, sub_id);
 
     std::array<char, 128> out_name{};
-    ASSERT_EQ(t_abi_get_operator_name(add_id, out_name.data(),
+    ASSERT_EQ(t_abi_operator_get_name(add_id, out_name.data(),
                                       static_cast<int>(out_name.size())),
               Tloat_Success);
     EXPECT_STREQ(out_name.data(), add_name.c_str());
 
     Tloat_OperatorMetadata metadata{};
-    ASSERT_EQ(t_abi_get_operator_metadata(add_id, &metadata), Tloat_Success);
-    EXPECT_EQ(metadata.version, tloat::core::constants::version);
+    ASSERT_EQ(t_abi_operator_get_metadata(add_id, &metadata), Tloat_Success);
+    EXPECT_EQ(metadata.version, Tloat_CoreVersion);
     EXPECT_EQ(metadata.is_backward_supported, 1);
 }

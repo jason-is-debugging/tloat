@@ -31,8 +31,8 @@ namespace {
 
 Tloat_DataTypeId float32_id() {
     Tloat_DataTypeId id = -1;
-    EXPECT_EQ(t_abi_lookup_datatype(
-                  std::string(tloat::core::constants::DTypeName_Float32)
+    EXPECT_EQ(t_abi_datatype_lookup(
+                  std::string(Tloat_DTypeName_Float32)
                   .c_str(),
                   &id),
               Tloat_Success);
@@ -41,17 +41,17 @@ Tloat_DataTypeId float32_id() {
 
 Tloat_OperatorId op_id(const char* name) {
     Tloat_OperatorId id = -1;
-    EXPECT_EQ(t_abi_lookup_operator(name, &id), Tloat_Success);
+    EXPECT_EQ(t_abi_operator_lookup(name, &id), Tloat_Success);
     return id;
 }
 
 Tloat_Tensor* make_scalar(const float value) {
     Tloat_Device* device = nullptr;
-    EXPECT_EQ(t_abi_create_device(&device, 0, 0), Tloat_Success);
+    EXPECT_EQ(t_abi_device_create(&device, 0, 0), Tloat_Success);
     Tloat_Storage* storage = nullptr;
-    EXPECT_EQ(t_abi_create_storage(&storage, sizeof(float), 64, device),
+    EXPECT_EQ(t_abi_storage_create(&storage, sizeof(float), 64, device),
               Tloat_Success);
-    EXPECT_EQ(t_abi_destroy_device(device), Tloat_Success);
+    EXPECT_EQ(t_abi_device_destroy(device), Tloat_Success);
     EXPECT_EQ(t_abi_storage_copy_from_host(storage, &value, sizeof(float)),
               Tloat_Success);
 
@@ -82,7 +82,7 @@ float scalar_value_of(const Tloat_ComputeNode* node) {
     EXPECT_EQ(t_abi_graph_get_node_tensor(node, &tensor), Tloat_Success);
     EXPECT_NE(tensor, nullptr);
     void* data = nullptr;
-    EXPECT_EQ(t_abi_get_tensor_data(tensor, &data), Tloat_Success);
+    EXPECT_EQ(t_abi_tensor_get_data(tensor, &data), Tloat_Success);
     return *static_cast<const float*>(data);
 }
 

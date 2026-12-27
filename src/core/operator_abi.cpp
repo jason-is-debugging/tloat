@@ -43,7 +43,7 @@ void set_not_found_message(const char* kind, Tloat_OperatorId id) {
 extern "C" {
 #endif
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_register_operator(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_operator_register(
     const char* op_name,
     const Tloat_OperatorMetadata* metadata,
     Tloat_OperatorId* out_op_id
@@ -72,7 +72,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_register_operator(
     return Tloat_Success;
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_lookup_operator(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_operator_lookup(
     const char* op_name,
     Tloat_OperatorId* out_op_id) {
     if (op_name == nullptr) {
@@ -98,7 +98,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_lookup_operator(
     }
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_operator_name(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_operator_get_name(
     const Tloat_OperatorId op_id,
     char* out_name,
     const int max_buf_len) {
@@ -130,7 +130,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_operator_name(
     }
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_operator_metadata(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_operator_get_metadata(
     const Tloat_OperatorId op_id,
     Tloat_OperatorMetadata* out_metadata) {
     if (out_metadata == nullptr) {

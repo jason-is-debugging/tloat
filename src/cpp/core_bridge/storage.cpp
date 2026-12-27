@@ -27,7 +27,7 @@ Storage::Storage(const Device device,
                  const std::size_t nbytes,
                  const std::int64_t alignment = Default_Alignment) {
 
-    if (const auto code = t_abi_create_storage(&this->storage_ptr_,
+    if (const auto code = t_abi_storage_create(&this->storage_ptr_,
                                                nbytes,
                                                alignment,
                                                device.get_abi_handler_ptr());

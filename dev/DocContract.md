@@ -181,7 +181,7 @@ columns (`.clang-format:29`, `ColumnLimit: 80`).
 - **Concept / traits**: `@brief`, `@ingroup`, `@details` (semantics and
   extension mechanism), `@tparam`, and `@code ... @endcode` example when
   extension is documented. `ElementTraits<QF16>` in
-  `include/cpp/tensor.h:65-69` is the model.
+  `include/cpp/tensor_traits.h:91-107` is the model.
 - **Macro / typedef / constant**: `@brief`, `@ingroup`, `@details` (numeric
   value, segment, usage), no invented semantics. For `TLOAT_CORE_API`,
   document only the branch conditions in `include/core/abi_spec.h:22-35`.

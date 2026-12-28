@@ -40,7 +40,7 @@ extern "C" {
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_create(
     Tloat_TensorStride** stride,
-    const int size) {
+    long size) {
     if (stride == nullptr) {
         set_error("the output tensor stride of creation is nullptr");
         return Tloat_Error_Nullptr;
@@ -98,9 +98,9 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_tensor_stride_from_data(
     }
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_tensor_stride_ndim(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_get_ndim(
     const Tloat_TensorStride* stride,
-    int* out_ndim) {
+    long* out_ndim) {
     if (stride == nullptr) {
         set_error("the tensor stride to read is nullptr");
         return Tloat_Error_Nullptr;
@@ -121,8 +121,8 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_tensor_stride_ndim(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_get_data(
     const Tloat_TensorStride* stride,
-    int* out_strides,
-    const int max_size) {
+    long* out_strides,
+    long max_size) {
     if (stride == nullptr) {
         set_error("the tensor stride to read is nullptr");
         return Tloat_Error_Nullptr;
@@ -154,8 +154,8 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_get_data(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_set_dim(
     Tloat_TensorStride* stride,
-    const int idx,
-    const int stride_value) {
+    long idx,
+    long stride_value) {
     if (stride == nullptr) {
         set_error("the tensor stride to modify is nullptr");
         return Tloat_Error_Nullptr;

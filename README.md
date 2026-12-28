@@ -2,7 +2,7 @@
 
 Tloat is a machine learning library organized as a **C ABI Core + C++ Frontend** (`CMakeLists.txt:4`). The core is implemented in C++20, but exports pure C11 headers and undecorated C symbols. Therefore, C, C++, and any other languages capable of calling the C ABI can integrate directly.
 
-The current release provides storage/tensor metadata, device and datatype registries, a directed acyclic graph (DAG) of computation graph nodes, and RAII bridges. Operator execution and graph evaluation are not yet wired up. Calling an operator node via `t_abi_graph_get_node_tensor` returns `Tloat_Error_Unevaluated` (`include/core/compute_graph_abi.h:144-147`). The construction and runtime behavior of `tloat::Tensor<T>` are currently only declared (`include/cpp/tensor.h:277-281`, `dev/DocContractsApproved.md:365-370`).
+The current release provides storage/tensor metadata, device and datatype registries, a directed acyclic graph (DAG) of computation graph nodes, and RAII bridges. Operator execution and graph evaluation are not yet wired up. Calling an operator node via `t_abi_graph_get_node_tensor` returns `Tloat_Error_Unevaluated` (`include/core/compute_graph_abi.h:144-147`). The construction and runtime behavior of `tloat::Tensor<T>` are currently only declared (`include/cpp/tensor.h:77-83`, `dev/DocContractsApproved.md:358-369`).
 
 ## Three API Layers: Which One to Choose?
 
@@ -11,6 +11,13 @@ The current release provides storage/tensor metadata, device and datatype regist
 | C ABI Core | `include/core/*.h` / [tloat_core_abi](group__tloat__core__abi.html) | `Tloat_ReturnCodeT` + `get_message()` | Cross-language / stable ABI requirements, or manual handle lifecycle control |
 | C++ Core Bridge | `include/cpp/core_bridge/*.h` / [tloat_cpp_core_bridge](group__tloat__cpp__core__bridge.html) | Most functions throw `tloat::Error`; `Device`/`Storage` return sentinels or `std::runtime_error` | Wrap `Tloat_*` handles with RAII in C++ to avoid manual release |
 | C++ Frontend | `include/cpp/*.h` / [tloat_cpp_frontend](group__tloat__cpp__frontend.html) | `tloat::Error` (inherits `std::runtime_error`; `code()` exposes the raw return code) | C++ usage centered on `tloat::Tensor<T>`, `ElementTraits<T>` and concept constraints |
+
+Core name literals are bridged into C++ as `inline constexpr std::string_view`
+constants in `include/cpp/core_bridge/constants.h` (e.g.
+`tloat::core_bridge::dtype::Float32` from `Tloat_DTypeName_Float32`).
+`ElementTraits<T>::dtype_name` uses these constants, and
+`DatatypeWrapper::by_name(std::string_view)` accepts them directly. A custom trait
+may still use a `const char*` literal.
 
 Non-C/C++ callers such as Python integrate via the C ABI layer. Regular C++ callers should prefer the RAII bridge layer, but note that `tloat::Tensor<T>` is not implemented yet and cannot serve as a runnable entry point.
 
@@ -117,6 +124,8 @@ gcc -std=c11 -Wall -Wextra -Iinclude example.c \
 #include "core/tensor_abi.h"
 #include "core/tensor_shape_abi.h"
 #include "cpp/core_bridge/compute_node_wrapper.h"
+#include "cpp/core_bridge/constants.h"
+#include "cpp/core_bridge/datatype.h"
 #include "cpp/error.h"
 
 int main() {
@@ -135,9 +144,9 @@ int main() {
             ~DeviceGuard() { t_abi_device_destroy(p); }
         } dev_guard{dev};
 
-        tloat::core_bridge::check_abi(
-            t_abi_datatype_lookup(Tloat_DTypeName_Float32, &f32),
-            "lookup float32");
+        const auto dtype = tloat::core_bridge::DatatypeWrapper::by_name(
+            tloat::core_bridge::dtype::Float32);
+        f32 = dtype.id();
 
         const int dims[2] = {2, 3};
         const float host[6] = {1.f, 2.f, 3.f, 4.f, 5.f, 6.f};

@@ -17,7 +17,29 @@
 //
 //
 
-#ifndef TLOAT_TENSOR_STRIDE_H
-#define TLOAT_TENSOR_STRIDE_H
+#include "cpp/core_bridge/datatype_wrapper.h"
 
-#endif //TLOAT_TENSOR_STRIDE_H
+#include "cpp/error.h"
+
+namespace tloat::core_bridge {
+
+DatatypeWrapper DatatypeWrapper::by_name(const std::string& name) {
+    datatype_id id = -1;
+    check_abi(t_abi_datatype_lookup(name.c_str(), &id),
+              "t_abi_datatype_lookup");
+    return DatatypeWrapper(id);
+}
+
+DatatypeWrapper DatatypeWrapper::by_name(const std::string_view name) {
+    const std::string tmp(name);
+    return by_name(tmp);
+}
+
+int DatatypeWrapper::bytes() const {
+    int out = 0;
+    check_abi(t_abi_datatype_get_bytes(id_, &out),
+              "t_abi_datatype_get_bytes");
+    return out;
+}
+
+} // namespace tloat::core_bridge

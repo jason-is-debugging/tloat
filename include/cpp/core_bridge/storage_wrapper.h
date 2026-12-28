@@ -19,10 +19,11 @@
 
 #pragma once
 
+// ReSharper disable once CppUnusedIncludeDirective
 #include <cstdint>
 #include <span>
 
-#include "cpp/core_bridge/device.h"
+#include "cpp/core_bridge/device_wrapper.h"
 #include "core/storage_abi.h"
 
 namespace tloat::core_bridge {
@@ -39,7 +40,7 @@ namespace tloat::core_bridge {
  *  through the borrowed pointer returned by get_abi_handler_pointer().
  *  @note No thread-safety guarantee is documented for this wrapper.
  */
-class Storage {
+class storage_wrapper {
 public:
     /** @brief Default alignment passed to core storage creation.
      *  @ingroup tloat_cpp_core_bridge
@@ -64,7 +65,7 @@ public:
      *  @throws std::runtime_error When t_abi_storage_create does not return
      *  @c Tloat_Success (`src/cpp/core_bridge/storage.cpp:33-35`).
      */
-    Storage(Device device, std::size_t nbytes, std::int64_t alignment);
+    storage_wrapper(DeviceWrapper device, std::size_t nbytes, std::int64_t alignment);
 
     /** @brief Return a span aliasing the storage's core data block.
      *  @details Calls t_abi_storage_get_data and t_abi_storage_get_byte_size
@@ -96,6 +97,6 @@ public:
     [[nodiscard]] Tloat_Storage* get_abi_handler_pointer() const;
 
 private:
-    Tloat_Storage* storage_ptr_;
+    Tloat_Storage* storage_ptr_{};
 };
 }

@@ -1,5 +1,5 @@
 <component name="CopyrightManager">
-  <settings>
+  <settings default="tloat">
     <module2copyright>
       <element module="All" copyright="tloat" />
     </module2copyright>

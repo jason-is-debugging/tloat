@@ -125,7 +125,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_destroy(
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_ndim(
     const Tloat_Tensor* tensor,
-    int* out_ndim);
+    long* out_ndim);
 
 /**
  * @brief Copy the tensor dimensions into a caller-provided buffer.
@@ -143,8 +143,8 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_ndim(
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_shape(
     const Tloat_Tensor* tensor,
-    int* out_dims,
-    int max_size);
+    long* out_dims,
+    long max_size);
 
 /**
  * @brief Copy the tensor strides into a caller-provided buffer.
@@ -236,7 +236,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_data(
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_numel(
     const Tloat_Tensor* tensor,
-    uint64_t* out_numel);
+    int64_t* out_numel);
 
 /**
  * @brief Compute the logical byte size of a tensor.

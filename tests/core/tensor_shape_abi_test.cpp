@@ -30,7 +30,7 @@ namespace {
 std::array<int, 8> read_dims(const Tloat_TensorShape* shape) {
     std::array<int, 8> dims{};
     EXPECT_EQ(t_abi_tensor_shape_get_data(shape, dims.data(),
-                                         static_cast<int>(dims.size())),
+                                             static_cast<int>(dims.size())),
               Tloat_Success);
     return dims;
 }
@@ -115,7 +115,7 @@ TEST(TensorShapeAbiTest, GetDimsAndDataRejectInvalidInputs) {
     int ndim = 0;
     EXPECT_EQ(t_abi_tensor_shape_get_dims(nullptr, &ndim),
               Tloat_Error_Nullptr);
-    EXPECT_EQ(t_abi_tensor_shape_get_dims(shape, nullptr),
+    EXPECT_EQ(t_abi_tensor_shape_get_ndim(shape, nullptr),
               Tloat_Error_Nullptr);
 
     std::array<int, 4> dims{};
@@ -137,9 +137,9 @@ TEST(TensorShapeAbiTest, GetDataWithTooSmallBufferReturnsOutOfBound) {
 
     std::array<int, 2> small{};
     EXPECT_EQ(t_abi_tensor_shape_get_data(shape, small.data(),
-                                          static_cast<int>(small.size())),
+                                              static_cast<int>(small.size())),
               Tloat_Error_OutOfBound);
-    EXPECT_NE(std::string(get_message()).find("too small"),
+    EXPECT_NE(std::string(t_abi_get_message()).find("too small"),
               std::string::npos);
 
     EXPECT_EQ(t_abi_tensor_shape_destroy(shape), Tloat_Success);

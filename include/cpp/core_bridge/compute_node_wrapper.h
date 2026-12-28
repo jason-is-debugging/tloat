@@ -25,6 +25,7 @@
 #include <utility>
 #include <vector>
 
+#include "tensor_data_wrapper.h"
 #include "core/compute_graph_abi.h"
 #include "core/tensor_abi.h"
 
@@ -59,7 +60,6 @@ namespace tloat::core_bridge {
  */
 class ComputeNodeWrapper {
 public:
-    // ---------------------- Construction / lifecycle ----------------------
     /** @brief Construct an empty wrapper with no core handle.
      *  @post `empty()` is true; no core call or retain/release occurs.
      */
@@ -123,11 +123,13 @@ public:
      *  (`src/core/compute_graph_abi.cpp:85-87,122-125,183-186`).
      */
     static ComputeNodeWrapper from_inputs(Tloat_OperatorId op_id,
-                                          std::span<const ComputeNodeWrapper> inputs);
+                                          std::span<const ComputeNodeWrapper>
+                                          inputs);
 
     /** @brief Copy-construct a wrapper sharing the same node body.
      *  @details Uses t_abi_graph_copy_node when `other` is non-empty; no node
-     *  body, tensor or storage copy occurs.
+     *  body, tensor or storage copy occurs. But a `retain` happens. A new
+     *  reference will link the inner-core storage (node)
      *  @param[in] other (in-borrowed) Wrapper whose handle is read and
      *  retained by core (`src/cpp/core_bridge/compute_node_wrapper.cpp:62-63`,
      *  `src/core/compute_graph_abi.cpp:213-215`).
@@ -195,7 +197,9 @@ public:
     /** @brief Query whether the wrapper holds a core handle.
      *  @return `!empty()`.
      */
-    explicit operator bool() const noexcept { return !empty(); }
+    explicit operator bool() const noexcept {
+        return !empty();
+    }
 
     /** @brief Release the owned handle explicitly.
      *  @details Idempotent: subsequent calls leave the wrapper empty.
@@ -221,7 +225,9 @@ public:
      *  @note Any prior pointer from tensor() is invalidated by set_op_id or
      *  set_inputs (`src/core/compute_graph_abi.cpp:287-289,342-343`).
      */
-    [[nodiscard]] const Tloat_Tensor* tensor() const;
+    [[nodiscard]] const Tloat_Tensor* tensor_ptr() const;
+
+    Tloat_Tensor* tensor_ptr();
 
     /** @brief Query the node's operator ID.
      *  @pre The wrapper must be non-empty.
@@ -314,6 +320,7 @@ public:
      *  (`src/core/compute_graph_abi.cpp:123-124`).
      */
     void set_inputs(std::span<const ComputeNodeWrapper> inputs) const;
+    [[nodiscard]] TensorDataWrapper tensor_wrapper() const;
 
 private:
     Tloat_ComputeNode* node_ptr_ = nullptr;

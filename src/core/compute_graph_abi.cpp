@@ -217,7 +217,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_copy_node(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_get_node_tensor(
     const Tloat_ComputeNode* node,
-    const Tloat_Tensor** out_tensor) {
+    Tloat_Tensor** out_tensor) {
     if (node == nullptr || out_tensor == nullptr) {
         set_error("the compute node or output tensor is nullptr");
         return Tloat_Error_Nullptr;

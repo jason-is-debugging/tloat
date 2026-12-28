@@ -124,7 +124,7 @@ TEST(DataTypeAbiTest, LookupUnknownNameReturnsNotFound) {
     Tloat_DataTypeId id = 12345;
     EXPECT_EQ(t_abi_datatype_lookup("t_float_test_datatype_missing", &id),
               Tloat_Error_NotFound);
-    EXPECT_NE(std::string(get_message()).find("t_float_test_datatype_missing"),
+    EXPECT_NE(std::string(t_abi_get_message()).find("t_float_test_datatype_missing"),
               std::string::npos);
 }
 
@@ -156,7 +156,7 @@ TEST(DataTypeAbiTest, GetNameWithTooSmallBufferReturnsOutOfBound) {
     EXPECT_EQ(t_abi_datatype_get_name(id, out_name.data(),
                   static_cast<int>(out_name.size())),
               Tloat_Error_OutOfBound);
-    EXPECT_NE(std::string(get_message()).find("too small"), std::string::npos);
+    EXPECT_NE(std::string(t_abi_get_message()).find("too small"), std::string::npos);
 }
 
 TEST(DataTypeAbiTest, GetBytesRejectsNullOutput) {

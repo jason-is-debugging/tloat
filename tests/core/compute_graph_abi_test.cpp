@@ -215,7 +215,7 @@ TEST(ComputeGraphAbiTest, UnpackTensorFromOperatorNodeBeforeEvaluation) {
      const Tloat_Tensor* out = nullptr;
     EXPECT_EQ(t_abi_graph_get_node_tensor(sum, &out),
               Tloat_Error_Unevaluated);
-    EXPECT_NE(std::string(get_message()).find("not been evaluated"),
+    EXPECT_NE(std::string(t_abi_get_message()).find("not been evaluated"),
               std::string::npos);
 
     EXPECT_EQ(t_abi_graph_destroy_node(sum), Tloat_Success);

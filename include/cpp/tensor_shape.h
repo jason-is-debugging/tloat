@@ -4,7 +4,7 @@
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
 //
-//      https://www.apache.org/licenses/LICENSE-2.0
+//    https://www.apache.org/licenses/LICENSE-2.0
 //
 // Unless required by applicable law or agreed to in writing, software
 // distributed under the License is distributed on an "AS IS" BASIS,
@@ -15,9 +15,25 @@
 // Contributors:
 // Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
 //
-//
 
-#ifndef TLOAT_TENSOR_SHAPE_H
-#define TLOAT_TENSOR_SHAPE_H
+#pragma once
+#include "core_bridge/tensor_shape_wrapper.h"
 
-#endif //TLOAT_TENSOR_SHAPE_H
+
+namespace tloat {
+using tensor_shape_dim_t = struct TensorShapeDimT {
+    core_bridge::tensor_shape_dim_t dim;
+
+    
+};
+
+class TensorShape {
+public:
+
+    TensorShape(std::initializer_list<tensor_shape_dim_t> init_list);
+    TensorShape();
+
+private:
+    core_bridge::TensorShapeWrapper shape_wrapper;
+};
+}

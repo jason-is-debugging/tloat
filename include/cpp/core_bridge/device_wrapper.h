@@ -51,7 +51,7 @@ using device_index = int;
  *  through the borrowed pointer returned by get_abi_handler_ptr().
  *  @note No thread-safety guarantee is documented for this wrapper.
  */
-class Device {
+class DeviceWrapper {
 public:
     /** @brief Create a core device from a type name and device index.
      *  @details Calls t_abi_device_create with the type id from
@@ -66,7 +66,7 @@ public:
      *  failure `device_ptr_` is left uninitialized in this implementation
      *  (`src/cpp/core_bridge/device.cpp:26-28`).
      */
-    Device(const std::string& name, device_index index);
+    DeviceWrapper(const std::string& name, device_index index);
 
     /** @brief Return the underlying core device handle without retaining.
      *  @return (out-borrowed-view) The internal `device_ptr_` alias
@@ -99,7 +99,7 @@ public:
     [[nodiscard]] std::string get_device_name() const;
 
 private:
-    Tloat_Device* device_ptr_;
+    Tloat_Device* device_ptr_{};
 };
 
 /** @brief Look up a core device type id by name.

@@ -45,7 +45,7 @@ extern "C" {
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_create(
     Tloat_TensorShape** shape,
-    const int size) {
+    const long size) {
     if (shape == nullptr) {
         set_error(
             "the output tensor shape of creation is nullptr");
@@ -75,8 +75,8 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_destroy(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_create_from_data(
     Tloat_TensorShape** shape,
-    const int size,
-    const int* shapes) {
+    const long size,
+    const long* shapes) {
     if (shape == nullptr) {
         set_error(
             "the output tensor shape of creation is nullptr");
@@ -157,9 +157,9 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_broadcast(
     }
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_get_dims(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_get_ndim(
     const Tloat_TensorShape* shape,
-    int* out_ndim) {
+    long* out_ndim) {
     if (shape == nullptr) {
         set_error("the tensor shape to read is nullptr");
         return Tloat_Error_Nullptr;
@@ -180,8 +180,8 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_get_dims(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_get_data(
     const Tloat_TensorShape* shape,
-    int* out_dims,
-    const int max_size) {
+    long* out_dims,
+    long max_size) {
     if (shape == nullptr) {
         set_error("the tensor shape to read is nullptr");
         return Tloat_Error_Nullptr;
@@ -214,8 +214,8 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_get_data(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_set_dim(
     Tloat_TensorShape* shape,
-    const int idx,
-    const int dim_value) {
+    long idx,
+    long dim_value) {
     if (shape == nullptr) {
         set_error("the tensor shape to modify is nullptr");
         return Tloat_Error_Nullptr;

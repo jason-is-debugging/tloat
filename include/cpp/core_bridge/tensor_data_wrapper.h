@@ -16,25 +16,34 @@
 // Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
 //
 //
-
-#include "cpp/core_bridge/datatype.h"
-
-#include "cpp/error.h"
+#pragma once
+#include "datatype_wrapper.h"
+#include "storage_wrapper.h"
+#include "tensor_shape_wrapper.h"
+#include "tensor_stride_wrapper.h"
+#include "core/tensor_abi.h"
 
 namespace tloat::core_bridge {
+class TensorDataWrapper {
+public:
+    TensorDataWrapper(
+        storage_wrapper storage,
+        DeviceWrapper device,
+        TensorShapeWrapper shape,
+        TensorStrideWrapper stride,
+        DatatypeWrapper datatype,
+        std::int64_t offset
+        );
 
-Datatype Datatype::by_name(const std::string& name) {
-    datatype_id id = -1;
-    check_abi(t_abi_datatype_lookup(name.c_str(), &id),
-              "t_abi_datatype_lookup");
-    return Datatype(id);
+    explicit TensorDataWrapper(Tloat_Tensor* tensor_ptr);
+
+    [[nodiscard]] std::vector<tensor_shape_dim_t> shape() const;
+    [[nodiscard]] std::vector<tensor_shape_dim_t> stride() const;
+    [[nodiscard]] int64_t numel() const;
+    [[nodiscard]] DatatypeWrapper dtype() const;
+
+
+private:
+    Tloat_Tensor* tensor_ptr_ = nullptr;
+};
 }
-
-int Datatype::bytes() const {
-    int out = 0;
-    check_abi(t_abi_datatype_get_bytes(id_, &out),
-              "t_abi_datatype_get_bytes");
-    return out;
-}
-
-} // namespace tloat::core_bridge

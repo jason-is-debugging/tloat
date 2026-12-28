@@ -112,7 +112,7 @@ TEST(OperatorAbiTest, LookupUnknownNameReturnsNotFound) {
     Tloat_OperatorId id = 12345;
     EXPECT_EQ(t_abi_operator_lookup("t_float_test_operator_missing", &id),
               Tloat_Error_NotFound);
-    EXPECT_NE(std::string(get_message()).find("t_float_test_operator_missing"),
+    EXPECT_NE(std::string(t_abi_get_message()).find("t_float_test_operator_missing"),
               std::string::npos);
 }
 
@@ -143,7 +143,7 @@ TEST(OperatorAbiTest, GetNameWithTooSmallBufferReturnsOutOfBound) {
     EXPECT_EQ(t_abi_operator_get_name(id, out_name.data(),
                                       static_cast<int>(out_name.size())),
               Tloat_Error_OutOfBound);
-    EXPECT_NE(std::string(get_message()).find("too small"), std::string::npos);
+    EXPECT_NE(std::string(t_abi_get_message()).find("too small"), std::string::npos);
 }
 
 TEST(OperatorAbiTest, GetMetadataRejectsNullOutput) {
@@ -154,7 +154,7 @@ TEST(OperatorAbiTest, GetMetadataForUnknownIdReturnsNotFound) {
     Tloat_OperatorMetadata metadata{};
     EXPECT_EQ(t_abi_operator_get_metadata(-1, &metadata),
               Tloat_Error_NotFound);
-    EXPECT_NE(std::string(get_message()).find("metadata"), std::string::npos);
+    EXPECT_NE(std::string(t_abi_get_message()).find("metadata"), std::string::npos);
 }
 
 // operator_registration.cpp queues the builtin operators at static

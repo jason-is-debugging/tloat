@@ -20,6 +20,7 @@
 #pragma once
 
 #include <string>
+#include <string_view>
 
 #include "core/datatype_abi.h"
 
@@ -45,26 +46,41 @@ using datatype_rank = Tloat_DataTypeRank;
  *  (`src/cpp/core_bridge/datatype.cpp:27-30,33-37`).
  *  @see tloat::Error, check_abi
  */
-class Datatype {
+class DatatypeWrapper {
 public:
     /** @brief Construct a wrapper from an existing core datatype id.
      *  @param[in] id Core datatype id to store; no core call is made.
      *  @post `id()` returns `id`.
      */
-    explicit Datatype(const datatype_id id) : id_(id) {}
+    explicit DatatypeWrapper(const datatype_id id) : id_(id) {}
 
     /** @brief Resolve a registered datatype name to its core id.
      *  @details Calls t_abi_datatype_lookup and converts non-success codes
      *  through check_abi (`src/cpp/core_bridge/datatype.cpp:26-30`).
      *  @param[in] name Registered core datatype name; passed as a C string
      *  (in-borrowed) and not retained.
-     *  @return A Datatype holding the resolved core datatype id.
+     *  @return A DatatypeWrapper holding the resolved core datatype id.
      *  @throws tloat::Error For @c Tloat_Error_InputInvalid
      *  (`src/core/datatype_abi.cpp:82-83`), @c Tloat_Error_Nullptr
      *  (`src/core/datatype_abi.cpp:87-88`), or @c Tloat_Error_NotFound
      *  (`src/core/datatype_abi.cpp:96-97`).
      */
-    static Datatype by_name(const std::string& name);
+    static DatatypeWrapper by_name(const std::string& name);
+
+    /** @brief Resolve a registered datatype name view to its core id.
+     *  @details Copies @p name into a NUL-terminated std::string before
+     *  calling t_abi_datatype_lookup and converts non-success codes through
+     *  check_abi (`src/cpp/core_bridge/datatype.cpp:32-38`). Accepts
+     *  non-null-terminated views, such as @c core_bridge::dtype constants.
+     *  @param[in] name Registered core datatype name view; copied for the
+     *  C ABI call (in-borrowed) and not retained.
+     *  @return A DatatypeWrapper holding the resolved core datatype id.
+     *  @throws tloat::Error For @c Tloat_Error_InputInvalid
+     *  (`src/core/datatype_abi.cpp:82-83`), @c Tloat_Error_Nullptr
+     *  (`src/core/datatype_abi.cpp:87-88`), or @c Tloat_Error_NotFound
+     *  (`src/core/datatype_abi.cpp:96-97`).
+     */
+    static DatatypeWrapper by_name(std::string_view name);
 
     /** @brief Return the stored core datatype id.
      *  @return The `datatype_id` passed at construction; no core call is made.

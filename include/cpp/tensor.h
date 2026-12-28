@@ -1,4 +1,3 @@
-//
 // Copyright (c) 2026-2026 Contributors of Tloat(https://github.com/jason-is-debugging/Tloat)
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,227 +16,17 @@
 // Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
 //
 //
-//
-//
-
 
 #pragma once
 
 #include <cstddef>
-#include <cstdint>
 #include <span>
 #include <type_traits>
 
 #include "cpp/core_bridge/compute_node_wrapper.h"
-#include "cpp/core_bridge/datatype.h"
+#include "cpp/tensor_traits.h"
 
 namespace tloat {
-
-// ---------------------------- Element concepts ----------------------------
-//
-
-/** @brief Compile-time constraint for types storable in a core buffer.
- *  @ingroup tloat_cpp_frontend
- *  @details T can be stored in a core buffer and read back via memcpy.
- *  Requires a non-cv-qualified, trivially copyable object type.
- *  @tparam T Element type to test.
- */
-// T can be stored in a core buffer and read back via memcpy.
-template <typename T>
-concept TensorElement =
-    std::is_object_v<T> &&
-    !std::is_const_v<T> && !std::is_volatile_v<T> &&
-    std::is_trivially_copyable_v<T>;
-
-/** @brief Compile-time constraint for elements with a canonical bit pattern.
- *  @ingroup tloat_cpp_frontend
- *  @details Tightened variant for operations requiring a canonical bit
- *  pattern (hashing, exact serialization). Adds standard-layout and unique
- *  object representation requirements to @c TensorElement.
- *  @tparam T Element type to test.
- */
-// Tightened variant for operations requiring a canonical bit pattern
-// (hashing, exact serialization).
-template <typename T>
-concept BitExactElement =
-    TensorElement<T> &&
-    std::is_standard_layout_v<T> &&
-    std::has_unique_object_representations_v<T>;
-
-/** @brief Optional numeric convenience constraint for frontend helpers.
- *  @ingroup tloat_cpp_frontend
- *  @details Intended for frontend-only numeric helpers (scalar fills,
- *  literal overloads); never constrains @c Tensor itself.
- *  @tparam T Element type to test.
- */
-// Optional convenience constraint for frontend-only numeric helpers
-// (scalar fills, literal overloads); never constrains Tensor itself.
-template <typename T>
-concept ArithmeticElement = TensorElement<T> && std::is_arithmetic_v<T>;
-
-// ---------------------------- Element traits ----------------------------
-//
-// Maps a C++ element type to the datatype registered with core. Users may
-// specialize this for their own TensorElement types; no operator definitions
-// are needed, only a name and an alignment requirement. Example:
-//
-//   struct QF16 { std::uint16_t bits; };
-//   template <> struct tloat::ElementTraits<QF16> {
-//       static constexpr const char* dtype_name = "float16";
-//       static constexpr std::size_t alignment = alignof(std::uint16_t);
-//   };
-
-/** @brief Mapping from a C++ element type to a core-registered datatype.
- *  @ingroup tloat_cpp_frontend
- *  @details Maps a C++ element type to the datatype registered with core.
- *  Users may specialize this for their own @c TensorElement types; no
- *  operator definitions are needed, only a name and an alignment requirement:
- *  @code
- *  struct QF16 { std::uint16_t bits; };
- *  template <> struct tloat::ElementTraits<QF16> {
- *      static constexpr const char* dtype_name = "float16";
- *      static constexpr std::size_t alignment = alignof(std::uint16_t);
- *  };
- *  @endcode
- *  @tparam T Element type satisfying @c TensorElement.
- */
-template <TensorElement T>
-struct ElementTraits;
-
-/** @brief ElementTraits specialization mapping float to core "float32".
- *  @ingroup tloat_cpp_frontend
- *  @details Provides @c dtype_name = "float32" and @c alignment =
- *  @c alignof(float).
- */
-template <>
-struct ElementTraits<float> {
-    static constexpr const char* dtype_name = "float32";
-    static constexpr std::size_t alignment = alignof(float);
-};
-
-/** @brief ElementTraits specialization mapping double to core "float64".
- *  @ingroup tloat_cpp_frontend
- *  @details Provides @c dtype_name = "float64" and @c alignment =
- *  @c alignof(double).
- */
-template <>
-struct ElementTraits<double> {
-    static constexpr const char* dtype_name = "float64";
-    static constexpr std::size_t alignment = alignof(double);
-};
-
-/** @brief ElementTraits specialization mapping int8_t to core "int8".
- *  @ingroup tloat_cpp_frontend
- *  @details Provides @c dtype_name = "int8" and @c alignment =
- *  @c alignof(std::int8_t).
- */
-template <>
-struct ElementTraits<std::int8_t> {
-    static constexpr const char* dtype_name = "int8";
-    static constexpr std::size_t alignment = alignof(std::int8_t);
-};
-
-/** @brief ElementTraits specialization mapping int16_t to core "int16".
- *  @ingroup tloat_cpp_frontend
- *  @details Provides @c dtype_name = "int16" and @c alignment =
- *  @c alignof(std::int16_t).
- */
-template <>
-struct ElementTraits<std::int16_t> {
-    static constexpr const char* dtype_name = "int16";
-    static constexpr std::size_t alignment = alignof(std::int16_t);
-};
-
-/** @brief ElementTraits specialization mapping int32_t to core "int32".
- *  @ingroup tloat_cpp_frontend
- *  @details Provides @c dtype_name = "int32" and @c alignment =
- *  @c alignof(std::int32_t).
- */
-template <>
-struct ElementTraits<std::int32_t> {
-    static constexpr const char* dtype_name = "int32";
-    static constexpr std::size_t alignment = alignof(std::int32_t);
-};
-
-/** @brief ElementTraits specialization mapping int64_t to core "int64".
- *  @ingroup tloat_cpp_frontend
- *  @details Provides @c dtype_name = "int64" and @c alignment =
- *  @c alignof(std::int64_t).
- */
-template <>
-struct ElementTraits<std::int64_t> {
-    static constexpr const char* dtype_name = "int64";
-    static constexpr std::size_t alignment = alignof(std::int64_t);
-};
-
-/** @brief ElementTraits specialization mapping uint8_t to core "uint8".
- *  @ingroup tloat_cpp_frontend
- *  @details Provides @c dtype_name = "uint8" and @c alignment =
- *  @c alignof(std::uint8_t).
- */
-template <>
-struct ElementTraits<std::uint8_t> {
-    static constexpr const char* dtype_name = "uint8";
-    static constexpr std::size_t alignment = alignof(std::uint8_t);
-};
-
-/** @brief ElementTraits specialization mapping uint16_t to core "uint16".
- *  @ingroup tloat_cpp_frontend
- *  @details Provides @c dtype_name = "uint16" and @c alignment =
- *  @c alignof(std::uint16_t).
- */
-template <>
-struct ElementTraits<std::uint16_t> {
-    static constexpr const char* dtype_name = "uint16";
-    static constexpr std::size_t alignment = alignof(std::uint16_t);
-};
-
-/** @brief ElementTraits specialization mapping uint32_t to core "uint32".
- *  @ingroup tloat_cpp_frontend
- *  @details Provides @c dtype_name = "uint32" and @c alignment =
- *  @c alignof(std::uint32_t).
- */
-template <>
-struct ElementTraits<std::uint32_t> {
-    static constexpr const char* dtype_name = "uint32";
-    static constexpr std::size_t alignment = alignof(std::uint32_t);
-};
-
-/** @brief ElementTraits specialization mapping uint64_t to core "uint64".
- *  @ingroup tloat_cpp_frontend
- *  @details Provides @c dtype_name = "uint64" and @c alignment =
- *  @c alignof(std::uint64_t).
- */
-template <>
-struct ElementTraits<std::uint64_t> {
-    static constexpr const char* dtype_name = "uint64";
-    static constexpr std::size_t alignment = alignof(std::uint64_t);
-};
-
-/** @brief ElementTraits specialization mapping bool to core "bool".
- *  @ingroup tloat_cpp_frontend
- *  @details Provides @c dtype_name = "bool" and @c alignment =
- *  @c alignof(bool).
- */
-template <>
-struct ElementTraits<bool> {
-    static constexpr const char* dtype_name = "bool";
-    static constexpr std::size_t alignment = alignof(bool);
-};
-
-/** @brief Requires @c TensorElement T to have a core datatype mapping.
- *  @ingroup tloat_cpp_frontend
- *  @details Checks that @c ElementTraits<T> exposes @c dtype_name
- *  convertible to @c const char* and @c alignment convertible to
- *  @c std::size_t.
- *  @tparam T Element type to test.
- */
-template <typename T>
-concept HasElementTraits =
-    TensorElement<T> && requires {
-        { ElementTraits<T>::dtype_name } -> std::convertible_to<const char*>;
-        { ElementTraits<T>::alignment } -> std::convertible_to<std::size_t>;
-    };
 
 // ---------------------------- Tensor ----------------------------
 //
@@ -250,6 +39,7 @@ concept HasElementTraits =
 // dtype via ElementTraits<T>::dtype_name.
 
 /** @brief Typed handle to an autograd-capable core compute graph node.
+ *  You can consider it as another wrapper of ComputeNodeWrapper.
  *  @ingroup tloat_cpp_frontend
  *  @details The object itself is a handle to a core compute graph node
  *  (@c tloat::core_bridge::ComputeNodeWrapper), not a plain value buffer. Leaf
@@ -275,15 +65,6 @@ public:
     using difference_type = std::ptrdiff_t;
 
     // ---------------------- Construction / lifecycle ----------------------
-    // Declared only: constructors verify that ElementTraits<T>::dtype_name
-    // resolves to the node tensor's dtype and that sizeof(T) / alignof(T)
-    // match the registered metadata.
-    /** @brief Default-construct a Tensor.
-     *  @ingroup tloat_cpp_frontend
-     *  @details Declared only: constructors verify that
-     *  @c ElementTraits<T>::dtype_name resolves to the node tensor's dtype and
-     *  that @c sizeof(T) / @c alignof(T) match the registered metadata.
-     */
     Tensor();
     /** @brief Construct a Tensor from a core compute node wrapper.
      *  @ingroup tloat_cpp_frontend
@@ -293,7 +74,7 @@ public:
      *  @c ElementTraits<T>::dtype_name resolves to the node tensor's dtype and
      *  that @c sizeof(T) / @c alignof(T) match the registered metadata.
      */
-    explicit Tensor(core_bridge::ComputeNodeWrapper node);
+    explicit Tensor(const core_bridge::ComputeNodeWrapper& node);
     /** @brief Copy-construct a Tensor.
      *  @ingroup tloat_cpp_frontend
      *  @param[in] other Tensor to copy.
@@ -334,20 +115,21 @@ public:
      *  @return @c const core_bridge::ComputeNodeWrapper& aliasing the member
      *  held by @c *this (out-borrowed-view; lifetime tied to @c *this).
      */
-    [[nodiscard]] const core_bridge::ComputeNodeWrapper& compute_node() const noexcept;
+    [[nodiscard]] const core_bridge::ComputeNodeWrapper&
+    compute_node() const noexcept;
 
     // ---------------------- Metadata ----------------------
     /** @brief Query the number of dimensions of the node tensor.
      *  @ingroup tloat_cpp_frontend
      *  @return Tensor rank as @c int.
      */
-    [[nodiscard]] int ndim() const;
-    /** @brief Query the extent of the given dimension.
+    [[nodiscard]] long ndim() const;
+    /** @brief Query the value of the given dimension.
      *  @ingroup tloat_cpp_frontend
      *  @param[in] index Dimension index.
-     *  @return Extent of dimension @p index as @c int.
+     *  @return Value of dimension @p index as @c int.
      */
-    [[nodiscard]] int dim(int index) const;
+    [[nodiscard]] long dim(int index) const;
     /** @brief Query the total number of elements.
      *  @ingroup tloat_cpp_frontend
      *  @return Element count as @c std::int64_t.
@@ -429,4 +211,9 @@ private:
     core_bridge::ComputeNodeWrapper compute_node_{};
 };
 
+
 } // namespace tloat
+
+#include "cpp/tensor/tensor_core.inl"
+#include "cpp/tensor/tensor_metadata.inl"
+#include "cpp/tensor/tensor_access.inl"

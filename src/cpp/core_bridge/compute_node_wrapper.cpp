@@ -27,7 +27,8 @@
 namespace tloat::core_bridge {
 
 ComputeNodeWrapper::ComputeNodeWrapper(Tloat_ComputeNode* node) noexcept
-    : node_ptr_(node) {}
+    : node_ptr_(node) {
+}
 
 ComputeNodeWrapper ComputeNodeWrapper::from_tensor(
     const Tloat_Tensor* tensor) {
@@ -51,8 +52,10 @@ ComputeNodeWrapper ComputeNodeWrapper::from_inputs(
     }
 
     Tloat_ComputeNode* node = nullptr;
-    check_abi(t_abi_graph_add_node(op_id, raw_inputs.data(),
-                                   static_cast<int>(raw_inputs.size()), &node),
+    check_abi(t_abi_graph_add_node(op_id,
+                                   raw_inputs.data(),
+                                   static_cast<int>(raw_inputs.size()),
+                                   &node),
               "t_abi_graph_add_node");
     return ComputeNodeWrapper(node);
 }
@@ -65,7 +68,8 @@ ComputeNodeWrapper::ComputeNodeWrapper(const ComputeNodeWrapper& other) {
 }
 
 ComputeNodeWrapper::ComputeNodeWrapper(ComputeNodeWrapper&& other) noexcept
-    : node_ptr_(std::exchange(other.node_ptr_, nullptr)) {}
+    : node_ptr_(std::exchange(other.node_ptr_, nullptr)) {
+}
 
 ComputeNodeWrapper::~ComputeNodeWrapper() {
     reset();
@@ -110,12 +114,27 @@ void ComputeNodeWrapper::reset() noexcept {
     }
 }
 
-const Tloat_Tensor* ComputeNodeWrapper::tensor() const {
+const Tloat_Tensor* ComputeNodeWrapper::tensor_ptr() const {
     if (node_ptr_ == nullptr) {
         throw Error(Tloat_Error_Nullptr,
                     "ComputeNodeWrapper::tensor: empty node");
     }
-    const Tloat_Tensor* out_tensor = nullptr;
+    Tloat_Tensor* out_tensor = nullptr;
+    const Tloat_ReturnCodeT code =
+        t_abi_graph_get_node_tensor(node_ptr_, &out_tensor);
+    if (code == Tloat_Error_Unevaluated) {
+        return nullptr;
+    }
+    check_abi(code, "t_abi_graph_get_node_tensor");
+    return out_tensor;
+}
+
+Tloat_Tensor* ComputeNodeWrapper::tensor_ptr() {
+    if (node_ptr_ == nullptr) {
+        throw Error(Tloat_Error_Nullptr,
+                    "ComputeNodeWrapper::tensor: empty node");
+    }
+    Tloat_Tensor* out_tensor = nullptr;
     const Tloat_ReturnCodeT code =
         t_abi_graph_get_node_tensor(node_ptr_, &out_tensor);
     if (code == Tloat_Error_Unevaluated) {
@@ -183,9 +202,14 @@ void ComputeNodeWrapper::set_inputs(
         raw_inputs.push_back(input.get_abi_handler_ptr());
     }
 
-    check_abi(t_abi_graph_set_node_inputs(node_ptr_, raw_inputs.data(),
+    check_abi(t_abi_graph_set_node_inputs(node_ptr_,
+                                          raw_inputs.data(),
                                           static_cast<int>(raw_inputs.size())),
               "t_abi_graph_set_node_inputs");
+}
+
+TensorDataWrapper ComputeNodeWrapper::tensor_wrapper() const {
+    return TensorDataWrapper(tensor_ptr());
 }
 
 } // namespace tloat::core_bridge

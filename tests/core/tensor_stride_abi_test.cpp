@@ -30,7 +30,7 @@ namespace {
 std::array<int, 8> read_strides(const Tloat_TensorStride* stride) {
     std::array<int, 8> strides{};
     EXPECT_EQ(t_abi_tensor_stride_get_data(stride, strides.data(),
-                                          static_cast<int>(strides.size())),
+                                              static_cast<int>(strides.size())),
               Tloat_Success);
     return strides;
 }
@@ -43,7 +43,7 @@ TEST(TensorStrideAbiTest, CreateEmptyStride) {
     ASSERT_NE(stride, nullptr);
 
     int ndim = -1;
-    ASSERT_EQ(t_abi_get_tensor_stride_ndim(stride, &ndim), Tloat_Success);
+    ASSERT_EQ(t_abi_tensor_stride_get_ndim(stride, &ndim), Tloat_Success);
     EXPECT_EQ(ndim, 0);
 
     EXPECT_EQ(t_abi_tensor_stride_destroy(stride), Tloat_Success);
@@ -54,7 +54,7 @@ TEST(TensorStrideAbiTest, CreateStrideIsZeroInitializedAndSettable) {
     ASSERT_EQ(t_abi_tensor_stride_create(&stride, 3), Tloat_Success);
 
     int ndim = -1;
-    ASSERT_EQ(t_abi_get_tensor_stride_ndim(stride, &ndim), Tloat_Success);
+    ASSERT_EQ(t_abi_tensor_stride_get_ndim(stride, &ndim), Tloat_Success);
     EXPECT_EQ(ndim, 3);
     EXPECT_EQ(read_strides(stride), (std::array<int, 8>{0, 0, 0}));
 
@@ -74,7 +74,7 @@ TEST(TensorStrideAbiTest, CreateFromData) {
               Tloat_Success);
 
     int ndim = -1;
-    ASSERT_EQ(t_abi_get_tensor_stride_ndim(stride, &ndim), Tloat_Success);
+    ASSERT_EQ(t_abi_tensor_stride_get_ndim(stride, &ndim), Tloat_Success);
     EXPECT_EQ(ndim, 3);
     EXPECT_EQ(read_strides(stride), (std::array<int, 8>{4, 2, 1}));
 
@@ -108,9 +108,9 @@ TEST(TensorStrideAbiTest, GetNdimAndDataRejectInvalidInputs) {
     ASSERT_EQ(t_abi_tensor_stride_create(&stride, 2), Tloat_Success);
 
     int ndim = 0;
-    EXPECT_EQ(t_abi_get_tensor_stride_ndim(nullptr, &ndim),
+    EXPECT_EQ(t_abi_tensor_stride_get_ndim(nullptr, &ndim),
               Tloat_Error_Nullptr);
-    EXPECT_EQ(t_abi_get_tensor_stride_ndim(stride, nullptr),
+    EXPECT_EQ(t_abi_tensor_stride_get_ndim(stride, nullptr),
               Tloat_Error_Nullptr);
 
     std::array<int, 4> strides{};
@@ -132,9 +132,9 @@ TEST(TensorStrideAbiTest, GetDataWithTooSmallBufferReturnsOutOfBound) {
 
     std::array<int, 2> small{};
     EXPECT_EQ(t_abi_tensor_stride_get_data(stride, small.data(),
-                                          static_cast<int>(small.size())),
+                                              static_cast<int>(small.size())),
               Tloat_Error_OutOfBound);
-    EXPECT_NE(std::string(get_message()).find("too small"),
+    EXPECT_NE(std::string(t_abi_get_message()).find("too small"),
               std::string::npos);
 
     EXPECT_EQ(t_abi_tensor_stride_destroy(stride), Tloat_Success);

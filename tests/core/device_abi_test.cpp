@@ -182,7 +182,7 @@ TEST(DeviceAbiTest, LookupUnknownDeviceTypeReturnsNotFound) {
     Tloat_DeviceTypeId id = 12345;
     EXPECT_EQ(t_abi_device_lookup_type("t_float_test_device_missing", &id),
               Tloat_Error_NotFound);
-    EXPECT_NE(std::string(get_message()).find("t_float_test_device_missing"),
+    EXPECT_NE(std::string(t_abi_get_message()).find("t_float_test_device_missing"),
               std::string::npos);
 }
 

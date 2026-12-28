@@ -17,13 +17,13 @@
 //
 //
 
-#include "cpp/core_bridge/storage.h"
+#include "cpp/core_bridge/storage_wrapper.h"
 
 #include <stdexcept>
 
 namespace tloat::core_bridge {
 
-Storage::Storage(const Device device,
+storage_wrapper::storage_wrapper(const DeviceWrapper device,
                  const std::size_t nbytes,
                  const std::int64_t alignment = Default_Alignment) {
 
@@ -36,7 +36,7 @@ Storage::Storage(const Device device,
     }
 }
 
-std::span<char> Storage::get() const {
+std::span<char> storage_wrapper::get() const {
     const auto size = get_nbytes();
     void* res;
     if (const auto code = t_abi_storage_get_data(storage_ptr_, &res); code !=
@@ -44,10 +44,10 @@ std::span<char> Storage::get() const {
         throw std::runtime_error("get data failed");
     }
     // ReSharper disable once CppDFALocalValueEscapesFunction
-    return std::span(static_cast<char*>(res), size);
+    return {static_cast<char*>(res), size};
 }
 
-std::size_t Storage::get_nbytes() const {
+std::size_t storage_wrapper::get_nbytes() const {
     std::size_t size = 0;
     if (const auto code = t_abi_storage_get_byte_size(storage_ptr_, &size);
         code != Tloat_Success) {
@@ -56,7 +56,7 @@ std::size_t Storage::get_nbytes() const {
     return size;
 }
 
-Tloat_Storage* Storage::get_abi_handler_pointer() const {
+Tloat_Storage* storage_wrapper::get_abi_handler_pointer() const {
     return storage_ptr_;
 }
 }

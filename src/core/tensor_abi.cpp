@@ -25,7 +25,6 @@
 #include <new>
 #include <vector>
 
-#include "internal/include/states.h"
 #include "internal/include/tensor_impl.h"
 #include "internal/include/tensor_shape_impl.h"
 #include "internal/include/tensor_stride_impl.h"
@@ -220,7 +219,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_destroy(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_ndim(
     const Tloat_Tensor* tensor,
-    int* out_ndim) {
+    long* out_ndim) {
     if (tensor == nullptr || out_ndim == nullptr) {
         set_error("null tensor or null output pointer while getting ndim");
         return Tloat_Error_Nullptr;
@@ -231,8 +230,8 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_ndim(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_shape(
     const Tloat_Tensor* tensor,
-    int* out_dims,
-    const int max_size) {
+    long* out_dims,
+    long max_size) {
     if (tensor == nullptr) {
         set_error("the tensor to read is nullptr");
         return Tloat_Error_Nullptr;
@@ -351,7 +350,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_data(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_numel(
     const Tloat_Tensor* tensor,
-    uint64_t* out_numel) {
+    int64_t* out_numel) {
     if (tensor == nullptr || out_numel == nullptr) {
         set_error("null tensor or null output pointer while getting numel");
         return Tloat_Error_Nullptr;

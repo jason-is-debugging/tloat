@@ -17,8 +17,30 @@
 //
 //
 
+#pragma once
+#include <cstdint>
+#include <vector>
 
-#ifndef TLOAT_TENSOR_DATA_H
-#define TLOAT_TENSOR_DATA_H
+#include "core/tensor_shape_abi.h"
 
-#endif //TLOAT_TENSOR_DATA_H
+namespace tloat::core_bridge {
+
+using tensor_shape_dim_t = int64_t;
+
+class TensorShapeWrapper {
+public:
+    explicit TensorShapeWrapper(const std::vector<tensor_shape_dim_t>& dims);
+
+    ~TensorShapeWrapper();
+
+    // this returns a value, not a reference. Do not assign, use `set` instead
+    tensor_shape_dim_t operator[](std::int32_t index) const;
+
+    [[nodiscard]] tensor_shape_dim_t at(int32_t index) const;
+
+    void set(int32_t index, tensor_shape_dim_t value) const;
+
+private:
+    Tloat_TensorShape* core_shape_ptr_ = nullptr;
+};
+}

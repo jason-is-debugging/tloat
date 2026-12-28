@@ -17,7 +17,31 @@
 //
 //
 
-#ifndef TLOAT_OPERATOR_H
-#define TLOAT_OPERATOR_H
+#pragma once
+#include <cstdint>
+#include <vector>
 
-#endif //TLOAT_OPERATOR_H
+#include "tensor_shape_wrapper.h"
+#include "core/tensor_stride_abi.h"
+
+namespace tloat::core_bridge {
+
+using core_bridge::tensor_shape_dim_t;
+
+class TensorStrideWrapper {
+public:
+    explicit TensorStrideWrapper(const std::vector<tensor_shape_dim_t>& dims);
+
+    ~TensorStrideWrapper();
+
+    tensor_shape_dim_t operator[](std::int32_t index) const;
+
+    [[nodiscard]] tensor_shape_dim_t at(int32_t index) const;
+
+    void set(int32_t index, tensor_shape_dim_t value) const;
+
+private:
+    Tloat_TensorStride* core_stride_ptr_ = nullptr;
+};
+
+}

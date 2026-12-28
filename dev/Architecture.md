@@ -174,7 +174,7 @@ define observed behavior where declarations or comments disagree:
 | R6 | Adopting constructor transfers ownership; document as `in-out-mutable`, never a fifth label | `compute_node_wrapper.h:51-54`, `compute_node_wrapper.cpp:28-30` |
 | R7 | C++ bridge exception-style split: `Error` thrown in `error.cpp`/`datatype.cpp`/`compute_node_wrapper.cpp`; `device.cpp`/`storage.cpp` use `-1`/`""` sentinels or `std::runtime_error`; document actual behavior | `src/cpp/error.cpp:26-38`, `src/cpp/core_bridge/device.cpp:26-71`, `storage.cpp:33-56` |
 | R8 | `constants.h` belongs to `tloat_core_abi` and stays pure C11 with `Tloat_*` macros, no C++ namespace/`std::string_view` | `dev/DocContract.md:119,205`, `include/core/constants.h:20-32` |
-| R9–R10 | Corrected path/line offsets: `include/core/stride_abi.h:31` (actual `include/core/tensor_stride_abi.h:31`); `include/cpp/tensor.h:62-69` (actual `include/cpp/tensor.h:80-101`) | `dev/DocContractsApproved.md`, R9-R10 |
+| R9–R10 | Corrected path/line offsets: `include/core/stride_abi.h:31` (actual `include/core/tensor_stride_abi.h:31`); `include/cpp/tensor.h:62-69` (actual `include/cpp/tensor_traits.h:80-101`) | `dev/DocContractsApproved.md`, R9-R10 |
 | R11 | `ComputeNodeWrapper::get_abi_handler_ptr()` returns `out-borrowed-view` alias; no retain, no destroy via pointer | `compute_node_wrapper.h:36`, `compute_node_wrapper.cpp:98-100` |
 
 ## 6. Known implementation gaps (never encode as facts)
@@ -189,7 +189,7 @@ define observed behavior where declarations or comments disagree:
   `.cpp`; no symbols to document.
 - **C++ frontend `Tensor<T>`**: all runtime `@pre`/`@post`/`@throws` and
   ownership of methods are not implemented — constructors are "Declared only"
-  (`include/cpp/tensor.h:277-281`), `src/cpp/CMakeLists.txt:2-5` lists no
+  (`include/cpp/tensor.h:77-83`), `src/cpp/CMakeLists.txt:2-6` lists no
   `src/cpp/tensor*.cpp`, and `tests/cpp/test_main.cpp:3-5` is an empty `main`.
   Only declaration-level intent, `ElementTraits` mapping, concepts and
   `noexcept` where declared may be documented.

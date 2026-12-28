@@ -20,6 +20,6 @@
 
 #include "internal/include/states.h"
 
-const char* get_message() {
+const char* t_abi_get_message() {
     return tloat::core::States::get_message();
 }

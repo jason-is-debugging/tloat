@@ -46,7 +46,7 @@ TEST(AbiSpecTest, TLOAT_RETURN_MESSAGE_BUFFER_SIZEIsStable) {
 }
 
 TEST(AbiSpecTest, GetMessageReturnsACString) {
-    const char* message = get_message();
+    const char* message = t_abi_get_message();
     ASSERT_NE(message, nullptr);
     EXPECT_LE(std::string_view(message).size(),
               static_cast<std::size_t>(TLOAT_RETURN_MESSAGE_BUFFER_SIZE - 1));

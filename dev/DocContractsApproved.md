@@ -99,9 +99,9 @@ header is `include/core/tensor_stride_abi.h:31,58`
 (`t_abi_tensor_stride_destroy`).
 
 **R10. Correct lines for the `ElementTraits<QF16>` example.**
-The example appears at `include/cpp/tensor.h:80-101` (Doxygen `@code` block
-at `:95-101`), not `tensor.h:62-69`. Line 62 is `concept BitExactElement`,
-and line 65 is inside that concept.
+The example appears at `include/cpp/tensor_traits.h:80-101` (Doxygen `@code`
+block at `:95-101`), not `tensor.h:62-69`. Line 61 is `concept BitExactElement`,
+and line 64 is inside that concept.
 
 **R11. `ComputeNodeWrapper::get_abi_handler_ptr()` returns an alias.**
 `src/cpp/core_bridge/compute_node_wrapper.cpp:99-101` returns `node_ptr_`
@@ -125,18 +125,18 @@ Return codes below are taken from `src/core/compute_graph_abi.cpp` unless
 noted; all functions also return `Tloat_Success` on success. Line numbers in
 the `Codes` entries refer to `src/core/compute_graph_abi.cpp`.
 
-| Symbol (header line) | Ownership and preconditions | Codes |
-| --- | --- | --- |
-| `t_abi_graph_add_tensor_node` (`:76`) | `tensor` `in-borrowed`; `out_node` `out-retained-caller-owned`; both non-null | `Nullptr` `:160`; `AllocationFailed` `:169` |
-| `t_abi_graph_add_node` (`:98`) | `inputs` `in-borrowed` (one retain per slot); `out_node` `out-retained-caller-owned`; `out_node != nullptr`, `n_inputs >= 1`, `inputs != nullptr`, `inputs[i] != nullptr`, no cycle; rollback on failure | `Nullptr` `:180,:96`; `InputInvalid` `:92,:101`; `AllocationFailed` `:187,:125` |
-| `t_abi_graph_destroy_node` (`:118`) | `node` `in-out-mutable`; nullptr is a no-op (`:202`) | `Tloat_Success` only `:203` |
-| `t_abi_graph_copy_node` (`:134`) | `node` `in-borrowed`; `out_node` `out-retained-caller-owned`; both non-null; increments `ref_count` without copying body/tensor/storage | `Nullptr` `:211` |
-| `t_abi_graph_get_node_tensor` (`:157`) | `node` `in-borrowed`; `out_tensor` `out-borrowed-view`; operator nodes require `inputs.empty() \|\| has_result` | `Nullptr` `:223`; `Unevaluated` `:227` |
-| `t_abi_graph_get_node_op` (`:170`) | `node` `in-borrowed`; `out_op_id` `in-out-mutable`; both non-null | `Nullptr` `:238` |
-| `t_abi_graph_get_node_num_inputs` (`:182`) | `node` `in-borrowed`; `out_count` `in-out-mutable`; both non-null | `Nullptr` `:249` |
-| `t_abi_graph_get_node_input` (`:201`) | `node` `in-borrowed`; `out_input` `out-retained-caller-owned` (retains upstream node); `0 <= index < num_inputs`; repeated slots return the same handle (`tests/core/compute_graph_abi_test.cpp:271-273`) | `Nullptr` `:261`; `OutOfBound` `:265` |
-| `t_abi_graph_set_node_op` (`:222`) | `node` `in-out-mutable`; `op_id` registered; resets `has_result` and `tensor` when inputs exist, invalidating prior tensor views | `Nullptr` `:278`; `NotFound` `:282` |
-| `t_abi_graph_set_node_inputs` (`:250`) | `node` `in-out-mutable`; `inputs` `in-borrowed`; `n_inputs >= 1`, non-null array/entries, no cycle; retains new links before releasing old ones, resets `has_result`/`tensor` | `Nullptr` `:299,:307,:96`; `InputInvalid` `:303,:312,:92,:101`; `GraphBuildFailed` `:322`; `AllocationFailed` `:125` |
+| Symbol (header line)                       | Ownership and preconditions                                                                                                                                                                               | Codes                                                                                                                |
+|--------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------|
+| `t_abi_graph_add_tensor_node` (`:76`)      | `tensor` `in-borrowed`; `out_node` `out-retained-caller-owned`; both non-null                                                                                                                             | `Nullptr` `:160`; `AllocationFailed` `:169`                                                                          |
+| `t_abi_graph_add_node` (`:98`)             | `inputs` `in-borrowed` (one retain per slot); `out_node` `out-retained-caller-owned`; `out_node != nullptr`, `n_inputs >= 1`, `inputs != nullptr`, `inputs[i] != nullptr`, no cycle; rollback on failure  | `Nullptr` `:180,:96`; `InputInvalid` `:92,:101`; `AllocationFailed` `:187,:125`                                      |
+| `t_abi_graph_destroy_node` (`:118`)        | `node` `in-out-mutable`; nullptr is a no-op (`:202`)                                                                                                                                                      | `Tloat_Success` only `:203`                                                                                          |
+| `t_abi_graph_copy_node` (`:134`)           | `node` `in-borrowed`; `out_node` `out-retained-caller-owned`; both non-null; increments `ref_count` without copying body/tensor/storage                                                                   | `Nullptr` `:211`                                                                                                     |
+| `t_abi_graph_get_node_tensor` (`:157`)     | `node` `in-borrowed`; `out_tensor` `out-borrowed-view`; operator nodes require `inputs.empty() \|\| has_result`                                                                                           | `Nullptr` `:223`; `Unevaluated` `:227`                                                                               |
+| `t_abi_graph_get_node_op` (`:170`)         | `node` `in-borrowed`; `out_op_id` `in-out-mutable`; both non-null                                                                                                                                         | `Nullptr` `:238`                                                                                                     |
+| `t_abi_graph_get_node_num_inputs` (`:182`) | `node` `in-borrowed`; `out_count` `in-out-mutable`; both non-null                                                                                                                                         | `Nullptr` `:249`                                                                                                     |
+| `t_abi_graph_get_node_input` (`:201`)      | `node` `in-borrowed`; `out_input` `out-retained-caller-owned` (retains upstream node); `0 <= index < num_inputs`; repeated slots return the same handle (`tests/core/compute_graph_abi_test.cpp:271-273`) | `Nullptr` `:261`; `OutOfBound` `:265`                                                                                |
+| `t_abi_graph_set_node_op` (`:222`)         | `node` `in-out-mutable`; `op_id` registered; resets `has_result` and `tensor` when inputs exist, invalidating prior tensor views                                                                          | `Nullptr` `:278`; `NotFound` `:282`                                                                                  |
+| `t_abi_graph_set_node_inputs` (`:250`)     | `node` `in-out-mutable`; `inputs` `in-borrowed`; `n_inputs >= 1`, non-null array/entries, no cycle; retains new links before releasing old ones, resets `has_result`/`tensor`                             | `Nullptr` `:299,:307,:96`; `InputInvalid` `:303,:312,:92,:101`; `GraphBuildFailed` `:322`; `AllocationFailed` `:125` |
 
 ## 3. Operator API (`include/core/operator_abi.h`)
 
@@ -148,12 +148,12 @@ sentinel (`src/core/internal/include/compute_graph_impl.h:46`).
 `src/core/internal/include/registry/registry.h:75-89`). All error codes below
 come from `src/core/operator_abi.cpp`.
 
-| Symbol (header line) | Ownership and preconditions | Codes |
-| --- | --- | --- |
-| `t_abi_operator_register` (`:70`) | `op_name`, `metadata` `in-borrowed`; `out_op_id` `in-out-mutable`; all three non-null | `InputInvalid` `:54`; `Nullptr` `:59,:64` |
-| `t_abi_operator_lookup` (`:86`) | `op_name` `in-borrowed`; `out_op_id` `in-out-mutable`; both non-null | `InputInvalid` `:81`; `Nullptr` `:86`; `NotFound` `:97` |
-| `t_abi_operator_get_name` (`:103`) | `out_name` `in-out-mutable` (caller buffer); `out_name != nullptr`, `max_buf_len > 0` and at least `name.size() + 1` | `Nullptr` `:108`; `InputInvalid` `:113`; `OutOfBound` `:122`; `NotFound` `:129` |
-| `t_abi_operator_get_metadata` (`:118`) | `out_metadata` `in-out-mutable`; non-null | `Nullptr` `:139`; `NotFound` `:148` |
+| Symbol (header line)                   | Ownership and preconditions                                                                                          | Codes                                                                           |
+|----------------------------------------|----------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
+| `t_abi_operator_register` (`:70`)      | `op_name`, `metadata` `in-borrowed`; `out_op_id` `in-out-mutable`; all three non-null                                | `InputInvalid` `:54`; `Nullptr` `:59,:64`                                       |
+| `t_abi_operator_lookup` (`:86`)        | `op_name` `in-borrowed`; `out_op_id` `in-out-mutable`; both non-null                                                 | `InputInvalid` `:81`; `Nullptr` `:86`; `NotFound` `:97`                         |
+| `t_abi_operator_get_name` (`:103`)     | `out_name` `in-out-mutable` (caller buffer); `out_name != nullptr`, `max_buf_len > 0` and at least `name.size() + 1` | `Nullptr` `:108`; `InputInvalid` `:113`; `OutOfBound` `:122`; `NotFound` `:129` |
+| `t_abi_operator_get_metadata` (`:118`) | `out_metadata` `in-out-mutable`; non-null                                                                            | `Nullptr` `:139`; `NotFound` `:148`                                             |
 
 ## 4. Tensor API (`include/core/tensor_abi.h`)
 
@@ -164,25 +164,25 @@ shared storage reference when the source storage is an owning handle
 come from `src/core/tensor_abi.cpp`; all functions also return
 `Tloat_Success` on success.
 
-| Symbol (header line) | Ownership and behavior | Codes |
-| --- | --- | --- |
-| `t_abi_tensor_create` (`:96`) | `out_tensor` `out-retained-caller-owned`; `storage`, `shape`, `stride` `in-borrowed`; `shape`/`stride` copied, compact row-major strides when `stride == nullptr`; validates via `validate_impl` | `Nullptr` `:160,:164`; `OutOfBound` `:169`; `TensorShapeMismatch` `:183`; `AllocationFailed` `:209` (plus codes from `validate_impl`) |
-| `t_abi_tensor_destroy` (`:112`) | `tensor` `in-out-mutable`; nullptr no-op | `Tloat_Success` only `:216` |
-| `t_abi_tensor_get_ndim` (`:126`) | `tensor` `in-borrowed`; `out_ndim` `in-out-mutable` | `Nullptr` `:226` |
-| `t_abi_tensor_get_shape` (`:144`) | `out_dims` `in-out-mutable`; `max_size > 0` even for a scalar (`tests/core/tensor_abi_test.cpp:292-297`) | `Nullptr` `:238,:242`; `InputInvalid` `:246`; `OutOfBound` `:250,:256` |
-| `t_abi_tensor_get_stride` (`:162`) | `out_strides` `in-out-mutable`; `max_size > 0` | `Nullptr` `:269,:273`; `InputInvalid` `:277`; `OutOfBound` `:281,:287` |
-| `t_abi_tensor_get_dtype` (`:176`) | `out_dtype` `in-out-mutable` | `Nullptr` `:299` |
-| `t_abi_get_tensor_device` (`:191`) | `out_device` `in-out-mutable` (value, no retain/release) | `Nullptr` `:312` |
-| `t_abi_tensor_get_offset` (`:205`) | `out_offset` `in-out-mutable` | `Nullptr` `:325` |
-| `t_abi_tensor_get_data` (`:222`) | `out_ptr` `out-borrowed-view` aliasing block memory; missing storage yields `Internal`, not `TensorNoStorage` | `Nullptr` `:336`; `Internal` `:341`; `NotFound` `:346` |
-| `t_abi_tensor_get_numel` (`:237`) | `out_numel` `in-out-mutable` | `Nullptr` `:357`; `OutOfBound` `:361` |
-| `t_abi_tensor_get_nbytes` (`:253`) | `out_nbytes` `in-out-mutable` | `Nullptr` `:371`; `NotFound` `:376`; `OutOfBound` `:381,:386` |
-| `t_abi_tensor_is_contiguous` (`:266`) | `out_is_contiguous` `in-out-mutable` | `Nullptr` `:398` |
-| `t_abi_tensor_shares_storage` (`:280`) | `other`, `tensor` `in-borrowed`; `out_shares` `in-out-mutable` | `Nullptr` `:410,:414` |
-| `t_abi_tensor_set_dim` (`:306`) | `tensor` `in-out-mutable`; no revalidation | `Nullptr` `:431`; `OutOfBound` `:435`; `InputInvalid` `:439` |
-| `t_abi_tensor_set_stride` (`:326`) | `tensor` `in-out-mutable`; no revalidation | `Nullptr` `:451`; `OutOfBound` `:455` |
-| `t_abi_tensor_set_offset` (`:346`) | `tensor` `in-out-mutable`; no revalidation | `Nullptr` `:466`; `OutOfBound` `:471` |
-| `t_abi_tensor_validate` (`:366`) | `tensor` `in-borrowed`; revalidates shape, stride, dtype, and offset | `Nullptr` `:481` (plus codes from `validate_impl`, see `tests/core/tensor_abi_test.cpp:369-379`) |
+| Symbol (header line)                   | Ownership and behavior                                                                                                                                                                           | Codes                                                                                                                                 |
+|----------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|
+| `t_abi_tensor_create` (`:96`)          | `out_tensor` `out-retained-caller-owned`; `storage`, `shape`, `stride` `in-borrowed`; `shape`/`stride` copied, compact row-major strides when `stride == nullptr`; validates via `validate_impl` | `Nullptr` `:160,:164`; `OutOfBound` `:169`; `TensorShapeMismatch` `:183`; `AllocationFailed` `:209` (plus codes from `validate_impl`) |
+| `t_abi_tensor_destroy` (`:112`)        | `tensor` `in-out-mutable`; nullptr no-op                                                                                                                                                         | `Tloat_Success` only `:216`                                                                                                           |
+| `t_abi_tensor_get_ndim` (`:126`)       | `tensor` `in-borrowed`; `out_ndim` `in-out-mutable`                                                                                                                                              | `Nullptr` `:226`                                                                                                                      |
+| `t_abi_tensor_get_shape` (`:144`)      | `out_dims` `in-out-mutable`; `max_size > 0` even for a scalar (`tests/core/tensor_abi_test.cpp:292-297`)                                                                                         | `Nullptr` `:238,:242`; `InputInvalid` `:246`; `OutOfBound` `:250,:256`                                                                |
+| `t_abi_tensor_get_stride` (`:162`)     | `out_strides` `in-out-mutable`; `max_size > 0`                                                                                                                                                   | `Nullptr` `:269,:273`; `InputInvalid` `:277`; `OutOfBound` `:281,:287`                                                                |
+| `t_abi_tensor_get_dtype` (`:176`)      | `out_dtype` `in-out-mutable`                                                                                                                                                                     | `Nullptr` `:299`                                                                                                                      |
+| `t_abi_get_tensor_device` (`:191`)     | `out_device` `in-out-mutable` (value, no retain/release)                                                                                                                                         | `Nullptr` `:312`                                                                                                                      |
+| `t_abi_tensor_get_offset` (`:205`)     | `out_offset` `in-out-mutable`                                                                                                                                                                    | `Nullptr` `:325`                                                                                                                      |
+| `t_abi_tensor_get_data` (`:222`)       | `out_ptr` `out-borrowed-view` aliasing block memory; missing storage yields `Internal`, not `TensorNoStorage`                                                                                    | `Nullptr` `:336`; `Internal` `:341`; `NotFound` `:346`                                                                                |
+| `t_abi_tensor_get_numel` (`:237`)      | `out_numel` `in-out-mutable`                                                                                                                                                                     | `Nullptr` `:357`; `OutOfBound` `:361`                                                                                                 |
+| `t_abi_tensor_get_nbytes` (`:253`)     | `out_nbytes` `in-out-mutable`                                                                                                                                                                    | `Nullptr` `:371`; `NotFound` `:376`; `OutOfBound` `:381,:386`                                                                         |
+| `t_abi_tensor_is_contiguous` (`:266`)  | `out_is_contiguous` `in-out-mutable`                                                                                                                                                             | `Nullptr` `:398`                                                                                                                      |
+| `t_abi_tensor_shares_storage` (`:280`) | `other`, `tensor` `in-borrowed`; `out_shares` `in-out-mutable`                                                                                                                                   | `Nullptr` `:410,:414`                                                                                                                 |
+| `t_abi_tensor_set_dim` (`:306`)        | `tensor` `in-out-mutable`; no revalidation                                                                                                                                                       | `Nullptr` `:431`; `OutOfBound` `:435`; `InputInvalid` `:439`                                                                          |
+| `t_abi_tensor_set_stride` (`:326`)     | `tensor` `in-out-mutable`; no revalidation                                                                                                                                                       | `Nullptr` `:451`; `OutOfBound` `:455`                                                                                                 |
+| `t_abi_tensor_set_offset` (`:346`)     | `tensor` `in-out-mutable`; no revalidation                                                                                                                                                       | `Nullptr` `:466`; `OutOfBound` `:471`                                                                                                 |
+| `t_abi_tensor_validate` (`:366`)       | `tensor` `in-borrowed`; revalidates shape, stride, dtype, and offset                                                                                                                             | `Nullptr` `:481` (plus codes from `validate_impl`, see `tests/core/tensor_abi_test.cpp:369-379`)                                      |
 
 ## 5. Storage API (`include/core/storage_abi.h`)
 
@@ -191,17 +191,17 @@ come from `src/core/tensor_abi.cpp`; all functions also return
 (`src/core/internal/include/storage_impl.h:44-62,119-133`). Error codes below
 come from `src/core/storage_abi.cpp`.
 
-| Symbol (header line) | Ownership and behavior | Codes |
-| --- | --- | --- |
-| `t_abi_storage_create` (`:59`) | `device` `in-borrowed`; `out_storage` `out-retained-caller-owned` | `Nullptr` `:49,:53`; `InputInvalid` `:57`; `AllocationFailed` `:66` |
-| `t_abi_storage_destroy` (`:78`) | `storage` `in-out-mutable` | `Tloat_Success` only `:74` |
-| `t_abi_storage_get_data` (`:94`) | `out_ptr` `out-borrowed-view` aliasing `block->pointer` (`:88`) | `Nullptr` `:81`; `Internal` `:86` |
-| `t_abi_storage_get_byte_size` (`:109`) | `out_size` `in-out-mutable` | `Nullptr` `:97`; `Internal` `:102` |
-| `t_abi_storage_get_device` (`:124`) | `out_device` `in-out-mutable` (value copy at `:120`, no retain/release) | `Nullptr` `:113`; `Internal` `:118` |
-| `t_abi_storage_copy_to` (`:141`) | `dst`, `src` `in-borrowed` | `Nullptr` `:129`; `Internal` `:135`; `OutOfBound` `:139` |
-| `t_abi_storage_create_view` (`:162`) | `src` `in-borrowed`; `dst` `out-borrowed-view` with no `add_ref()` (`:158`, R1) | `Nullptr` `:152`; `Internal` `:156` |
-| `t_abi_storage_copy_from_host` (`:179`) | `src` `in-borrowed`; `dst` `in-out-mutable` | `Nullptr` `:168`; `Internal` `:173`; `OutOfBound` `:177` |
-| `t_abi_storage_copy_to_host` (`:197`) | `src` `in-borrowed`; `dst` `in-out-mutable` | `Nullptr` `:191`; `Internal` `:196`; `OutOfBound` `:200` |
+| Symbol (header line)                    | Ownership and behavior                                                          | Codes                                                               |
+|-----------------------------------------|---------------------------------------------------------------------------------|---------------------------------------------------------------------|
+| `t_abi_storage_create` (`:59`)          | `device` `in-borrowed`; `out_storage` `out-retained-caller-owned`               | `Nullptr` `:49,:53`; `InputInvalid` `:57`; `AllocationFailed` `:66` |
+| `t_abi_storage_destroy` (`:78`)         | `storage` `in-out-mutable`                                                      | `Tloat_Success` only `:74`                                          |
+| `t_abi_storage_get_data` (`:94`)        | `out_ptr` `out-borrowed-view` aliasing `block->pointer` (`:88`)                 | `Nullptr` `:81`; `Internal` `:86`                                   |
+| `t_abi_storage_get_byte_size` (`:109`)  | `out_size` `in-out-mutable`                                                     | `Nullptr` `:97`; `Internal` `:102`                                  |
+| `t_abi_storage_get_device` (`:124`)     | `out_device` `in-out-mutable` (value copy at `:120`, no retain/release)         | `Nullptr` `:113`; `Internal` `:118`                                 |
+| `t_abi_storage_copy_to` (`:141`)        | `dst`, `src` `in-borrowed`                                                      | `Nullptr` `:129`; `Internal` `:135`; `OutOfBound` `:139`            |
+| `t_abi_storage_create_view` (`:162`)    | `src` `in-borrowed`; `dst` `out-borrowed-view` with no `add_ref()` (`:158`, R1) | `Nullptr` `:152`; `Internal` `:156`                                 |
+| `t_abi_storage_copy_from_host` (`:179`) | `src` `in-borrowed`; `dst` `in-out-mutable`                                     | `Nullptr` `:168`; `Internal` `:173`; `OutOfBound` `:177`            |
+| `t_abi_storage_copy_to_host` (`:197`)   | `src` `in-borrowed`; `dst` `in-out-mutable`                                     | `Nullptr` `:191`; `Internal` `:196`; `OutOfBound` `:200`            |
 
 ## 6. Shape, stride, datatype, device, and constants
 
@@ -251,7 +251,7 @@ may be negative (`tensor_stride_abi.cpp:87-92`).
   `OutOfBound` `:166`.
 - `t_abi_tensor_stride_compare` (`:121`): `Nullptr` `:181,:185`.
 
-### Datatype (`include/core/datatype_abi.h`)
+### DatatypeWrapper (`include/core/datatype_abi.h`)
 
 `Tloat_DataTypeId` is `int` (`:36`). First registration of a name wins
 (`src/core/datatype_abi.cpp:70-72`,
@@ -332,7 +332,7 @@ Exception behavior by method:
 - `set_op_id` and `set_inputs` invalidate prior `tensor()` views
   (`compute_graph_abi.cpp:287-289,341-342`).
 
-**`Datatype`** (`include/cpp/core_bridge/datatype.h:48`):
+**`DatatypeWrapper`** (`include/cpp/core_bridge/datatype.h:48`):
 `by_name` uses `check_abi(t_abi_datatype_lookup(...))`
 (`src/cpp/core_bridge/datatype.cpp:26-31`), throwing `tloat::Error` for
 `InputInvalid`/`Nullptr`/`NotFound`
@@ -355,15 +355,18 @@ Exception behavior by method:
 `get_abi_handler_pointer()` returns `out-borrowed-view` (`:59-61`). Core
 failure codes are `src/core/storage_abi.cpp` facts only.
 
-**`Tensor<T>`** (`include/cpp/tensor.h:266`): four concepts —
-`TensorElement` (`:47`), `BitExactElement` (`:62`), `ArithmeticElement`
-(`:76`), `HasElementTraits` (`:236`); `ElementTraits<T>` (`:105`) plus 11
-specializations (`:113-232`) mapping C++ element types to registered core
-dtype names (`include/core/constants.h:37-257`,
-`datatype_registration.cpp:30-149`); the `ElementTraits<QF16>` extension
-example at `tensor.h:80-101`. `Tensor<T>` (`:266-430`) holds
-`ComputeNodeWrapper` (`:429`); `data()`/`at()` declaration-level intent is at
-`tensor.h:382-426`. Method runtime behavior is not implemented (Section 8).
+**`Tensor<T>`** (`include/cpp/tensor.h:62`): four concepts —
+`TensorElement` (`include/cpp/tensor_traits.h:46`), `BitExactElement` (`:61`),
+`ArithmeticElement` (`:75`), `HasElementTraits` (`:251`, relaxed to
+`std::string_view` for `dtype_name`); `ElementTraits<T>`
+(`include/cpp/tensor_traits.h:108`) plus 11 specializations (`:110-239`)
+mapping C++ element types to `tloat::core_bridge::dtype` constants
+(`include/cpp/core_bridge/constants.h`, sourced from
+`include/core/constants.h:37-257` and `datatype_registration.cpp:30-149`);
+the `ElementTraits<QF16>` extension example at `tensor_traits.h:82-101`.
+`Tensor<T>` (`include/cpp/tensor.h:62-229`) holds `ComputeNodeWrapper`
+(`include/cpp/tensor.h:226`); `data()`/`at()` declaration-level intent is at
+`tensor.h:176-223`. Method runtime behavior is not implemented (Section 8).
 
 ## 8. Known gaps / implementation notes
 
@@ -380,19 +383,20 @@ runtime guarantees, ownership rules, or error codes for them.
   `tensor_data.h:21-23`, `tensor_shape.h:20-22`, and `tensor_stride.h:20-22`
   contain only include guards, and there are no corresponding `.cpp` files.
 - **`Tensor<T>` is declared only.** Constructors and methods in
-  `include/cpp/tensor.h:277-426` have no definitions:
-  `src/cpp/CMakeLists.txt:2-5` uses a recursive glob for `.cpp` sources but
-  no `src/cpp/tensor*.cpp` exists, and `tests/cpp/test_main.cpp:3-5` contains
-  only an empty `main`. Document only declaration-level intent,
-  `ElementTraits`, concepts, and declared `noexcept`, along with
-  `compute_node()` returning `const ComputeNodeWrapper&` as an alias fact
-  derivable from `include/cpp/tensor.h:387,429`.
+  `include/cpp/tensor.h:77-223` have no definitions:
+  `src/cpp/CMakeLists.txt:2-6` uses a recursive glob for `.cpp` sources but
+  no `src/cpp/tensor*.cpp` exists, and `tests/cpp/test_main.cpp` contains
+  only dtype/traits `static_assert`s and a `main` checking `DatatypeWrapper::by_name`.
+  Document only declaration-level intent, `ElementTraits`, concepts, and
+  declared `noexcept`, along with `compute_node()` returning
+  `const ComputeNodeWrapper&` as an alias fact derivable from
+  `include/cpp/tensor.h:128-134`.
 - **Diagnostics are not thread-safe** (R2), and **C++ bridge exception styles
   diverge** (R7). These are real implementation divergences from older
   uniform-sounding prose, not items awaiting assignment.
 - **Stale references in prior documentation.** The old style guide cited
-`include/core/tensor_stride_abi.h:31` (R9) and
-`include/cpp/tensor.h:62-69` (R10); `include/core/tensor_abi.h`
+  `include/core/tensor_stride_abi.h:31` (R9) and
+  `include/cpp/tensor_traits.h:61-64` (R10); `include/core/tensor_abi.h`
   mentioned a nonexistent revalidation function (R4); `src/core/device_abi.cpp:29-30`
   has a `static_assert` message reading `"the ID of Registry is not same with
   ABI Operator Id definition"` in the device ABI file. Cite actual paths and

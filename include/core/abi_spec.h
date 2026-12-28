@@ -55,7 +55,7 @@ extern "C" {
  * @warning No thread-safety guarantee is provided for this buffer.
  * @see Tloat_ReturnCodeT
  */
-TLOAT_CORE_API const char* get_message(void);
+TLOAT_CORE_API const char* t_abi_get_message(void);
 
 /**
  * @defgroup tloat_core_abi Core C ABI

@@ -17,13 +17,13 @@
 //
 //
 
-#include "cpp/core_bridge/storage_wrapper.h"
+#include "cpp/core_bridge/StorageWrapper.h"
 
 #include <stdexcept>
 
 namespace tloat::core_bridge {
 
-storage_wrapper::storage_wrapper(const DeviceWrapper device,
+StorageWrapper::StorageWrapper(const DeviceWrapper device,
                  const std::size_t nbytes,
                  const std::int64_t alignment = Default_Alignment) {
 
@@ -36,7 +36,7 @@ storage_wrapper::storage_wrapper(const DeviceWrapper device,
     }
 }
 
-std::span<char> storage_wrapper::get() const {
+std::span<char> StorageWrapper::get() const {
     const auto size = get_nbytes();
     void* res;
     if (const auto code = t_abi_storage_get_data(storage_ptr_, &res); code !=
@@ -47,7 +47,7 @@ std::span<char> storage_wrapper::get() const {
     return {static_cast<char*>(res), size};
 }
 
-std::size_t storage_wrapper::get_nbytes() const {
+std::size_t StorageWrapper::get_nbytes() const {
     std::size_t size = 0;
     if (const auto code = t_abi_storage_get_byte_size(storage_ptr_, &size);
         code != Tloat_Success) {
@@ -56,7 +56,7 @@ std::size_t storage_wrapper::get_nbytes() const {
     return size;
 }
 
-Tloat_Storage* storage_wrapper::get_abi_handler_pointer() const {
+Tloat_Storage* StorageWrapper::get_abi_handler_pointer() const {
     return storage_ptr_;
 }
 }

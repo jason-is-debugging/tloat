@@ -385,8 +385,9 @@ runtime guarantees, ownership rules, or error codes for them.
 - **`Tensor<T>` is declared only.** Constructors and methods in
   `include/cpp/tensor.h:77-223` have no definitions:
   `src/cpp/CMakeLists.txt:2-6` uses a recursive glob for `.cpp` sources but
-  no `src/cpp/tensor*.cpp` exists, and `tests/cpp/test_main.cpp` contains
-  only dtype/traits `static_assert`s and a `main` checking `DatatypeWrapper::by_name`.
+  no `src/cpp/tensor*.cpp` exists, and `tests/cpp/test_main.cpp:21-24` only
+  provides a GoogleTest `main` (`InitGoogleTest` + `RUN_ALL_TESTS()`) with no
+  test cases or dtype/traits checks.
   Document only declaration-level intent, `ElementTraits`, concepts, and
   declared `noexcept`, along with `compute_node()` returning
   `const ComputeNodeWrapper&` as an alias fact derivable from

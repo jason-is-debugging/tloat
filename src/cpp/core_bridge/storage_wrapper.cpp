@@ -20,50 +20,56 @@
 #include "cpp/core_bridge/storage_wrapper.h"
 
 #include <stdexcept>
+#include <utility>
 
 #include "cpp/error.h"
 
 namespace tloat::core_bridge {
 
 StorageWrapper::StorageWrapper(const DeviceWrapper device,
-                               const std::size_t nbytes,
-                               const std::int64_t alignment =
-                                   Default_Alignment) {
+                               const std::int64_t nbytes,
+                               const std::int64_t alignment) {
 
     check_abi(t_abi_storage_create(&this->storage_ptr_,
                                    nbytes,
                                    alignment,
                                    device.get_abi_handler_ptr()),
-              t_abi_get_message());
+              "t_abi_storage_create");
 }
 
-StorageWrapper::~StorageWrapper() {
-    check_abi(t_abi_storage_destroy(storage_ptr_), t_abi_get_message());
+StorageWrapper::~StorageWrapper() noexcept {
+    (void)t_abi_storage_destroy(storage_ptr_);
+    storage_ptr_ = nullptr;
 }
 
 StorageWrapper& StorageWrapper::operator=(StorageWrapper&& other) noexcept {
-    this->storage_ptr_ = other.storage_ptr_;
-    other.storage_ptr_ = nullptr;
+    if (this != &other) {
+        (void)t_abi_storage_destroy(std::exchange(storage_ptr_, nullptr));
+        storage_ptr_ = std::exchange(other.storage_ptr_, nullptr);
+    }
     return *this;
 }
 
-StorageWrapper::StorageWrapper(StorageWrapper&& other) noexcept {
-    this->storage_ptr_ = other.storage_ptr_;
-    other.storage_ptr_ = nullptr;
+StorageWrapper::StorageWrapper(StorageWrapper&& other) noexcept
+    : storage_ptr_(std::exchange(other.storage_ptr_, nullptr)) {
 }
 
 std::span<char> StorageWrapper::get() const {
     const auto size = get_nbytes();
     void* res;
-    check_abi(t_abi_storage_get_data(storage_ptr_, &res), t_abi_get_message());
+    check_abi(t_abi_storage_get_data(storage_ptr_, &res),
+              "t_abi_storage_get_data");
+    if (size < 0) {
+        throw std::out_of_range("StorageWrapper::get: negative byte size");
+    }
     // ReSharper disable once CppDFALocalValueEscapesFunction
-    return {static_cast<char*>(res), size};
+    return {static_cast<char*>(res), static_cast<std::size_t>(size)};
 }
 
-std::size_t StorageWrapper::get_nbytes() const {
-    std::size_t size = 0;
+std::int64_t StorageWrapper::get_nbytes() const {
+    std::int64_t size = 0;
     check_abi(t_abi_storage_get_byte_size(storage_ptr_, &size),
-              t_abi_get_message());
+              "t_abi_storage_get_byte_size");
 
     return size;
 }

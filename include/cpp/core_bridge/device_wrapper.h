@@ -70,13 +70,13 @@ public:
 
     DeviceWrapper(device_id_t id, device_index_t index);
 
-    ~DeviceWrapper();
+    ~DeviceWrapper() noexcept;
 
     DeviceWrapper& operator=(const DeviceWrapper &) = delete;
     DeviceWrapper(const DeviceWrapper &) = delete;
 
-    DeviceWrapper& operator=(const DeviceWrapper &&);
-    DeviceWrapper(const DeviceWrapper &&);
+    DeviceWrapper& operator=(DeviceWrapper&& other) noexcept;
+    DeviceWrapper(DeviceWrapper&& other) noexcept;
 
     /** @brief Return the underlying core device handle without retaining.
      *  @return (out-borrowed-view) The internal `device_ptr_` alias

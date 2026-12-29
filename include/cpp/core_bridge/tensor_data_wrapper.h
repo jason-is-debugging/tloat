@@ -36,7 +36,7 @@ public:
         std::int64_t offset
         );
 
-    explicit TensorDataWrapper(Tloat_Tensor* tensor_ptr);
+    explicit TensorDataWrapper(const Tloat_Tensor* tensor_ptr);
 
     [[nodiscard]] std::vector<tensor_shape_dim_t> shape() const;
     [[nodiscard]] std::vector<tensor_shape_dim_t> stride() const;
@@ -46,6 +46,8 @@ public:
     [[nodiscard]] DeviceWrapper device() const;
 
 private:
-    Tloat_Tensor* tensor_ptr_ = nullptr;
+    /// Borrowed core tensor view; keep the owning node or tensor alive while
+    /// using this wrapper.
+    const Tloat_Tensor* tensor_ptr_ = nullptr;
 };
 }

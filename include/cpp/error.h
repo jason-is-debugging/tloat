@@ -32,24 +32,20 @@ namespace tloat {
  *  @ingroup tloat_cpp_frontend
  *  @details The C++ frontend translates C ABI status codes into exceptions
  *  derived from std::runtime_error. `code()` exposes the raw
- *  Tloat_ReturnCodeT returned by core, while `what()` combines the call
- *  context with the diagnostic string published by core via get_message().
- *  The diagnostic message is snapshotted at construction; later core calls
- *  do not change the message of an existing Error. The core ABI layer itself
- *  reports failures through return codes rather than throwing.
+ *  Tloat_ReturnCodeT returned by core, while `what()` holds the context
+ *  string passed by the caller. The core ABI layer itself reports failures
+ *  through return codes rather than throwing.
  *  @note Holds only the status code and the std::runtime_error message;
  *  no core handle is retained or released.
  */
 class Error : public std::runtime_error {
 public:
-    /** @brief Construct an error snapshot from a core status code and context.
+    /** @brief Construct an error from a core status code and context.
      *  @param[in] code Raw Tloat_ReturnCodeT returned by the failing ABI call.
-     *  @param[in] context (in-borrowed) Context string prefixed to `what()`;
-     *  copied into the runtime_error message at construction, not retained.
+     *  @param[in] context (in-borrowed) Message stored in `what()`; copied
+     *  into the runtime_error message at construction, not retained.
      *  @pre @p context != nullptr (passed directly to std::string).
-     *  @post `code()` returns `code`; `what()` is
-     *  `"<context>: " + get_message()` captured at construction
-     *  (`src/cpp/error.cpp:26-28`).
+     *  @post `code()` returns `code`; `what()` returns @p context.
      *  @throws std::bad_alloc When constructing the message string fails.
      *  @see throw_abi_error, check_abi
      */

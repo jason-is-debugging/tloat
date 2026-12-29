@@ -130,8 +130,7 @@ Tloat_ReturnCodeT validate_impl(const Tloat_Tensor& tensor) {
     }
 
     const auto storage_elements =
-        static_cast<std::int64_t>(tensor.storage.size() /
-            static_cast<std::size_t>(element_size));
+        tensor.storage.size() / element_size;
     if (max_offset >= storage_elements) {
         set_error("the tensor region exceeds the storage byte size");
         return Tloat_Error_OutOfBound;
@@ -153,7 +152,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_create(
     const Tloat_TensorShape* shape,
     const Tloat_TensorStride* stride,
     const Tloat_DataTypeId dtype,
-    const uint64_t offset) {
+    const std::int64_t offset) {
     if (out_tensor == nullptr) {
         set_error("the output tensor of creation is nullptr");
         return Tloat_Error_Nullptr;
@@ -162,10 +161,9 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_create(
         set_error("the storage of tensor creation is nullptr");
         return Tloat_Error_Nullptr;
     }
-    if (offset > static_cast<uint64_t>(
-        std::numeric_limits<std::int64_t>::max())) {
-        set_error("the tensor offset overflows");
-        return Tloat_Error_OutOfBound;
+    if (offset < 0) {
+        set_error("the tensor offset must not be negative");
+        return Tloat_Error_InputInvalid;
     }
 
     std::vector<std::int64_t> dims;
@@ -195,7 +193,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_create(
         tensor->dims = std::move(dims);
         tensor->strides = std::move(strides);
         tensor->dtype = dtype;
-        tensor->offset = static_cast<std::int64_t>(offset);
+        tensor->offset = offset;
 
         if (const auto code = validate_impl(*tensor); code != Tloat_Success) {
             delete tensor;
@@ -230,7 +228,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_ndim(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_shape(
     const Tloat_Tensor* tensor,
-    long* out_dims,
+    std::int64_t* out_dims,
     long max_size) {
     if (tensor == nullptr) {
         set_error("the tensor to read is nullptr");
@@ -318,12 +316,12 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_device(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_offset(
     const Tloat_Tensor* tensor,
-    int64_t* out_offset) {
+    std::int64_t* out_offset) {
     if (tensor == nullptr || out_offset == nullptr) {
         set_error("null tensor or null output pointer while getting offset");
         return Tloat_Error_Nullptr;
     }
-    *out_offset = static_cast<uint64_t>(tensor->offset);
+    *out_offset = tensor->offset;
     return Tloat_Success;
 }
 
@@ -364,7 +362,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_numel(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_nbytes(
     const Tloat_Tensor* tensor,
-    uint64_t* out_nbytes) {
+    std::int64_t* out_nbytes) {
     if (tensor == nullptr || out_nbytes == nullptr) {
         set_error("null tensor or null output pointer while getting nbytes");
         return Tloat_Error_Nullptr;
@@ -459,17 +457,16 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_set_stride(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_set_offset(
     Tloat_Tensor* tensor,
-    const uint64_t offset) {
+    const std::int64_t offset) {
     if (tensor == nullptr) {
         set_error("the tensor to modify is nullptr");
         return Tloat_Error_Nullptr;
     }
-    if (offset > static_cast<uint64_t>(
-        std::numeric_limits<std::int64_t>::max())) {
-        set_error("the tensor offset overflows");
-        return Tloat_Error_OutOfBound;
+    if (offset < 0) {
+        set_error("the tensor offset must not be negative");
+        return Tloat_Error_InputInvalid;
     }
-    tensor->offset = static_cast<std::int64_t>(offset);
+    tensor->offset = offset;
     return Tloat_Success;
 }
 

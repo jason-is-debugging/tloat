@@ -21,6 +21,11 @@
 //
 
 #pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <stdexcept>
+
 #include "cpp/core_bridge/tensor_data_wrapper.h"
 
 namespace tloat {
@@ -34,9 +39,16 @@ long Tensor<T>::ndim() const {
 
 template <TensorElement T>
 long Tensor<T>::dim(const int index) const {
+    if (index < 0) {
+        throw std::out_of_range("Tensor<T>::dim: negative dimension index");
+    }
     const core_bridge::TensorDataWrapper tensor_data_wrapper = compute_node_.
         tensor_wrapper();
-    return static_cast<long>(tensor_data_wrapper.shape()[index]);
+    const auto shape = tensor_data_wrapper.shape();
+    if (index >= static_cast<int>(shape.size())) {
+        throw std::out_of_range("Tensor<T>::dim: index out of range");
+    }
+    return static_cast<std::int64_t>(shape[static_cast<std::size_t>(index)]);
 }
 
 template <TensorElement T>
@@ -47,10 +59,11 @@ std::int64_t Tensor<T>::numel() const {
 }
 
 template <TensorElement T>
-std::size_t Tensor<T>::nbytes() const {
+std::int64_t Tensor<T>::nbytes() const {
     const core_bridge::TensorDataWrapper tensor_data_wrapper = compute_node_.
        tensor_wrapper();
-    return tensor_data_wrapper.numel() * tensor_data_wrapper.dtype();
+    return tensor_data_wrapper.numel() *
+           static_cast<std::int64_t>(tensor_data_wrapper.dtype().bytes());
 }
 
 }

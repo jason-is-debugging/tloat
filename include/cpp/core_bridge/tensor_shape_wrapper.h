@@ -31,7 +31,7 @@ class TensorShapeWrapper {
 public:
     explicit TensorShapeWrapper(const std::vector<tensor_shape_dim_t>& dims);
 
-    ~TensorShapeWrapper();
+    ~TensorShapeWrapper() noexcept;
 
     TensorShapeWrapper& operator=(const TensorShapeWrapper&) = delete;
     TensorShapeWrapper(const TensorShapeWrapper&) = delete;

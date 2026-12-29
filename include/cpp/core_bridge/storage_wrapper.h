@@ -66,10 +66,10 @@ public:
      *  @c Tloat_Success (`src/cpp/core_bridge/storage.cpp:33-35`).
      */
     StorageWrapper(DeviceWrapper device,
-                   std::size_t nbytes,
+                   std::int64_t nbytes,
                    std::int64_t alignment);
 
-    ~StorageWrapper();
+    ~StorageWrapper() noexcept;
 
     StorageWrapper& operator=(const StorageWrapper&) = delete;
     StorageWrapper(const StorageWrapper&) = delete;
@@ -96,7 +96,7 @@ public:
      *  @throws std::runtime_error When the core call does not return
      *  @c Tloat_Success (`src/cpp/core_bridge/storage.cpp:54-56`).
      */
-    [[nodiscard]] std::size_t get_nbytes() const;
+    [[nodiscard]] std::int64_t get_nbytes() const;
 
     /** @brief Return the underlying core storage handle without retaining.
      *  @return (out-borrowed-view) The internal `storage_ptr_` alias

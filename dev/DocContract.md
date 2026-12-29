@@ -61,7 +61,7 @@ outputs written through `T**`) and aliasing return values:
 | `out-borrowed-view` | Aliases another object; keep the binding alive. |
 | `in-out-mutable` | Caller-owned object modified in place by the call. |
 
-Scalar or buffer output pointers (`int*`, `int64_t*`, `uint64_t*`, `char*`,
+Scalar or buffer output pointers (`int*`, `int64_t*`, `char*`,
 struct outputs) that write into caller-provided storage are
 `in-out-mutable`. Do not invent synonyms ("borrowed", "owned", "caller owns",
 "view" alone) or a fifth tag. Cite the exact retain/release evidence when

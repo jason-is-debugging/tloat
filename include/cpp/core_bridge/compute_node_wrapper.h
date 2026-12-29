@@ -227,7 +227,24 @@ public:
      */
     [[nodiscard]] const Tloat_Tensor* tensor_ptr() const;
 
-    Tloat_Tensor* tensor_ptr();
+    /** @brief Return a mutable borrowed pointer to the node's bound tensor.
+     *  @pre The wrapper must be non-empty.
+     *  @return (out-borrowed-view) Mutable pointer to the node's tensor bound
+     *  to the node body referenced by `node_ptr_`, or nullptr when
+     *  unevaluated; no retain occurs, so keep that node body alive while
+     *  using the tensor and do not destroy it through this pointer.
+     *  @throws tloat::Error For @c Tloat_Error_Nullptr on an empty wrapper.
+     *  @note Any prior pointer from tensor_ptr() is invalidated by set_op_id
+     *  or set_inputs.
+     */
+    [[nodiscard]] Tloat_Tensor* tensor_ptr();
+
+    /** @brief Return a borrowed view of the node's bound tensor.
+     *  @return (out-borrowed-view) `TensorDataWrapper` aliasing the tensor
+     *  returned by tensor_ptr() const, or an empty view for an unevaluated
+     *  operator node. Keep the node alive while using the view.
+     */
+    [[nodiscard]] TensorDataWrapper tensor_wrapper() const;
 
     /** @brief Query the node's operator ID.
      *  @pre The wrapper must be non-empty.
@@ -321,7 +338,6 @@ public:
      */
     void set_inputs(std::span<const ComputeNodeWrapper> inputs) const;
 
-    [[nodiscard]] TensorDataWrapper tensor_wrapper();
 
 private:
     Tloat_ComputeNode* node_ptr_ = nullptr;

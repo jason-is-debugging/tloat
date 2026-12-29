@@ -78,12 +78,13 @@ typedef struct Tloat_Tensor_ Tloat_Tensor;
  * @param[in] dtype Registered @c Tloat_DataTypeId of each element.
  * @param[in] offset Element offset into `storage`.
  * @pre Non-null `out_tensor` and `storage`; `storage` must be an owning
- * handle, not a view; `dtype` must be registered; `offset <= INT64_MAX`;
+ * handle, not a view; `dtype` must be registered; `offset >= 0`;
  * if `stride != nullptr`, its ndim must match `shape`.
  * @post On success `*out_tensor` is a validated tensor holding a separate
  * shared reference on `storage`'s block when `storage` is an owning handle;
  * on failure `*out_tensor` is not assigned.
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
+ * @c Tloat_Error_InputInvalid (negative `offset`),
  * @c Tloat_Error_OutOfBound, @c Tloat_Error_TensorShapeMismatch,
  * @c Tloat_Error_NotFound or @c Tloat_Error_AllocationFailed.
  * @note `Tloat_Storage` input is in-borrowed: for an owning `storage` the
@@ -99,7 +100,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_create(
     const Tloat_TensorShape* shape,
     const Tloat_TensorStride* stride,
     Tloat_DataTypeId dtype,
-    uint64_t offset);
+    int64_t offset);
 
 /**
  * @brief Release one tensor handle and its storage block reference.
@@ -143,7 +144,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_ndim(
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_shape(
     const Tloat_Tensor* tensor,
-    long* out_dims,
+    int64_t* out_dims,
     long max_size);
 
 /**
@@ -252,7 +253,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_numel(
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_nbytes(
     const Tloat_Tensor* tensor,
-    uint64_t* out_nbytes);
+    int64_t* out_nbytes);
 
 /**
  * @brief Check whether the tensor layout is contiguous.
@@ -333,11 +334,12 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_set_stride(
  * @ingroup tloat_core_abi
  * @param[in,out] tensor (in-out-mutable) Tensor whose offset is modified.
  * @param[in] offset New element offset into the storage.
- * @pre Non-null `tensor` and `offset <= INT64_MAX`.
+ * @pre Non-null `tensor` and `offset >= 0`.
  * @post `tensor`'s offset is updated; bounds are not rechecked automatically
  * and any prior t_abi_tensor_get_data pointer no longer reflects the logical
  * data position.
- * @return @c Tloat_Success, @c Tloat_Error_Nullptr or
+ * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
+ * @c Tloat_Error_InputInvalid (negative `offset`) or
  * @c Tloat_Error_OutOfBound.
  * @note Call t_abi_tensor_validate explicitly after mutation to re-check
  * shape/stride/offset against the storage.
@@ -345,7 +347,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_set_stride(
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_set_offset(
     Tloat_Tensor* tensor,
-    uint64_t offset);
+    int64_t offset);
 
 /**
  * @brief Re-check that shape/stride/offset/dtype fit inside the storage.

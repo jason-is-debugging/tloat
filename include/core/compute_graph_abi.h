@@ -146,8 +146,8 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_copy_node(
  *  The returned tensor aliases @p node's stored tensor; keep @p node alive
  *  while using it and do not destroy the returned pointer.
  *  @param[in] node (in-borrowed) Non-null node to inspect.
- *  @param[out] out_tensor (out-borrowed-view) Alias of the node's bound
- *  tensor; no retain occurs, so keep @p node alive while using it.
+ *  @param[out] out_tensor (out-borrowed-view) Mutable alias of the node's
+ *  bound tensor; no retain occurs, so keep @p node alive while using it.
  *  @pre @p node != nullptr and @p out_tensor != nullptr; operator nodes
  *  require `inputs.empty() || has_result`.
  *  @post @p *out_tensor aliases the node's stored tensor.

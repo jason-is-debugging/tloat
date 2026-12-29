@@ -16,42 +16,44 @@
 // Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
 //
 
-
+#include <algorithm>
+#include <limits>
 #include <memory>
+#include <stdexcept>
 #include <utility>
 
-#include "core/tensor_abi.h"
 #include "cpp/core_bridge/tensor_shape_wrapper.h"
 #include "cpp/error.h"
 
 tloat::core_bridge::TensorShapeWrapper::TensorShapeWrapper(
     const std::vector<tensor_shape_dim_t>& dims) {
+    if (dims.size() > static_cast<std::size_t>(std::numeric_limits<long>::max())) {
+        throw std::out_of_range("TensorShapeWrapper: dimension count exceeds long");
+    }
     check_abi(t_abi_tensor_shape_create_from_data(&this->core_shape_ptr_,
-                                                  static_cast<long>(dims.
-                                                      size()),
+                                                  static_cast<long>(dims.size()),
                                                   dims.data()),
-              t_abi_get_message());
+              "t_abi_tensor_shape_create_from_data");
 }
 
-tloat::core_bridge::TensorShapeWrapper::~TensorShapeWrapper() {
-    check_abi(
-        t_abi_tensor_shape_destroy(
-            std::exchange(this->core_shape_ptr_, nullptr)),
-        t_abi_get_message());
-
+tloat::core_bridge::TensorShapeWrapper::~TensorShapeWrapper() noexcept {
+    (void)t_abi_tensor_shape_destroy(
+        std::exchange(this->core_shape_ptr_, nullptr));
 }
 
 tloat::core_bridge::TensorShapeWrapper& tloat::core_bridge::TensorShapeWrapper::
 operator=(TensorShapeWrapper&& data) noexcept {
-    this->core_shape_ptr_ = data.core_shape_ptr_;
-    data.core_shape_ptr_ = nullptr;
+    if (this != &data) {
+        (void)t_abi_tensor_shape_destroy(
+            std::exchange(this->core_shape_ptr_, nullptr));
+        this->core_shape_ptr_ = std::exchange(data.core_shape_ptr_, nullptr);
+    }
     return *this;
 }
 
 tloat::core_bridge::TensorShapeWrapper::TensorShapeWrapper(
-    TensorShapeWrapper&& data)  noexcept {
-    this->core_shape_ptr_ = data.core_shape_ptr_;
-    data.core_shape_ptr_ = nullptr;
+    TensorShapeWrapper&& data) noexcept
+    : core_shape_ptr_(std::exchange(data.core_shape_ptr_, nullptr)) {
 }
 
 tloat::core_bridge::tensor_shape_dim_t tloat::core_bridge::TensorShapeWrapper::
@@ -63,16 +65,17 @@ tloat::core_bridge::tensor_shape_dim_t tloat::core_bridge::TensorShapeWrapper::
 at(const int32_t index) const {
     long dim = -1;
     check_abi(t_abi_tensor_shape_get_ndim(core_shape_ptr_, &dim),
-              t_abi_get_message());
-    if (dim < index) {
-        throw std::out_of_range("The index is too big");
+              "t_abi_tensor_shape_get_ndim");
+    if (index < 0 || static_cast<long>(index) >= dim) {
+        throw std::out_of_range("The index is out of the tensor shape range");
     }
-    const auto dims = std::make_unique<tensor_shape_dim_t[]>(dim);
+    const auto dims = std::make_unique<tensor_shape_dim_t[]>(
+        static_cast<std::size_t>(std::max<long>(dim, 1)));
     check_abi(
         t_abi_tensor_shape_get_data(this->core_shape_ptr_, dims.get(), dim),
-        t_abi_get_message());
+        "t_abi_tensor_shape_get_data");
 
-    return dims[index];
+    return dims[static_cast<std::size_t>(index)];
 }
 
 void tloat::core_bridge::TensorShapeWrapper::set(const int32_t index,
@@ -80,11 +83,11 @@ void tloat::core_bridge::TensorShapeWrapper::set(const int32_t index,
 const {
     long dim = -1;
     check_abi(t_abi_tensor_shape_get_ndim(core_shape_ptr_, &dim),
-              t_abi_get_message());
-    if (dim < index) {
-        throw std::out_of_range("The index is too big");
+              "t_abi_tensor_shape_get_ndim");
+    if (index < 0 || static_cast<long>(index) >= dim) {
+        throw std::out_of_range("The index is out of the tensor shape range");
     }
     check_abi(
         t_abi_tensor_shape_set_dim(this->core_shape_ptr_, index, value),
-        t_abi_get_message());
+        "t_abi_tensor_shape_set_dim");
 }

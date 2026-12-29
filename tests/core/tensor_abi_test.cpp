@@ -46,7 +46,7 @@ Tloat_Device* make_cpu_device() {
     return device;
 }
 
-Tloat_Storage* make_storage(const std::uint64_t nbytes) {
+Tloat_Storage* make_storage(const std::int64_t nbytes) {
     Tloat_Device* device = make_cpu_device();
     Tloat_Storage* storage = nullptr;
     EXPECT_EQ(t_abi_storage_create(&storage, nbytes, 64, device),
@@ -55,7 +55,7 @@ Tloat_Storage* make_storage(const std::uint64_t nbytes) {
     return storage;
 }
 
-Tloat_TensorShape* make_shape(const std::initializer_list<int> dims) {
+Tloat_TensorShape* make_shape(const std::initializer_list<long> dims) {
     Tloat_TensorShape* shape = nullptr;
     EXPECT_EQ(t_abi_tensor_shape_create_from_data(
                   &shape, static_cast<int>(dims.size()), dims.begin()),
@@ -75,26 +75,26 @@ TEST(TensorAbiTest, CreateTensorWithExplicitShapeUsesCompactStrides) {
               Tloat_Success);
     ASSERT_NE(tensor, nullptr);
 
-    int ndim = -1;
+    long ndim = -1;
     ASSERT_EQ(t_abi_tensor_get_ndim(tensor, &ndim), Tloat_Success);
     EXPECT_EQ(ndim, 3);
 
-    std::array<int, 3> dims{};
+    std::array<long, 3> dims{};
     ASSERT_EQ(t_abi_tensor_get_shape(tensor, dims.data(), 3), Tloat_Success);
-    EXPECT_EQ(dims, (std::array{2, 3, 4}));
+    EXPECT_EQ(dims, (std::array<long, 3>{2, 3, 4}));
 
     std::array<int, 3> strides{};
     ASSERT_EQ(t_abi_tensor_get_stride(tensor, strides.data(), 3),
               Tloat_Success);
     EXPECT_EQ(strides, (std::array{12, 4, 1}));
 
-    std::uint64_t numel = 0;
+    long numel = 0;
     ASSERT_EQ(t_abi_tensor_get_numel(tensor, &numel), Tloat_Success);
     EXPECT_EQ(numel, 24u);
 
-    std::uint64_t nbytes = 0;
+    std::int64_t nbytes = 0;
     ASSERT_EQ(t_abi_tensor_get_nbytes(tensor, &nbytes), Tloat_Success);
-    EXPECT_EQ(nbytes, 24u * 4u);
+    EXPECT_EQ(nbytes, 96);
 
     int contiguous = 0;
     ASSERT_EQ(t_abi_tensor_is_contiguous(tensor, &contiguous), Tloat_Success);
@@ -119,11 +119,11 @@ TEST(TensorAbiTest, ScalarTensorWithNullShape) {
     ASSERT_EQ(t_abi_tensor_create(&tensor, storage, nullptr, nullptr, dtype, 0),
               Tloat_Success);
 
-    int ndim = -1;
+    long ndim = -1;
     ASSERT_EQ(t_abi_tensor_get_ndim(tensor, &ndim), Tloat_Success);
     EXPECT_EQ(ndim, 0);
 
-    std::uint64_t numel = 0;
+    long numel = 0;
     ASSERT_EQ(t_abi_tensor_get_numel(tensor, &numel), Tloat_Success);
     EXPECT_EQ(numel, 1u);
 
@@ -139,9 +139,9 @@ TEST(TensorAbiTest, NonCompactStridesAreNotContiguous) {
     const Tloat_Storage* storage = make_storage(6 * 4);
     const Tloat_TensorShape* shape = make_shape({2, 3});
     Tloat_TensorStride* stride = nullptr;
-    constexpr std::array stride_data = {1, 2};
+    constexpr std::array<long, 2> stride_data = {1, 2};
     ASSERT_EQ(t_abi_tensor_stride_create_from_data(&stride, 2,
-                          stride_data.data()),
+                  stride_data.data()),
               Tloat_Success);
     const auto dtype = float32_id();
 
@@ -163,9 +163,9 @@ TEST(TensorAbiTest, ShapeStrideNdimMismatchReturnsShapeMismatch) {
     const Tloat_Storage* storage = make_storage(24 * 4);
     const Tloat_TensorShape* shape = make_shape({2, 3});
     Tloat_TensorStride* stride = nullptr;
-    constexpr std::array stride_data = {3, 1, 1};
+    constexpr std::array<long, 3> stride_data = {3, 1, 1};
     ASSERT_EQ(t_abi_tensor_stride_create_from_data(&stride, 3,
-                          stride_data.data()),
+                  stride_data.data()),
               Tloat_Success);
 
     Tloat_Tensor* tensor = nullptr;
@@ -184,11 +184,14 @@ TEST(TensorAbiTest, CreateRejectsNullInputs) {
     Tloat_Tensor* tensor = nullptr;
 
     EXPECT_EQ(t_abi_tensor_create(nullptr, storage, nullptr, nullptr,
-                  float32_id(), 0),
+                  float32_id(), -1),
               Tloat_Error_Nullptr);
     EXPECT_EQ(t_abi_tensor_create(&tensor, nullptr, nullptr, nullptr,
                   float32_id(), 0),
               Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_tensor_create(&tensor, storage, nullptr, nullptr,
+                  float32_id(), -1),
+              Tloat_Error_InputInvalid);
 
     EXPECT_EQ(t_abi_storage_destroy(storage), Tloat_Success);
 }
@@ -227,9 +230,9 @@ TEST(TensorAbiTest, OffsetShiftsDataPointerAndCountsTowardsBounds) {
                   float32_id(), 2),
               Tloat_Success);
 
-    std::uint64_t offset = 0;
+    std::int64_t offset = 0;
     ASSERT_EQ(t_abi_tensor_get_offset(tensor, &offset), Tloat_Success);
-    EXPECT_EQ(offset, 2u);
+    EXPECT_EQ(offset, 2);
 
     void* tensor_data = nullptr;
     void* storage_data = nullptr;
@@ -276,7 +279,7 @@ TEST(TensorAbiTest, ViewsShareStorageWithBase) {
 }
 
 TEST(TensorAbiTest, GetMetadataRejectsNullInputs) {
-    int ndim = 0;
+    long ndim = 0;
     EXPECT_EQ(t_abi_tensor_get_ndim(nullptr, &ndim), Tloat_Error_Nullptr);
 
     Tloat_Storage* storage = make_storage(16);
@@ -288,7 +291,7 @@ TEST(TensorAbiTest, GetMetadataRejectsNullInputs) {
 
     EXPECT_EQ(t_abi_tensor_get_ndim(tensor, nullptr), Tloat_Error_Nullptr);
 
-    std::array<int, 4> dims{};
+    std::array<long, 4> dims{};
     EXPECT_EQ(t_abi_tensor_get_shape(tensor, nullptr, 4),
               Tloat_Error_Nullptr);
     EXPECT_EQ(t_abi_tensor_get_shape(tensor, dims.data(), 0),
@@ -353,6 +356,7 @@ TEST(TensorAbiTest, SetMetadataRejectsInvalidInputs) {
     EXPECT_EQ(t_abi_tensor_set_stride(tensor, 3, 1), Tloat_Error_OutOfBound);
 
     EXPECT_EQ(t_abi_tensor_set_offset(nullptr, 0), Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_tensor_set_offset(tensor, -1), Tloat_Error_InputInvalid);
 
     EXPECT_EQ(t_abi_tensor_destroy(tensor), Tloat_Success);
     EXPECT_EQ(t_abi_tensor_shape_destroy(shape), Tloat_Success);

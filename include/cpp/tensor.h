@@ -137,9 +137,9 @@ public:
     [[nodiscard]] std::int64_t numel() const;
     /** @brief Query the total byte size of the tensor data.
      *  @ingroup tloat_cpp_frontend
-     *  @return Byte count as @c std::size_t.
+     *  @return Byte count as @c std::int64_t.
      */
-    [[nodiscard]] std::size_t nbytes() const;
+    [[nodiscard]] std::int64_t nbytes() const;
     /** @brief Query the core datatype identifier of the node tensor.
      *  @ingroup tloat_cpp_frontend
      *  @return @c Tloat_DataTypeId of the node tensor.

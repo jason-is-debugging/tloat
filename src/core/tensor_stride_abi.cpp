@@ -86,7 +86,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_create_from_data(
 
     try {
         auto* new_stride = new Tloat_TensorStride();
-        new_stride->strides.resize(static_cast<std::size_t>(size));
+        new_stride->strides.reserve(static_cast<std::size_t>(size));
         for (int i = 0; i < size; ++i) {
             new_stride->strides.push_back(static_cast<stride_type>(strides[i]));
         }

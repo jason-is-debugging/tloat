@@ -19,12 +19,10 @@
 
 #include "cpp/error.h"
 
-#include <string>
-
 namespace tloat {
 
 Error::Error(const Tloat_ReturnCodeT code, const char* context)
-    : std::runtime_error(std::string(context) + ": " + t_abi_get_message()),
+    : std::runtime_error(context),
       code_(code) {}
 
 Tloat_ReturnCodeT Error::code() const noexcept {

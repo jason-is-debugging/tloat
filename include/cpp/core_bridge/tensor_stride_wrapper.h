@@ -32,7 +32,7 @@ class TensorStrideWrapper {
 public:
     explicit TensorStrideWrapper(const std::vector<tensor_shape_dim_t>& dims);
 
-    ~TensorStrideWrapper();
+    ~TensorStrideWrapper() noexcept;
 
     TensorStrideWrapper& operator=(const TensorStrideWrapper&) = delete;
     TensorStrideWrapper(const TensorStrideWrapper&) = delete;

@@ -103,7 +103,7 @@ Tloat_ReturnCodeT acquire_inputs(const Tloat_ComputeNode** inputs,
     }
     try {
         out_inputs.clear();
-        out_inputs.resize(static_cast<std::size_t>(n_inputs));
+        out_inputs.reserve(static_cast<std::size_t>(n_inputs));
         for (int i = 0; i < n_inputs; ++i) {
             auto* input = const_cast<Node*>(inputs[i]);
             retain(input);

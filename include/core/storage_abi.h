@@ -49,8 +49,8 @@ typedef struct Tloat_Storage_ Tloat_Storage;
  * @param[in] alignment Allocation alignment; must be a power of two.
  * @param[in] device (in-borrowed) Target device for the allocation; its
  * value is copied into the storage block.
- * @pre Non-null `storage` and `device`; `alignment` is a nonzero power of
- * two.
+ * @pre Non-null `storage` and `device`; `nbytes >= 0`; `alignment` is a
+ * nonzero power of two.
  * @post On success `*storage` owns one reference to the new block; on
  * failure `*storage` is not assigned.
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
@@ -58,8 +58,8 @@ typedef struct Tloat_Storage_ Tloat_Storage;
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_create(
     Tloat_Storage** storage,
-    uint64_t nbytes,
-    uint64_t alignment,
+    int64_t nbytes,
+    int64_t alignment,
     const Tloat_Device* device);
 
 /**
@@ -108,7 +108,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_get_data(
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_get_byte_size(
     const Tloat_Storage* storage,
-    uint64_t* out_size);
+    int64_t* out_size);
 
 /**
  * @brief Query the device associated with a storage block.
@@ -170,16 +170,17 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_create_view(
  * @param[in] host_ptr (in-borrowed) Host source buffer; must hold at least
  * `nbytes` bytes when `nbytes > 0`.
  * @param[in] nbytes Number of bytes to copy.
- * @pre Non-null `dst` and `host_ptr`; `dst` must have an underlying block and
- * `nbytes <= dst` byte size.
+ * @pre Non-null `dst` and `host_ptr`; `nbytes >= 0`; `dst` must have an
+ * underlying block and `nbytes <= dst` byte size.
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
- * @c Tloat_Error_Internal (no underlying block) or
- * @c Tloat_Error_OutOfBound (copy exceeds block size).
+ * @c Tloat_Error_InputInvalid (negative `nbytes`), @c Tloat_Error_Internal
+ * (no underlying block) or @c Tloat_Error_OutOfBound (copy exceeds block
+ * size).
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_copy_from_host(
     Tloat_Storage* dst,
     const void* host_ptr,
-    uint64_t nbytes);
+    int64_t nbytes);
 
 /**
  * @brief Copy bytes from a storage block into host memory.
@@ -188,16 +189,17 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_copy_from_host(
  * @param[out] host_ptr (in-out-mutable) Caller-provided host buffer receiving
  * the bytes; must hold at least `nbytes` bytes when `nbytes > 0`.
  * @param[in] nbytes Number of bytes to copy.
- * @pre Non-null `src` and `host_ptr`; `src` must have an underlying block and
- * `nbytes <= src` byte size.
+ * @pre Non-null `src` and `host_ptr`; `nbytes >= 0`; `src` must have an
+ * underlying block and `nbytes <= src` byte size.
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
- * @c Tloat_Error_Internal (no underlying block) or
- * @c Tloat_Error_OutOfBound (copy exceeds block size).
+ * @c Tloat_Error_InputInvalid (negative `nbytes`), @c Tloat_Error_Internal
+ * (no underlying block) or @c Tloat_Error_OutOfBound (copy exceeds block
+ * size).
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_copy_to_host(
     const Tloat_Storage* src,
     void* host_ptr,
-    uint64_t nbytes);
+    int64_t nbytes);
 #ifdef __cplusplus
 }
 #endif

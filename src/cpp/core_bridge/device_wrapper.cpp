@@ -20,6 +20,7 @@
 
 #include <array>
 #include <span>
+#include <utility>
 
 #include "cpp/error.h"
 
@@ -31,16 +32,29 @@ DeviceWrapper::DeviceWrapper(const std::string& name,
         t_abi_device_create(&this->device_ptr_,
                             query_device_type_id(name),
                             index),
-        t_abi_get_message());
+        "t_abi_device_create");
 }
 
 DeviceWrapper::DeviceWrapper(const device_id_t id, const device_index_t index) {
     check_abi(t_abi_device_create(&this->device_ptr_, id, index),
-              t_abi_get_message());
+              "t_abi_device_create");
 }
 
-DeviceWrapper::~DeviceWrapper() {
-    check_abi(t_abi_device_destroy(device_ptr_), t_abi_get_message());
+DeviceWrapper::~DeviceWrapper() noexcept {
+    (void)t_abi_device_destroy(device_ptr_);
+    device_ptr_ = nullptr;
+}
+
+DeviceWrapper::DeviceWrapper(DeviceWrapper&& other) noexcept
+    : device_ptr_(std::exchange(other.device_ptr_, nullptr)) {
+}
+
+DeviceWrapper& DeviceWrapper::operator=(DeviceWrapper&& other) noexcept {
+    if (this != &other) {
+        (void)t_abi_device_destroy(std::exchange(device_ptr_, nullptr));
+        device_ptr_ = std::exchange(other.device_ptr_, nullptr);
+    }
+    return *this;
 }
 
 Tloat_Device* DeviceWrapper::get_abi_handler_ptr() const {
@@ -48,14 +62,16 @@ Tloat_Device* DeviceWrapper::get_abi_handler_ptr() const {
 }
 
 device_id_t DeviceWrapper::get_device_type_id() const {
-    device_id_t res;
-    check_abi(t_abi_device_get_type_id(device_ptr_, &res), t_abi_get_message());
+    device_id_t res = -1;
+    check_abi(t_abi_device_get_type_id(device_ptr_, &res),
+              "t_abi_device_get_type_id");
     return res;
 }
 
 device_index_t DeviceWrapper::get_device_index() const {
-    device_index_t res;
-    check_abi(t_abi_device_get_index(device_ptr_, &res), t_abi_get_message());
+    device_index_t res = -1;
+    check_abi(t_abi_device_get_index(device_ptr_, &res),
+              "t_abi_device_get_index");
     return res;
 }
 
@@ -78,7 +94,7 @@ std::string query_device_type_name(const device_id_t& id) {
     constexpr int buf_size = 1024;
     std::array<char, buf_size> buf;
     check_abi(t_abi_device_get_type_name(id, &buf[0], buf_size),
-              t_abi_get_message());
+              "t_abi_device_get_type_name");
     return std::string(buf.data());
 }
 }

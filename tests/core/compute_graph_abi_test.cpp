@@ -77,8 +77,8 @@ Tloat_ComputeNode* add_tensor_node(const float value) {
     return node;
 }
 
-float scalar_value_of(const Tloat_ComputeNode* node) {
-    const Tloat_Tensor* tensor = nullptr;
+float scalar_value_of(Tloat_ComputeNode* node) {
+    Tloat_Tensor* tensor = nullptr;
     EXPECT_EQ(t_abi_graph_get_node_tensor(node, &tensor), Tloat_Success);
     EXPECT_NE(tensor, nullptr);
     void* data = nullptr;
@@ -197,7 +197,7 @@ TEST(ComputeGraphAbiTest, LeafNodeKeepsTensorStorageAlive) {
     // Unpack the tensor back out of the node and read its data.
     EXPECT_FLOAT_EQ(scalar_value_of(node), 3.0f);
 
-    const Tloat_Tensor* out = nullptr;
+    Tloat_Tensor* out = nullptr;
     EXPECT_EQ(t_abi_graph_get_node_tensor(node, &out), Tloat_Success);
     EXPECT_EQ(old_block, out->storage.block);
     EXPECT_EQ(t_abi_graph_get_node_tensor(nullptr, &out), Tloat_Error_Nullptr);
@@ -210,9 +210,9 @@ TEST(ComputeGraphAbiTest, UnpackTensorFromOperatorNodeBeforeEvaluation) {
     auto* a = add_tensor_node(1.0f);
     auto* b = add_tensor_node(2.0f);
     const Tloat_ComputeNode* inputs[] = {a, b};
-    const auto* sum = add_op_node(op_id("Add"), inputs, 2);
+    auto* sum = add_op_node(op_id("Add"), inputs, 2);
 
-     const Tloat_Tensor* out = nullptr;
+    Tloat_Tensor* out = nullptr;
     EXPECT_EQ(t_abi_graph_get_node_tensor(sum, &out),
               Tloat_Error_Unevaluated);
     EXPECT_NE(std::string(t_abi_get_message()).find("not been evaluated"),
@@ -284,8 +284,8 @@ TEST(ComputeGraphAbiTest, SinkOwnsInputLinksAndRepeatedInputs) {
     const Tloat_ComputeNode* leaf1 = nullptr;
     ASSERT_EQ(t_abi_graph_get_node_input(in0, 0, &leaf0), Tloat_Success);
     ASSERT_EQ(t_abi_graph_get_node_input(in0, 1, &leaf1), Tloat_Success);
-    EXPECT_FLOAT_EQ(scalar_value_of(leaf0), 2.0f);
-    EXPECT_FLOAT_EQ(scalar_value_of(leaf1), 3.0f);
+    EXPECT_FLOAT_EQ(scalar_value_of(const_cast<Tloat_ComputeNode*>(leaf0)), 2.0f);
+    EXPECT_FLOAT_EQ(scalar_value_of(const_cast<Tloat_ComputeNode*>(leaf1)), 3.0f);
 
     EXPECT_EQ(t_abi_graph_destroy_node(leaf0), Tloat_Success);
     EXPECT_EQ(t_abi_graph_destroy_node(leaf1), Tloat_Success);
@@ -312,7 +312,7 @@ TEST(ComputeGraphAbiTest, SetNodeInputsUpdatesCoreOwnedLinks) {
     ASSERT_EQ(t_abi_graph_get_node_input(node, 0, &in0), Tloat_Success);
     ASSERT_EQ(t_abi_graph_get_node_input(node, 1, &in1), Tloat_Success);
     EXPECT_EQ(in0, in1);
-    EXPECT_FLOAT_EQ(scalar_value_of(in0), 6.0f);
+    EXPECT_FLOAT_EQ(scalar_value_of(const_cast<Tloat_ComputeNode*>(in0)), 6.0f);
 
     EXPECT_EQ(t_abi_graph_destroy_node(in1), Tloat_Success);
     EXPECT_EQ(t_abi_graph_destroy_node(in0), Tloat_Success);

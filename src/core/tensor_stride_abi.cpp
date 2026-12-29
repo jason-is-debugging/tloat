@@ -67,10 +67,10 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_destroy(
     return Tloat_Success;
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_tensor_stride_from_data(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_create_from_data(
     Tloat_TensorStride** stride,
-    const int size,
-    const int* strides) {
+    long size,
+    const long* strides) {
     if (stride == nullptr) {
         set_error("the output tensor stride of creation is nullptr");
         return Tloat_Error_Nullptr;
@@ -86,7 +86,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_tensor_stride_from_data(
 
     try {
         auto* new_stride = new Tloat_TensorStride();
-        new_stride->strides.reserve(static_cast<std::size_t>(size));
+        new_stride->strides.resize(static_cast<std::size_t>(size));
         for (int i = 0; i < size; ++i) {
             new_stride->strides.push_back(static_cast<stride_type>(strides[i]));
         }

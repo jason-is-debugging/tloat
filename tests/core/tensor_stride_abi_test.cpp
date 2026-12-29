@@ -27,8 +27,8 @@
 
 namespace {
 
-std::array<int, 8> read_strides(const Tloat_TensorStride* stride) {
-    std::array<int, 8> strides{};
+std::array<std::int64_t, 8> read_strides(const Tloat_TensorStride* stride) {
+    std::array<std::int64_t, 8> strides{};
     EXPECT_EQ(t_abi_tensor_stride_get_data(stride, strides.data(),
                                               static_cast<int>(strides.size())),
               Tloat_Success);
@@ -56,12 +56,12 @@ TEST(TensorStrideAbiTest, CreateStrideIsZeroInitializedAndSettable) {
     int ndim = -1;
     ASSERT_EQ(t_abi_tensor_stride_get_ndim(stride, &ndim), Tloat_Success);
     EXPECT_EQ(ndim, 3);
-    EXPECT_EQ(read_strides(stride), (std::array<int, 8>{0, 0, 0}));
+    EXPECT_EQ(read_strides(stride), (std::array<std::int64_t, 8>{0, 0, 0}));
 
     ASSERT_EQ(t_abi_tensor_stride_set_dim(stride, 0, 4), Tloat_Success);
     ASSERT_EQ(t_abi_tensor_stride_set_dim(stride, 1, 2), Tloat_Success);
     ASSERT_EQ(t_abi_tensor_stride_set_dim(stride, 2, 1), Tloat_Success);
-    EXPECT_EQ(read_strides(stride), (std::array<int, 8>{4, 2, 1}));
+    EXPECT_EQ(read_strides(stride), (std::array<std::int64_t, 8>{4, 2, 1}));
 
     EXPECT_EQ(t_abi_tensor_stride_destroy(stride), Tloat_Success);
 }
@@ -69,14 +69,14 @@ TEST(TensorStrideAbiTest, CreateStrideIsZeroInitializedAndSettable) {
 TEST(TensorStrideAbiTest, CreateFromData) {
     constexpr std::array data = {4, 2, 1};
     Tloat_TensorStride* stride = nullptr;
-    ASSERT_EQ(t_abi_create_tensor_stride_from_data(
-                  &stride, static_cast<int>(data.size()), data.data()),
+    ASSERT_EQ(t_abi_tensor_stride_create_from_data(
+                          &stride, static_cast<int>(data.size()), data.data()),
               Tloat_Success);
 
     int ndim = -1;
     ASSERT_EQ(t_abi_tensor_stride_get_ndim(stride, &ndim), Tloat_Success);
     EXPECT_EQ(ndim, 3);
-    EXPECT_EQ(read_strides(stride), (std::array<int, 8>{4, 2, 1}));
+    EXPECT_EQ(read_strides(stride), (std::array<std::int64_t, 8>{4, 2, 1}));
 
     EXPECT_EQ(t_abi_tensor_stride_destroy(stride), Tloat_Success);
 }
@@ -92,13 +92,13 @@ TEST(TensorStrideAbiTest, CreateStrideRejectsInvalidInputs) {
 
 TEST(TensorStrideAbiTest, CreateFromDataRejectsInvalidInputs) {
     Tloat_TensorStride* stride = nullptr;
-    EXPECT_EQ(t_abi_create_tensor_stride_from_data(nullptr, 0, nullptr),
+    EXPECT_EQ(t_abi_tensor_stride_create_from_data(nullptr, 0, nullptr),
               Tloat_Error_Nullptr);
-    EXPECT_EQ(t_abi_create_tensor_stride_from_data(&stride, 2, nullptr),
+    EXPECT_EQ(t_abi_tensor_stride_create_from_data(&stride, 2, nullptr),
               Tloat_Error_Nullptr);
 
     // A zero size stride with null data is valid.
-    ASSERT_EQ(t_abi_create_tensor_stride_from_data(&stride, 0, nullptr),
+    ASSERT_EQ(t_abi_tensor_stride_create_from_data(&stride, 0, nullptr),
               Tloat_Success);
     EXPECT_EQ(t_abi_tensor_stride_destroy(stride), Tloat_Success);
 }
@@ -113,7 +113,7 @@ TEST(TensorStrideAbiTest, GetNdimAndDataRejectInvalidInputs) {
     EXPECT_EQ(t_abi_tensor_stride_get_ndim(stride, nullptr),
               Tloat_Error_Nullptr);
 
-    std::array<int, 4> strides{};
+    std::array<std::int64_t, 4> strides{};
     EXPECT_EQ(t_abi_tensor_stride_get_data(nullptr, strides.data(), 4),
               Tloat_Error_Nullptr);
     EXPECT_EQ(t_abi_tensor_stride_get_data(stride, nullptr, 4),
@@ -127,10 +127,10 @@ TEST(TensorStrideAbiTest, GetNdimAndDataRejectInvalidInputs) {
 TEST(TensorStrideAbiTest, GetDataWithTooSmallBufferReturnsOutOfBound) {
     constexpr std::array data = {4, 2, 1};
     Tloat_TensorStride* stride = nullptr;
-    ASSERT_EQ(t_abi_create_tensor_stride_from_data(&stride, 3, data.data()),
+    ASSERT_EQ(t_abi_tensor_stride_create_from_data(&stride, 3, data.data()),
               Tloat_Success);
 
-    std::array<int, 2> small{};
+    std::array<std::int64_t, 2> small{};
     EXPECT_EQ(t_abi_tensor_stride_get_data(stride, small.data(),
                                               static_cast<int>(small.size())),
               Tloat_Error_OutOfBound);
@@ -164,15 +164,15 @@ TEST(TensorStrideAbiTest, CompareStrides) {
     Tloat_TensorStride* rhs_same = nullptr;
     Tloat_TensorStride* rhs_different = nullptr;
     Tloat_TensorStride* rhs_shorter = nullptr;
-    ASSERT_EQ(t_abi_create_tensor_stride_from_data(&lhs, 3, data.data()),
+    ASSERT_EQ(t_abi_tensor_stride_create_from_data(&lhs, 3, data.data()),
               Tloat_Success);
-    ASSERT_EQ(t_abi_create_tensor_stride_from_data(&rhs_same, 3, same.data()),
+    ASSERT_EQ(t_abi_tensor_stride_create_from_data(&rhs_same, 3, same.data()),
               Tloat_Success);
-    ASSERT_EQ(t_abi_create_tensor_stride_from_data(
-                  &rhs_different, 3, different.data()),
+    ASSERT_EQ(t_abi_tensor_stride_create_from_data(
+                          &rhs_different, 3, different.data()),
               Tloat_Success);
-    ASSERT_EQ(t_abi_create_tensor_stride_from_data(
-                  &rhs_shorter, 2, shorter.data()),
+    ASSERT_EQ(t_abi_tensor_stride_create_from_data(
+                          &rhs_shorter, 2, shorter.data()),
               Tloat_Success);
 
     int equal = -1;

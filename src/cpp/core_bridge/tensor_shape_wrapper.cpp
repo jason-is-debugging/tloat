@@ -16,12 +16,12 @@
 // Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
 //
 
-#include "cpp/core_bridge/tensor_shape_wrapper.h"
 
 #include <memory>
 #include <utility>
 
 #include "core/tensor_abi.h"
+#include "cpp/core_bridge/tensor_shape_wrapper.h"
 #include "cpp/error.h"
 
 tloat::core_bridge::TensorShapeWrapper::TensorShapeWrapper(
@@ -39,6 +39,19 @@ tloat::core_bridge::TensorShapeWrapper::~TensorShapeWrapper() {
             std::exchange(this->core_shape_ptr_, nullptr)),
         t_abi_get_message());
 
+}
+
+tloat::core_bridge::TensorShapeWrapper& tloat::core_bridge::TensorShapeWrapper::
+operator=(TensorShapeWrapper&& data) noexcept {
+    this->core_shape_ptr_ = data.core_shape_ptr_;
+    data.core_shape_ptr_ = nullptr;
+    return *this;
+}
+
+tloat::core_bridge::TensorShapeWrapper::TensorShapeWrapper(
+    TensorShapeWrapper&& data)  noexcept {
+    this->core_shape_ptr_ = data.core_shape_ptr_;
+    data.core_shape_ptr_ = nullptr;
 }
 
 tloat::core_bridge::tensor_shape_dim_t tloat::core_bridge::TensorShapeWrapper::

@@ -21,29 +21,41 @@
 #include <array>
 #include <span>
 
+#include "cpp/error.h"
+
 namespace tloat::core_bridge {
 
-DeviceWrapper::DeviceWrapper(const std::string& name, const device_index index) {
-    t_abi_device_create(&this->device_ptr_, query_device_type_id(name), index);
+DeviceWrapper::DeviceWrapper(const std::string& name,
+                             const device_index_t index) {
+    check_abi(
+        t_abi_device_create(&this->device_ptr_,
+                            query_device_type_id(name),
+                            index),
+        t_abi_get_message());
+}
+
+DeviceWrapper::DeviceWrapper(const device_id_t id, const device_index_t index) {
+    check_abi(t_abi_device_create(&this->device_ptr_, id, index),
+              t_abi_get_message());
+}
+
+DeviceWrapper::~DeviceWrapper() {
+    check_abi(t_abi_device_destroy(device_ptr_), t_abi_get_message());
 }
 
 Tloat_Device* DeviceWrapper::get_abi_handler_ptr() const {
     return device_ptr_;
 }
 
-device_type_id DeviceWrapper::get_device_type_id() const {
-    device_type_id res;
-    if (t_abi_device_get_type_id(device_ptr_, &res) != Tloat_Success) {
-        return -1;
-    }
+device_id_t DeviceWrapper::get_device_type_id() const {
+    device_id_t res;
+    check_abi(t_abi_device_get_type_id(device_ptr_, &res), t_abi_get_message());
     return res;
 }
 
-device_index DeviceWrapper::get_device_index() const {
-    device_index res;
-    if (t_abi_device_get_index(device_ptr_, &res) != Tloat_Success) {
-        return -1;
-    }
+device_index_t DeviceWrapper::get_device_index() const {
+    device_index_t res;
+    check_abi(t_abi_device_get_index(device_ptr_, &res), t_abi_get_message());
     return res;
 }
 
@@ -54,21 +66,19 @@ std::string DeviceWrapper::get_device_name() const {
     return name;
 }
 
-device_type_id query_device_type_id(const std::string& name) {
-    device_type_id id;
+device_id_t query_device_type_id(const std::string& name) {
+    device_id_t id;
     if (t_abi_device_lookup_type(name.c_str(), &id) != Tloat_Success) {
         return -1;
     }
     return id;
 }
 
-std::string query_device_type_name(const device_type_id& id) {
+std::string query_device_type_name(const device_id_t& id) {
     constexpr int buf_size = 1024;
     std::array<char, buf_size> buf;
-    if (t_abi_device_get_type_name(id, buf.data(), buf.size())
-        != Tloat_Success) {
-        return "";
-    }
+    check_abi(t_abi_device_get_type_name(id, &buf[0], buf_size),
+              t_abi_get_message());
     return std::string(buf.data());
 }
 }

@@ -17,17 +17,18 @@
 //
 //
 #pragma once
+#include "core/tensor_abi.h"
+
 #include "datatype_wrapper.h"
 #include "storage_wrapper.h"
 #include "tensor_shape_wrapper.h"
 #include "tensor_stride_wrapper.h"
-#include "core/tensor_abi.h"
 
 namespace tloat::core_bridge {
 class TensorDataWrapper {
 public:
     TensorDataWrapper(
-        storage_wrapper storage,
+        StorageWrapper storage,
         DeviceWrapper device,
         TensorShapeWrapper shape,
         TensorStrideWrapper stride,
@@ -41,7 +42,8 @@ public:
     [[nodiscard]] std::vector<tensor_shape_dim_t> stride() const;
     [[nodiscard]] int64_t numel() const;
     [[nodiscard]] DatatypeWrapper dtype() const;
-
+    [[nodiscard]] std::int64_t offset() const;
+    [[nodiscard]] DeviceWrapper device() const;
 
 private:
     Tloat_Tensor* tensor_ptr_ = nullptr;

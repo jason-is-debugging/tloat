@@ -65,7 +65,17 @@ public:
      *  @throws std::runtime_error When t_abi_storage_create does not return
      *  @c Tloat_Success (`src/cpp/core_bridge/storage.cpp:33-35`).
      */
-    StorageWrapper(DeviceWrapper device, std::size_t nbytes, std::int64_t alignment);
+    StorageWrapper(DeviceWrapper device,
+                   std::size_t nbytes,
+                   std::int64_t alignment);
+
+    ~StorageWrapper();
+
+    StorageWrapper& operator=(const StorageWrapper&) = delete;
+    StorageWrapper(const StorageWrapper&) = delete;
+
+    StorageWrapper& operator=(StorageWrapper&&) noexcept;
+    StorageWrapper(StorageWrapper&&) noexcept;
 
     /** @brief Return a span aliasing the storage's core data block.
      *  @details Calls t_abi_storage_get_data and t_abi_storage_get_byte_size

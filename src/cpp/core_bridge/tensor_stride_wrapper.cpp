@@ -16,17 +16,18 @@
 // Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
 //
 
-#include "cpp/core_bridge/tensor_stride_wrapper.h"
-
 #include <memory>
 #include <utility>
 
+#include "cpp/core_bridge/tensor_stride_wrapper.h"
 #include "cpp/error.h"
 
 tloat::core_bridge::TensorStrideWrapper::TensorStrideWrapper(
     const std::vector<tensor_shape_dim_t>& dims) {
-    check_abi(t_abi_tensor_stride_create(&this->core_stride_ptr_,
-                                         static_cast<long>(dims.size())),
+    check_abi(t_abi_tensor_stride_create_from_data(&this->core_stride_ptr_,
+                                                   static_cast<long>(dims.
+                                                       size()),
+                                                   dims.data()),
               t_abi_get_message());
 }
 
@@ -36,7 +37,20 @@ tloat::core_bridge::TensorStrideWrapper::~TensorStrideWrapper() {
             std::exchange(this->core_stride_ptr_, nullptr)),
         t_abi_get_message());
 
+}
 
+
+tloat::core_bridge::TensorStrideWrapper& tloat::core_bridge::TensorStrideWrapper
+::operator=(TensorStrideWrapper&& data) noexcept {
+    this->core_stride_ptr_ = data.core_stride_ptr_;
+    data.core_stride_ptr_ = nullptr;
+    return *this;
+}
+
+tloat::core_bridge::TensorStrideWrapper::TensorStrideWrapper(
+    TensorStrideWrapper&& data) noexcept {
+    core_stride_ptr_ = data.core_stride_ptr_;
+    data.core_stride_ptr_ = nullptr;
 }
 
 

@@ -30,13 +30,13 @@ namespace tloat::core_bridge {
  *  @details Integer value identifying a registered core device type; no
  *  handle ownership or retain/release is involved.
  */
-using device_type_id = Tloat_DeviceTypeId;
+using device_id_t = Tloat_DeviceTypeId;
 /** @brief Core device index; aliases int.
  *  @ingroup tloat_cpp_core_bridge
  *  @details Integer index passed to core device queries; no handle ownership
  *  or retain/release is involved.
  */
-using device_index = int;
+using device_index_t = int;
 
 /** @brief Bridge wrapper around a core device handle.
  *  @ingroup tloat_cpp_core_bridge
@@ -66,7 +66,17 @@ public:
      *  failure `device_ptr_` is left uninitialized in this implementation
      *  (`src/cpp/core_bridge/device.cpp:26-28`).
      */
-    DeviceWrapper(const std::string& name, device_index index);
+    DeviceWrapper(const std::string& name, device_index_t index);
+
+    DeviceWrapper(device_id_t id, device_index_t index);
+
+    ~DeviceWrapper();
+
+    DeviceWrapper& operator=(const DeviceWrapper &) = delete;
+    DeviceWrapper(const DeviceWrapper &) = delete;
+
+    DeviceWrapper& operator=(const DeviceWrapper &&);
+    DeviceWrapper(const DeviceWrapper &&);
 
     /** @brief Return the underlying core device handle without retaining.
      *  @return (out-borrowed-view) The internal `device_ptr_` alias
@@ -81,14 +91,14 @@ public:
      *  t_abi_device_get_type_id does not return @c Tloat_Success
      *  (`src/cpp/core_bridge/device.cpp:35-39`).
      */
-    [[nodiscard]] device_type_id get_device_type_id() const;
+    [[nodiscard]] device_id_t get_device_type_id() const;
 
     /** @brief Query the device's core index.
      *  @return The core device index, or `-1` when
      *  t_abi_device_get_index does not return @c Tloat_Success
      *  (`src/cpp/core_bridge/device.cpp:42-46`).
      */
-    [[nodiscard]] device_index get_device_index() const;
+    [[nodiscard]] device_index_t get_device_index() const;
 
     /** @brief Format the device name as `"<type name>:<index>"`.
      *  @pre `device_ptr_` is a live core device handle.
@@ -110,7 +120,7 @@ private:
  *  t_abi_device_lookup_type does not return @c Tloat_Success
  *  (`src/cpp/core_bridge/device.cpp:57-62`).
  */
-device_type_id query_device_type_id(const std::string& name);
+device_id_t query_device_type_id(const std::string& name);
 
 /** @brief Look up a core device type name by id.
  *  @ingroup tloat_cpp_core_bridge
@@ -119,5 +129,5 @@ device_type_id query_device_type_id(const std::string& name);
  *  t_abi_device_get_type_name does not return @c Tloat_Success
  *  (`src/cpp/core_bridge/device.cpp:65-71`).
  */
-std::string query_device_type_name(const device_type_id& id);
+std::string query_device_type_name(const device_id_t& id);
 }

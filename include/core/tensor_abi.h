@@ -188,7 +188,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_dtype(
  * @pre Non-null `tensor`, `out_device_type_id` and `out_device_index`.
  * @return @c Tloat_Success or @c Tloat_Error_Nullptr.
  */
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_tensor_device(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_device(
     const Tloat_Tensor* tensor,
     Tloat_DeviceTypeId* out_device_type_id,
     int* out_device_index);
@@ -204,7 +204,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_tensor_device(
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_offset(
     const Tloat_Tensor* tensor,
-    uint64_t* out_offset);
+    int64_t* out_offset);
 
 /**
  * @brief Compute the logical data pointer of a tensor.

@@ -140,8 +140,8 @@ TEST(TensorAbiTest, NonCompactStridesAreNotContiguous) {
     const Tloat_TensorShape* shape = make_shape({2, 3});
     Tloat_TensorStride* stride = nullptr;
     constexpr std::array stride_data = {1, 2};
-    ASSERT_EQ(t_abi_create_tensor_stride_from_data(&stride, 2,
-                  stride_data.data()),
+    ASSERT_EQ(t_abi_tensor_stride_create_from_data(&stride, 2,
+                          stride_data.data()),
               Tloat_Success);
     const auto dtype = float32_id();
 
@@ -164,8 +164,8 @@ TEST(TensorAbiTest, ShapeStrideNdimMismatchReturnsShapeMismatch) {
     const Tloat_TensorShape* shape = make_shape({2, 3});
     Tloat_TensorStride* stride = nullptr;
     constexpr std::array stride_data = {3, 1, 1};
-    ASSERT_EQ(t_abi_create_tensor_stride_from_data(&stride, 3,
-                  stride_data.data()),
+    ASSERT_EQ(t_abi_tensor_stride_create_from_data(&stride, 3,
+                          stride_data.data()),
               Tloat_Success);
 
     Tloat_Tensor* tensor = nullptr;
@@ -297,13 +297,13 @@ TEST(TensorAbiTest, GetMetadataRejectsNullInputs) {
               Tloat_Error_OutOfBound);
 
     EXPECT_EQ(t_abi_tensor_get_dtype(tensor, nullptr), Tloat_Error_Nullptr);
-    EXPECT_EQ(t_abi_get_tensor_device(tensor, nullptr, nullptr),
+    EXPECT_EQ(t_abi_tensor_get_device(tensor, nullptr, nullptr),
               Tloat_Error_Nullptr);
     Tloat_DeviceTypeId out_type = -1;
     int out_index = -1;
-    EXPECT_EQ(t_abi_get_tensor_device(tensor, &out_type, nullptr),
+    EXPECT_EQ(t_abi_tensor_get_device(tensor, &out_type, nullptr),
               Tloat_Error_Nullptr);
-    EXPECT_EQ(t_abi_get_tensor_device(tensor, nullptr, &out_index),
+    EXPECT_EQ(t_abi_tensor_get_device(tensor, nullptr, &out_index),
               Tloat_Error_Nullptr);
     EXPECT_EQ(t_abi_tensor_get_offset(tensor, nullptr), Tloat_Error_Nullptr);
     EXPECT_EQ(t_abi_tensor_get_data(tensor, nullptr), Tloat_Error_Nullptr);
@@ -325,7 +325,7 @@ TEST(TensorAbiTest, DeviceComesFromStorage) {
 
     Tloat_DeviceTypeId out_type = -1;
     int out_index = -1;
-    ASSERT_EQ(t_abi_get_tensor_device(tensor, &out_type, &out_index),
+    ASSERT_EQ(t_abi_tensor_get_device(tensor, &out_type, &out_index),
               Tloat_Success);
     EXPECT_EQ(out_type, device->device_type_id);
     EXPECT_EQ(out_index, device->device_index);

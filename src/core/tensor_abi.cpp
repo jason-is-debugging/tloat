@@ -44,17 +44,17 @@ bool element_size_of(const Tloat_DataTypeId dtype, int& out_bytes) {
 }
 
 // Number of elements, with overflow detection.
-bool numel_of(const std::vector<std::int64_t>& dims, std::uint64_t& out_numel) {
-    std::uint64_t numel = 1;
+bool numel_of(const std::vector<std::int64_t>& dims, std::int64_t& out_numel) {
+    std::int64_t numel = 1;
     for (const auto dim : dims) {
         if (dim < 0) {
             return false;
         }
-        const auto d = static_cast<std::uint64_t>(dim);
-        if (d != 0 && numel > std::numeric_limits<std::uint64_t>::max() / d) {
+        if (dim != 0 &&
+            numel > std::numeric_limits<std::int64_t>::max() / dim) {
             return false;
         }
-        numel *= d;
+        numel *= dim;
     }
     out_numel = numel;
     return true;
@@ -301,7 +301,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_dtype(
     return Tloat_Success;
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_tensor_device(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_device(
     const Tloat_Tensor* tensor,
     Tloat_DeviceTypeId* out_device_type_id,
     int* out_device_index) {
@@ -318,7 +318,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_tensor_device(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_offset(
     const Tloat_Tensor* tensor,
-    uint64_t* out_offset) {
+    int64_t* out_offset) {
     if (tensor == nullptr || out_offset == nullptr) {
         set_error("null tensor or null output pointer while getting offset");
         return Tloat_Error_Nullptr;
@@ -374,13 +374,13 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_nbytes(
         set_error("the tensor dtype is not registered");
         return Tloat_Error_NotFound;
     }
-    std::uint64_t numel = 0;
+    std::int64_t numel = 0;
     if (!numel_of(tensor->dims, numel)) {
         set_error("the tensor numel overflows");
         return Tloat_Error_OutOfBound;
     }
-    const auto bytes = static_cast<std::uint64_t>(element_size);
-    if (numel > std::numeric_limits<std::uint64_t>::max() / bytes) {
+    const auto bytes = static_cast<std::int64_t>(element_size);
+    if (numel > std::numeric_limits<std::int64_t>::max() / bytes) {
         set_error("the tensor byte size overflows");
         return Tloat_Error_OutOfBound;
     }

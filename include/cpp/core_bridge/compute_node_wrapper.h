@@ -320,7 +320,8 @@ public:
      *  (`src/core/compute_graph_abi.cpp:123-124`).
      */
     void set_inputs(std::span<const ComputeNodeWrapper> inputs) const;
-    [[nodiscard]] TensorDataWrapper tensor_wrapper() const;
+
+    [[nodiscard]] TensorDataWrapper tensor_wrapper();
 
 private:
     Tloat_ComputeNode* node_ptr_ = nullptr;

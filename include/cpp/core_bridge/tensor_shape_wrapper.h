@@ -33,6 +33,13 @@ public:
 
     ~TensorShapeWrapper();
 
+    TensorShapeWrapper& operator=(const TensorShapeWrapper&) = delete;
+    TensorShapeWrapper(const TensorShapeWrapper&) = delete;
+
+    TensorShapeWrapper& operator=(TensorShapeWrapper&& data) noexcept;
+    TensorShapeWrapper(TensorShapeWrapper&& data) noexcept;
+
+
     // this returns a value, not a reference. Do not assign, use `set` instead
     tensor_shape_dim_t operator[](std::int32_t index) const;
 

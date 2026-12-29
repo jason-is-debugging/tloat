@@ -103,7 +103,7 @@ Tloat_ReturnCodeT acquire_inputs(const Tloat_ComputeNode** inputs,
     }
     try {
         out_inputs.clear();
-        out_inputs.reserve(static_cast<std::size_t>(n_inputs));
+        out_inputs.resize(static_cast<std::size_t>(n_inputs));
         for (int i = 0; i < n_inputs; ++i) {
             auto* input = const_cast<Node*>(inputs[i]);
             retain(input);
@@ -216,7 +216,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_copy_node(
 }
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_get_node_tensor(
-    const Tloat_ComputeNode* node,
+    Tloat_ComputeNode* node,
     Tloat_Tensor** out_tensor) {
     if (node == nullptr || out_tensor == nullptr) {
         set_error("the compute node or output tensor is nullptr");

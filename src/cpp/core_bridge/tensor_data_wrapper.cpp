@@ -24,8 +24,8 @@
 
 namespace tloat::core_bridge {
 
-TensorDataWrapper::TensorDataWrapper(Storage storage,
-                                     Device device,
+TensorDataWrapper::TensorDataWrapper(StorageWrapper storage,
+                                     DeviceWrapper device,
                                      TensorShapeWrapper shape,
                                      TensorStrideWrapper stride,
                                      DatatypeWrapper datatype,
@@ -42,7 +42,7 @@ std::vector<tensor_shape_dim_t> TensorDataWrapper::shape() const {
     std::vector<tensor_shape_dim_t> shape;
     long ndim = -1;
     check_abi(t_abi_tensor_get_ndim(tensor_ptr_, &ndim), t_abi_get_message());
-    shape.reserve(ndim);
+    shape.resize(ndim);
     check_abi(t_abi_tensor_get_shape(tensor_ptr_, shape.data(), ndim),
               t_abi_get_message());
     return shape;
@@ -53,7 +53,7 @@ std::vector<tensor_shape_dim_t> TensorDataWrapper::stride() const {
     std::vector<tensor_shape_dim_t> stride;
     long ndim = -1;
     check_abi(t_abi_tensor_get_ndim(tensor_ptr_, &ndim), t_abi_get_message());
-    stride.reserve(ndim);
+    stride.resize(ndim);
     check_abi(t_abi_tensor_get_shape(tensor_ptr_, stride.data(), ndim),
               t_abi_get_message());
     return stride;
@@ -63,6 +63,27 @@ int64_t TensorDataWrapper::numel() const {
     long numel = -1;
     check_abi(t_abi_tensor_get_numel(tensor_ptr_, &numel), t_abi_get_message());
     return numel;
+}
+
+DatatypeWrapper TensorDataWrapper::dtype() const {
+    datatype_id id;
+    t_abi_tensor_get_dtype(tensor_ptr_, &id);
+    return DatatypeWrapper(id);
+}
+
+std::int64_t TensorDataWrapper::offset() const {
+    std::int64_t offset = 0;
+    t_abi_tensor_get_offset(tensor_ptr_, &offset);
+    return offset;
+}
+
+DeviceWrapper TensorDataWrapper::device() const {
+    device_id_t id = -1;
+    device_index_t index = -1;
+    check_abi(
+        t_abi_tensor_get_device(tensor_ptr_, &id, &index),
+        t_abi_get_message());
+    return {id, index};
 }
 
 

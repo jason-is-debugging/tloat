@@ -78,7 +78,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_device_get_type_name(
         const auto device_type_name = device_registry::get_static_instance().
             get_name(
                 device_type_id);
-        if (device_type_name.length() > max_buf_len - 1) {
+        if (device_type_name.length() > static_cast<size_t>(max_buf_len - 1)) {
             // '\0' takes one
             set_error(
                 "The deivce typename is too long to fit output buffer");

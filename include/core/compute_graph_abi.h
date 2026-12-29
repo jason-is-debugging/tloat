@@ -155,7 +155,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_copy_node(
  *  @c Tloat_Error_Unevaluated.
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_get_node_tensor(
-    const Tloat_ComputeNode* node,
+    Tloat_ComputeNode* node,
     Tloat_Tensor** out_tensor);
 
 /** @brief Query the operator ID of @p node (-1 for leaves).

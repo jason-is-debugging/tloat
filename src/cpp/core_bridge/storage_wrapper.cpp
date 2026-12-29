@@ -17,42 +17,54 @@
 //
 //
 
-#include "cpp/core_bridge/StorageWrapper.h"
+#include "cpp/core_bridge/storage_wrapper.h"
 
 #include <stdexcept>
+
+#include "cpp/error.h"
 
 namespace tloat::core_bridge {
 
 StorageWrapper::StorageWrapper(const DeviceWrapper device,
-                 const std::size_t nbytes,
-                 const std::int64_t alignment = Default_Alignment) {
+                               const std::size_t nbytes,
+                               const std::int64_t alignment =
+                                   Default_Alignment) {
 
-    if (const auto code = t_abi_storage_create(&this->storage_ptr_,
-                                               nbytes,
-                                               alignment,
-                                               device.get_abi_handler_ptr());
-        code != Tloat_Success) {
-        throw std::runtime_error("storage initialize failed");
-    }
+    check_abi(t_abi_storage_create(&this->storage_ptr_,
+                                   nbytes,
+                                   alignment,
+                                   device.get_abi_handler_ptr()),
+              t_abi_get_message());
+}
+
+StorageWrapper::~StorageWrapper() {
+    check_abi(t_abi_storage_destroy(storage_ptr_), t_abi_get_message());
+}
+
+StorageWrapper& StorageWrapper::operator=(StorageWrapper&& other) noexcept {
+    this->storage_ptr_ = other.storage_ptr_;
+    other.storage_ptr_ = nullptr;
+    return *this;
+}
+
+StorageWrapper::StorageWrapper(StorageWrapper&& other) noexcept {
+    this->storage_ptr_ = other.storage_ptr_;
+    other.storage_ptr_ = nullptr;
 }
 
 std::span<char> StorageWrapper::get() const {
     const auto size = get_nbytes();
     void* res;
-    if (const auto code = t_abi_storage_get_data(storage_ptr_, &res); code !=
-        Tloat_Success) {
-        throw std::runtime_error("get data failed");
-    }
+    check_abi(t_abi_storage_get_data(storage_ptr_, &res), t_abi_get_message());
     // ReSharper disable once CppDFALocalValueEscapesFunction
     return {static_cast<char*>(res), size};
 }
 
 std::size_t StorageWrapper::get_nbytes() const {
     std::size_t size = 0;
-    if (const auto code = t_abi_storage_get_byte_size(storage_ptr_, &size);
-        code != Tloat_Success) {
-        throw std::runtime_error("storage get_byte_size() failed");
-    }
+    check_abi(t_abi_storage_get_byte_size(storage_ptr_, &size),
+              t_abi_get_message());
+
     return size;
 }
 

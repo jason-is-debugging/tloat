@@ -34,6 +34,13 @@ public:
 
     ~TensorStrideWrapper();
 
+    TensorStrideWrapper& operator=(const TensorStrideWrapper&) = delete;
+    TensorStrideWrapper(const TensorStrideWrapper&) = delete;
+
+    TensorStrideWrapper& operator=(TensorStrideWrapper&& data) noexcept;
+    TensorStrideWrapper(TensorStrideWrapper&& data) noexcept;
+
+
     tensor_shape_dim_t operator[](std::int32_t index) const;
 
     [[nodiscard]] tensor_shape_dim_t at(int32_t index) const;

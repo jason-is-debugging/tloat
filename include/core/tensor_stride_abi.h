@@ -72,10 +72,10 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_destroy(
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
  * @c Tloat_Error_InputInvalid or @c Tloat_Error_AllocationFailed.
  */
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_tensor_stride_from_data(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_create_from_data(
     Tloat_TensorStride** stride,
-    int size,
-    const int* strides);
+    long size,
+    const long* strides);
 
 /**
  * @brief Query the number of strides in a tensor stride handle.

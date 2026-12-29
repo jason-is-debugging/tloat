@@ -27,23 +27,23 @@
 
 namespace {
 
-std::array<int, 8> read_dims(const Tloat_TensorShape* shape) {
-    std::array<int, 8> dims{};
+std::array<std::int64_t, 8> read_dims(const Tloat_TensorShape* shape) {
+    std::array<std::int64_t, 8> dims{};
     EXPECT_EQ(t_abi_tensor_shape_get_data(shape, dims.data(),
-                                             static_cast<int>(dims.size())),
+                  static_cast<int>(dims.size())),
               Tloat_Success);
     return dims;
 }
 
-}  // namespace
+} // namespace
 
 TEST(TensorShapeAbiTest, CreateEmptyShape) {
     Tloat_TensorShape* shape = nullptr;
     ASSERT_EQ(t_abi_tensor_shape_create(&shape, 0), Tloat_Success);
     ASSERT_NE(shape, nullptr);
 
-    int ndim = -1;
-    ASSERT_EQ(t_abi_tensor_shape_get_dims(shape, &ndim), Tloat_Success);
+    std::int64_t ndim = -1;
+    ASSERT_EQ(t_abi_tensor_shape_get_ndim(shape, &ndim), Tloat_Success);
     EXPECT_EQ(ndim, 0);
 
     EXPECT_EQ(t_abi_tensor_shape_destroy(shape), Tloat_Success);
@@ -53,30 +53,30 @@ TEST(TensorShapeAbiTest, CreateShapeIsZeroInitializedAndSettable) {
     Tloat_TensorShape* shape = nullptr;
     ASSERT_EQ(t_abi_tensor_shape_create(&shape, 3), Tloat_Success);
 
-    int ndim = -1;
-    ASSERT_EQ(t_abi_tensor_shape_get_dims(shape, &ndim), Tloat_Success);
+    std::int64_t ndim = -1;
+    ASSERT_EQ(t_abi_tensor_shape_get_ndim(shape, &ndim), Tloat_Success);
     EXPECT_EQ(ndim, 3);
-    EXPECT_EQ(read_dims(shape), (std::array<int, 8>{0, 0, 0}));
+    EXPECT_EQ(read_dims(shape), (std::array<std::int64_t, 8>{0, 0, 0}));
 
     ASSERT_EQ(t_abi_tensor_shape_set_dim(shape, 0, 2), Tloat_Success);
     ASSERT_EQ(t_abi_tensor_shape_set_dim(shape, 1, 3), Tloat_Success);
     ASSERT_EQ(t_abi_tensor_shape_set_dim(shape, 2, 4), Tloat_Success);
-    EXPECT_EQ(read_dims(shape), (std::array<int, 8>{2, 3, 4}));
+    EXPECT_EQ(read_dims(shape), (std::array<std::int64_t, 8>{2, 3, 4}));
 
     EXPECT_EQ(t_abi_tensor_shape_destroy(shape), Tloat_Success);
 }
 
 TEST(TensorShapeAbiTest, CreateFromData) {
-    constexpr std::array data = {2, 3, 4};
+    constexpr std::array<long, 3> data = {2, 3, 4};
     Tloat_TensorShape* shape = nullptr;
     ASSERT_EQ(t_abi_tensor_shape_create_from_data(
                   &shape, static_cast<int>(data.size()), data.data()),
               Tloat_Success);
 
-    int ndim = -1;
-    ASSERT_EQ(t_abi_tensor_shape_get_dims(shape, &ndim), Tloat_Success);
+    std::int64_t ndim = -1;
+    ASSERT_EQ(t_abi_tensor_shape_get_ndim(shape, &ndim), Tloat_Success);
     EXPECT_EQ(ndim, 3);
-    EXPECT_EQ(read_dims(shape), (std::array<int, 8>{2, 3, 4}));
+    EXPECT_EQ(read_dims(shape), (std::array<std::int64_t, 8>{2, 3, 4}));
 
     EXPECT_EQ(t_abi_tensor_shape_destroy(shape), Tloat_Success);
 }
@@ -97,7 +97,7 @@ TEST(TensorShapeAbiTest, CreateFromDataRejectsInvalidInputs) {
     EXPECT_EQ(t_abi_tensor_shape_create_from_data(&shape, 2, nullptr),
               Tloat_Error_Nullptr);
 
-    constexpr std::array negative = {2, -3};
+    constexpr std::array<long,2> negative = {2, -3};
     EXPECT_EQ(t_abi_tensor_shape_create_from_data(&shape, 2, negative.data()),
               Tloat_Error_InputInvalid);
     EXPECT_EQ(shape, nullptr);
@@ -112,13 +112,13 @@ TEST(TensorShapeAbiTest, GetDimsAndDataRejectInvalidInputs) {
     Tloat_TensorShape* shape = nullptr;
     ASSERT_EQ(t_abi_tensor_shape_create(&shape, 2), Tloat_Success);
 
-    int ndim = 0;
-    EXPECT_EQ(t_abi_tensor_shape_get_dims(nullptr, &ndim),
+    std::int64_t ndim = 0;
+    EXPECT_EQ(t_abi_tensor_shape_get_ndim(nullptr, &ndim),
               Tloat_Error_Nullptr);
     EXPECT_EQ(t_abi_tensor_shape_get_ndim(shape, nullptr),
               Tloat_Error_Nullptr);
 
-    std::array<int, 4> dims{};
+    std::array<std::int64_t, 4> dims{};
     EXPECT_EQ(t_abi_tensor_shape_get_data(nullptr, dims.data(), 4),
               Tloat_Error_Nullptr);
     EXPECT_EQ(t_abi_tensor_shape_get_data(shape, nullptr, 4),
@@ -130,14 +130,14 @@ TEST(TensorShapeAbiTest, GetDimsAndDataRejectInvalidInputs) {
 }
 
 TEST(TensorShapeAbiTest, GetDataWithTooSmallBufferReturnsOutOfBound) {
-    constexpr std::array data = {2, 3, 4};
+    constexpr std::array<long,3> data = {2, 3, 4};
     Tloat_TensorShape* shape = nullptr;
     ASSERT_EQ(t_abi_tensor_shape_create_from_data(&shape, 3, data.data()),
               Tloat_Success);
 
-    std::array<int, 2> small{};
+    std::array<std::int64_t, 2> small{};
     EXPECT_EQ(t_abi_tensor_shape_get_data(shape, small.data(),
-                                              static_cast<int>(small.size())),
+                  static_cast<int>(small.size())),
               Tloat_Error_OutOfBound);
     EXPECT_NE(std::string(t_abi_get_message()).find("too small"),
               std::string::npos);
@@ -162,10 +162,10 @@ TEST(TensorShapeAbiTest, SetDimRejectsInvalidInputs) {
 }
 
 TEST(TensorShapeAbiTest, CompareShapes) {
-    constexpr std::array data = {2, 3, 4};
-    constexpr std::array same = {2, 3, 4};
-    constexpr std::array different = {2, 3, 5};
-    constexpr std::array shorter = {2, 3};
+    constexpr std::array<long,3> data = {2, 3, 4};
+    constexpr std::array<long,3> same = {2, 3, 4};
+    constexpr std::array<long,3> different = {2, 3, 5};
+    constexpr std::array<long,2> shorter = {2, 3};
 
     Tloat_TensorShape* lhs = nullptr;
     Tloat_TensorShape* rhs_same = nullptr;
@@ -182,7 +182,7 @@ TEST(TensorShapeAbiTest, CompareShapes) {
                   &rhs_shorter, 2, shorter.data()),
               Tloat_Success);
 
-    int equal = -1;
+    std::int32_t equal = -1;
     ASSERT_EQ(t_abi_tensor_shape_compare(lhs, rhs_same, &equal), Tloat_Success);
     EXPECT_EQ(equal, 1);
 
@@ -211,8 +211,8 @@ TEST(TensorShapeAbiTest, CompareShapes) {
 }
 
 TEST(TensorShapeAbiTest, BroadcastTwoShapesIntoDestination) {
-    constexpr std::array src1_data = {2, 1, 4};
-    constexpr std::array src2_data = {3, 1};
+    constexpr std::array<long,3> src1_data = {2, 1, 4};
+    constexpr std::array<long,2> src2_data = {3, 1};
     Tloat_TensorShape* src1 = nullptr;
     Tloat_TensorShape* src2 = nullptr;
     Tloat_TensorShape* dest = nullptr;
@@ -223,10 +223,10 @@ TEST(TensorShapeAbiTest, BroadcastTwoShapesIntoDestination) {
     ASSERT_EQ(t_abi_tensor_shape_create(&dest, 0), Tloat_Success);
 
     ASSERT_EQ(t_abi_tensor_shape_broadcast(src1, src2, dest), Tloat_Success);
-    EXPECT_EQ(read_dims(dest), (std::array<int, 8>{2, 3, 4}));
+    EXPECT_EQ(read_dims(dest), (std::array<std::int64_t, 8>{2, 3, 4}));
 
-    int ndim = -1;
-    ASSERT_EQ(t_abi_tensor_shape_get_dims(dest, &ndim), Tloat_Success);
+    std::int64_t ndim = -1;
+    ASSERT_EQ(t_abi_tensor_shape_get_ndim(dest, &ndim), Tloat_Success);
     EXPECT_EQ(ndim, 3);
 
     EXPECT_EQ(t_abi_tensor_shape_destroy(src1), Tloat_Success);
@@ -235,7 +235,7 @@ TEST(TensorShapeAbiTest, BroadcastTwoShapesIntoDestination) {
 }
 
 TEST(TensorShapeAbiTest, BroadcastEqualShapesKeepsDims) {
-    constexpr std::array data = {2, 3};
+    constexpr std::array<long,2> data = {2, 3};
     Tloat_TensorShape* src1 = nullptr;
     Tloat_TensorShape* src2 = nullptr;
     Tloat_TensorShape* dest = nullptr;
@@ -246,7 +246,7 @@ TEST(TensorShapeAbiTest, BroadcastEqualShapesKeepsDims) {
     ASSERT_EQ(t_abi_tensor_shape_create(&dest, 1), Tloat_Success);
 
     ASSERT_EQ(t_abi_tensor_shape_broadcast(src1, src2, dest), Tloat_Success);
-    EXPECT_EQ(read_dims(dest), (std::array<int, 8>{2, 3}));
+    EXPECT_EQ(read_dims(dest), (std::array<std::int64_t, 8>{2, 3}));
 
     EXPECT_EQ(t_abi_tensor_shape_destroy(src1), Tloat_Success);
     EXPECT_EQ(t_abi_tensor_shape_destroy(src2), Tloat_Success);
@@ -254,8 +254,8 @@ TEST(TensorShapeAbiTest, BroadcastEqualShapesKeepsDims) {
 }
 
 TEST(TensorShapeAbiTest, BroadcastIncompatibleShapesReturnsMismatch) {
-    constexpr std::array src1_data = {2, 3};
-    constexpr std::array src2_data = {2, 4};
+    constexpr std::array<long,2> src1_data = {2, 3};
+    constexpr std::array<long,2> src2_data = {2, 4};
     Tloat_TensorShape* src1 = nullptr;
     Tloat_TensorShape* src2 = nullptr;
     Tloat_TensorShape* dest = nullptr;
@@ -268,7 +268,7 @@ TEST(TensorShapeAbiTest, BroadcastIncompatibleShapesReturnsMismatch) {
     EXPECT_EQ(t_abi_tensor_shape_broadcast(src1, src2, dest),
               Tloat_Error_TensorShapeMismatch);
     // The destination is left untouched on failure.
-    EXPECT_EQ(read_dims(dest), (std::array<int, 8>{0}));
+    EXPECT_EQ(read_dims(dest), (std::array<std::int64_t, 8>{}));
 
     EXPECT_EQ(t_abi_tensor_shape_destroy(src1), Tloat_Success);
     EXPECT_EQ(t_abi_tensor_shape_destroy(src2), Tloat_Success);

@@ -42,7 +42,7 @@ ComputeNodeWrapper ComputeNodeWrapper::from_inputs(
     const Tloat_OperatorId op_id,
     const std::span<const ComputeNodeWrapper> inputs) {
     std::vector<const Tloat_ComputeNode*> raw_inputs;
-    raw_inputs.reserve(inputs.size());
+    raw_inputs.resize(inputs.size());
     for (const auto& input : inputs) {
         if (input.empty()) {
             throw Error(Tloat_Error_Nullptr,
@@ -110,7 +110,8 @@ bool ComputeNodeWrapper::empty() const noexcept {
 
 void ComputeNodeWrapper::reset() noexcept {
     if (node_ptr_ != nullptr) {
-        t_abi_graph_destroy_node(std::exchange(node_ptr_, nullptr));
+        check_abi(t_abi_graph_destroy_node(std::exchange(node_ptr_, nullptr)),
+                  t_abi_get_message());
     }
 }
 
@@ -151,7 +152,7 @@ Tloat_OperatorId ComputeNodeWrapper::op_id() const {
     }
     Tloat_OperatorId out_op_id = -1;
     check_abi(t_abi_graph_get_node_op(node_ptr_, &out_op_id),
-              "t_abi_graph_get_node_op");
+              t_abi_get_message());
     return out_op_id;
 }
 
@@ -193,7 +194,7 @@ void ComputeNodeWrapper::set_inputs(
                     "ComputeNodeWrapper::set_inputs: empty node");
     }
     std::vector<const Tloat_ComputeNode*> raw_inputs;
-    raw_inputs.reserve(inputs.size());
+    raw_inputs.resize(inputs.size());
     for (const auto& input : inputs) {
         if (input.empty()) {
             throw Error(Tloat_Error_Nullptr,
@@ -208,7 +209,7 @@ void ComputeNodeWrapper::set_inputs(
               "t_abi_graph_set_node_inputs");
 }
 
-TensorDataWrapper ComputeNodeWrapper::tensor_wrapper() const {
+TensorDataWrapper ComputeNodeWrapper::tensor_wrapper() {
     return TensorDataWrapper(tensor_ptr());
 }
 

@@ -21,45 +21,35 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <utility>
 
 #include "cpp/error.h"
 
 namespace tloat::core_bridge {
 
-TensorDataWrapper::TensorDataWrapper(const StorageWrapper& storage,
-                                     const TensorShapeWrapper& shape,
-                                     const TensorStrideWrapper& stride,
-                                     const DatatypeWrapper datatype,
-                                     const std::int64_t offset) {
-
-    check_abi(t_abi_tensor_create(
-                  &(this->tensor_ptr_),
-                  storage.get_abi_handler_pointer(),
-                  shape.get_abi_handler_pointer(),
-                  stride.get_abi_handler_pointer(),
-                  datatype.id(),
-                  offset
-                  ),
-              "TensorDataWrapper::TensorDataWrapper");
-}
-
-TensorDataWrapper::~TensorDataWrapper() noexcept {
-    t_abi_tensor_destroy(this->tensor_ptr_);
-    this->tensor_ptr_ = nullptr;
-}
-
-
 TensorDataWrapper::TensorDataWrapper(Tloat_Tensor* tensor_ptr)
-    : tensor_ptr_(tensor_ptr) {
+    : tensor_ptr_(tensor_ptr,
+                  [](Tloat_Tensor* p) {
+                      (void) t_abi_tensor_destroy(p);
+                  }) {
 }
+
+TensorDataWrapper::TensorDataWrapper(const TensorDataWrapper& other) = default;
+TensorDataWrapper& TensorDataWrapper::operator=(
+    const TensorDataWrapper& other) = default;
+TensorDataWrapper::TensorDataWrapper(TensorDataWrapper&& other) noexcept
+= default;
+TensorDataWrapper& TensorDataWrapper::operator=(
+    TensorDataWrapper&& other) noexcept = default;
+TensorDataWrapper::~TensorDataWrapper() = default;
 
 std::vector<tensor_shape_dim_t> TensorDataWrapper::shape() const {
     long ndim = -1;
-    check_abi(t_abi_tensor_get_ndim(tensor_ptr_, &ndim),
+    check_abi(t_abi_tensor_get_ndim(tensor_ptr_.get(), &ndim),
               "t_abi_tensor_get_ndim");
     std::vector<tensor_shape_dim_t> shape(static_cast<std::size_t>(ndim));
     if (ndim > 0) {
-        check_abi(t_abi_tensor_get_shape(tensor_ptr_, shape.data(), ndim),
+        check_abi(t_abi_tensor_get_shape(tensor_ptr_.get(), shape.data(), ndim),
                   "t_abi_tensor_get_shape");
     }
     return shape;
@@ -68,12 +58,12 @@ std::vector<tensor_shape_dim_t> TensorDataWrapper::shape() const {
 
 std::vector<tensor_shape_dim_t> TensorDataWrapper::stride() const {
     long ndim = -1;
-    check_abi(t_abi_tensor_get_ndim(tensor_ptr_, &ndim),
+    check_abi(t_abi_tensor_get_ndim(tensor_ptr_.get(), &ndim),
               "t_abi_tensor_get_ndim");
     std::vector<int> raw_strides(
         static_cast<std::size_t>(std::max<long>(ndim, 1)));
     if (ndim > 0) {
-        check_abi(t_abi_tensor_get_stride(tensor_ptr_,
+        check_abi(t_abi_tensor_get_stride(tensor_ptr_.get(),
                                           raw_strides.data(),
                                           static_cast<int>(ndim)),
                   "t_abi_tensor_get_stride");
@@ -89,21 +79,21 @@ std::vector<tensor_shape_dim_t> TensorDataWrapper::stride() const {
 
 int64_t TensorDataWrapper::numel() const {
     long numel = -1;
-    check_abi(t_abi_tensor_get_numel(tensor_ptr_, &numel),
+    check_abi(t_abi_tensor_get_numel(tensor_ptr_.get(), &numel),
               "t_abi_tensor_get_numel");
     return numel;
 }
 
 DatatypeWrapper TensorDataWrapper::dtype() const {
     datatype_id id = -1;
-    check_abi(t_abi_tensor_get_dtype(tensor_ptr_, &id),
+    check_abi(t_abi_tensor_get_dtype(tensor_ptr_.get(), &id),
               "t_abi_tensor_get_dtype");
     return DatatypeWrapper(id);
 }
 
 std::int64_t TensorDataWrapper::offset() const {
     std::int64_t offset = 0;
-    check_abi(t_abi_tensor_get_offset(tensor_ptr_, &offset),
+    check_abi(t_abi_tensor_get_offset(tensor_ptr_.get(), &offset),
               "t_abi_tensor_get_offset");
     return offset;
 }
@@ -111,24 +101,32 @@ std::int64_t TensorDataWrapper::offset() const {
 DeviceWrapper TensorDataWrapper::device() const {
     device_id_t id = -1;
     device_index_t index = -1;
-    check_abi(t_abi_tensor_get_device(tensor_ptr_, &id, &index),
+    check_abi(t_abi_tensor_get_device(tensor_ptr_.get(), &id, &index),
               "t_abi_tensor_get_device");
     return {id, index};
 }
 
 bool TensorDataWrapper::is_contiguous() const {
     std::int32_t out = 0;
-    check_abi(t_abi_tensor_is_contiguous(this->tensor_ptr_, &out),
+    check_abi(t_abi_tensor_is_contiguous(this->tensor_ptr_.get(), &out),
               "Tensor Data Wrapper");
     return static_cast<bool>(out);
 }
 
 StorageWrapper TensorDataWrapper::storage() const {
     Tloat_Storage* res;
-    check_abi(t_abi_tensor_get_storage(tensor_ptr_, &res),
+    check_abi(t_abi_tensor_get_storage(tensor_ptr_.get(), &res),
               "TensorDataWrapper::storage()");
     return StorageWrapper(res);
 }
 
+const Tloat_Tensor* TensorDataWrapper::get_abi_handler_pointer() const {
+    return tensor_ptr_.get();
+}
+
+// ReSharper disable once CppMemberFunctionMayBeConst
+Tloat_Tensor* TensorDataWrapper::get_mutable_abi_handler_pointer() {
+    return tensor_ptr_.get();
+}
 
 }

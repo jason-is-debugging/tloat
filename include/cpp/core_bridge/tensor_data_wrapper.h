@@ -17,6 +17,8 @@
 //
 //
 #pragma once
+#include <memory>
+
 #include "core/tensor_abi.h"
 
 #include "datatype_wrapper.h"
@@ -25,17 +27,33 @@
 #include "tensor_stride_wrapper.h"
 
 namespace tloat::core_bridge {
+/** @brief Shared-ownership wrapper around a core `Tloat_Tensor*` handle.
+ *  @ingroup tloat_cpp_core_bridge
+ *  @details Every `TensorDataWrapper` shares ownership of one core tensor
+ *  handle (its metadata: shape/stride/offset/dtype) via a shared control
+ *  block; copying yields another alias to the same handle, and the handle is
+ *  destroyed once the last alias goes away. Distinct metadata corresponds to
+ *  distinct tensor handles created through the core ABI; different handles
+ *  share the same underlying `Storage` block. Only `Storage` has an
+ *  owning/view distinction; a tensor handle is never a view.
+ */
 class TensorDataWrapper {
 public:
-    TensorDataWrapper(const StorageWrapper& storage,
-                      const TensorShapeWrapper& shape,
-                      const TensorStrideWrapper& stride,
-                      DatatypeWrapper datatype,
-                      std::int64_t offset);
-
-    ~TensorDataWrapper() noexcept;
-
+    /** @brief Adopt a newly created core tensor handle (out-retained-caller-owned).
+     *  @param[in] tensor_ptr (in-out-mutable) Core tensor handle created by
+     *  t_abi_tensor_copy or t_abi_tensor_create; nullptr yields an empty
+     *  wrapper. Ownership transfers to this wrapper, which calls
+     *  t_abi_tensor_destroy when the last alias is destroyed.
+     */
     explicit TensorDataWrapper(Tloat_Tensor* tensor_ptr);
+
+    /** @brief Share ownership with @p other without creating a new handle. */
+    TensorDataWrapper(const TensorDataWrapper& other);
+    TensorDataWrapper& operator=(const TensorDataWrapper& other);
+
+    TensorDataWrapper(TensorDataWrapper&& other) noexcept;
+    TensorDataWrapper& operator=(TensorDataWrapper&& other) noexcept;
+    ~TensorDataWrapper() noexcept;
 
     [[nodiscard]] std::vector<tensor_shape_dim_t> shape() const;
     [[nodiscard]] std::vector<tensor_shape_dim_t> stride() const;
@@ -45,10 +63,12 @@ public:
     [[nodiscard]] DeviceWrapper device() const;
     [[nodiscard]] bool is_contiguous() const;
     [[nodiscard]] StorageWrapper storage() const;
+    [[nodiscard]] const Tloat_Tensor* get_abi_handler_pointer() const;
+
+    // ---------------------- Mutable access (non-const only) ----------------------
+    [[nodiscard]] Tloat_Tensor* get_mutable_abi_handler_pointer();
 
 private:
-    /// Borrowed core tensor view; keep the owning node or tensor alive while
-    /// using this wrapper.
-    Tloat_Tensor* tensor_ptr_ = nullptr;
+    std::shared_ptr<Tloat_Tensor> tensor_ptr_;
 };
 }

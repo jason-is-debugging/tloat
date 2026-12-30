@@ -209,8 +209,11 @@ void ComputeNodeWrapper::set_inputs(
               "t_abi_graph_set_node_inputs");
 }
 
-TensorDataWrapper ComputeNodeWrapper::tensor_wrapper()  {
-    return TensorDataWrapper(tensor_ptr());
+TensorDataWrapper ComputeNodeWrapper::tensor_wrapper() const {
+    Tloat_Tensor* copied = nullptr;
+    check_abi(t_abi_tensor_copy(&copied, tensor_ptr()),
+              "ComputeNodeWrapper::tensor_wrapper");
+    return TensorDataWrapper(copied);
 }
 
 } // namespace tloat::core_bridge

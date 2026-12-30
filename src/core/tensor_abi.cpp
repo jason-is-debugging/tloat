@@ -213,6 +213,27 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_destroy(
     return Tloat_Success;
 }
 
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_copy(
+    Tloat_Tensor** out_tensor,
+    const Tloat_Tensor* src) {
+    if (out_tensor == nullptr || src == nullptr) {
+        set_error("null tensor while copying tensor");
+        return Tloat_Error_Nullptr;
+    }
+    if (src->storage.block == nullptr) {
+        set_error("the source tensor has no underlying storage block");
+        return Tloat_Error_Internal;
+    }
+    try {
+        auto* copy = new Tloat_Tensor(*src);
+        *out_tensor = copy;
+        return Tloat_Success;
+    } catch (const std::bad_alloc&) {
+        set_error("failed to allocate tensor copy");
+        return Tloat_Error_AllocationFailed;
+    }
+}
+
 // ------------------------------ Metadata ------------------------------
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_ndim(
@@ -470,21 +491,24 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_set_offset(
     return Tloat_Success;
 }
 
-// ReSharper disable once CppParameterMayBeConstPtrOrRef
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_storage(Tloat_Tensor* tensor,
-                                           Tloat_Storage** dst) {
-    if (tensor == nullptr) {
-        set_error("the tensor is nullptr");
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_storage(
+    const Tloat_Tensor* tensor,
+    Tloat_Storage** dst) {
+    if (tensor == nullptr || dst == nullptr) {
+        set_error("null tensor or null output storage while getting storage");
         return Tloat_Error_Nullptr;
     }
-    if (dst == nullptr) {
-        set_error("the output storage is nullptr");
-        return Tloat_Error_Nullptr;
+    if (tensor->storage.block == nullptr) {
+        set_error("the tensor has no underlying storage block");
+        return Tloat_Error_Internal;
     }
-    *dst = ;
-    (*dst)->is_view = true;
-
-    return Tloat_Success;
+    try {
+        *dst = create_tloat_storage_view_ptr(tensor->storage);
+        return Tloat_Success;
+    } catch (const std::bad_alloc&) {
+        set_error("failed to allocate storage view");
+        return Tloat_Error_AllocationFailed;
+    }
 }
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_validate(

@@ -32,14 +32,14 @@
 namespace tloat {
 
 template <TensorElement T>
-long Tensor<T>::ndim() {
+long Tensor<T>::ndim() const {
     const core_bridge::TensorDataWrapper tensor_data_wrapper = compute_node_.
         tensor_wrapper();
     return static_cast<long>(tensor_data_wrapper.shape().size());
 }
 
 template <TensorElement T>
-long Tensor<T>::dim(const int index) {
+long Tensor<T>::dim(const int index) const {
     if (index < 0) {
         throw std::out_of_range("Tensor<T>::dim: negative dimension index");
     }
@@ -53,14 +53,14 @@ long Tensor<T>::dim(const int index) {
 }
 
 template <TensorElement T>
-std::int64_t Tensor<T>::numel() {
+std::int64_t Tensor<T>::numel() const {
     const core_bridge::TensorDataWrapper tensor_data_wrapper = compute_node_.
         tensor_wrapper();
     return tensor_data_wrapper.numel();
 }
 
 template <TensorElement T>
-std::int64_t Tensor<T>::nbytes() {
+std::int64_t Tensor<T>::nbytes() const {
     const core_bridge::TensorDataWrapper tensor_data_wrapper = compute_node_.
         tensor_wrapper();
     return tensor_data_wrapper.numel() *
@@ -68,7 +68,7 @@ std::int64_t Tensor<T>::nbytes() {
 }
 
 template <TensorElement T>
-Tloat_DataTypeId Tensor<T>::dtype_id() {
+Tloat_DataTypeId Tensor<T>::dtype_id() const {
     const core_bridge::TensorDataWrapper tensor_data_wrapper = compute_node_.
         tensor_wrapper();
 
@@ -76,14 +76,14 @@ Tloat_DataTypeId Tensor<T>::dtype_id() {
 }
 
 template <TensorElement T>
-bool Tensor<T>::is_contiguous() {
+bool Tensor<T>::is_contiguous() const {
     const core_bridge::TensorDataWrapper tensor_data_wrapper = compute_node_.
         tensor_wrapper();
     return tensor_data_wrapper.is_contiguous();
 }
 
 template <TensorElement T>
-bool Tensor<T>::shares_storage(const Tensor& other) {
+bool Tensor<T>::shares_storage(const Tensor& other) const {
     int out_res = 0;
     core_bridge::check_abi(t_abi_tensor_shares_storage(
                                this->compute_node().tensor_ptr(),

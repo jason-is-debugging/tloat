@@ -239,12 +239,14 @@ public:
      */
     [[nodiscard]] Tloat_Tensor* tensor_ptr();
 
-    /** @brief Return a view of the node's bound tensor.
-     *  @return (out-borrowed-view) `TensorDataWrapper` aliasing the tensor
-     *  returned by tensor_ptr() const, or an empty view for an unevaluated
-     *  operator node. Keep the node alive while using the view.
+    /** @brief Return a shared-ownership wrapper of the node's bound tensor.
+     *  @return (out-retained-caller-owned) `TensorDataWrapper` holding a new
+     *  tensor handle copied via t_abi_tensor_copy (shares the same storage with
+     *  independent metadata), or an empty wrapper for an unevaluated operator
+     *  node. The returned wrapper does not depend on the node's lifetime beyond
+     *  its storage block.
      */
-    [[nodiscard]] TensorDataWrapper tensor_wrapper() ;
+    [[nodiscard]] TensorDataWrapper tensor_wrapper() const;
 
     /** @brief Query the node's operator ID.
      *  @pre The wrapper must be non-empty.

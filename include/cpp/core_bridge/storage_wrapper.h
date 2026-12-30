@@ -105,18 +105,21 @@ public:
      */
     [[nodiscard]] Tloat_Storage* get_abi_handler_pointer() const;
 
-    // get a view of current wrapper
+    /** @brief Create a new core storage view handle sharing this block.
+     *  @return (out-borrowed-view) `StorageWrapper` owning a newly allocated
+     *  `Tloat_Storage` view handle (no refcount increment); keep an owning
+     *  handle alive while using the view.
+     */
     [[nodiscard]] StorageWrapper get_view() const;
+
+    /** @brief Adopt an existing core storage handle (out-borrowed-view).
+     *  @param[in] view_pointer Borrowed `Tloat_Storage*` view handle; must
+     *  outlive this wrapper. Destroyed via t_abi_storage_destroy on
+     *  destruction; view handles do not extend the underlying block lifetime.
+     */
+    explicit StorageWrapper(Tloat_Storage* view_pointer);
 
 private:
     Tloat_Storage* storage_ptr_{};
-
-    // while use this, make sure you got a view pointer rather than an owner
-    // pointer
-    explicit StorageWrapper(
-        Tloat_Storage* view_pointer);
-
-    friend class TensorDataWrapper;
-
 };
 }

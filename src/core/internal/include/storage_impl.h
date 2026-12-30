@@ -52,10 +52,8 @@ struct Tloat_Storage_ {
 
     Tloat_Storage_() = default;
 
-    Tloat_Storage_(Tloat_Storage_Block* block, const bool is_view)
-        : block(block), is_view(is_view) {
-    
-    }
+    Tloat_Storage_(Tloat_Storage_Block* block, bool is_view)
+        : block(block), is_view(is_view) {}
 
     Tloat_Storage_(const Tloat_Storage_& other)
         : block(other.block), is_view(other.is_view) {

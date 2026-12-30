@@ -30,15 +30,15 @@
 #include "core/tensor_stride_abi.h"
 
 /**
- * @details Tensor ABI: tensor creation/destruction, metadata access and
+ * @details Tensor ABI: tensor creation/copy/destruction, metadata access and
  * in-place metadata mutation only.
  *
- * Operations that produce a NEW tensor (reshape, view, transpose, permute,
- * squeeze, expand, slice, contiguous, clone, cast, ...) are intentionally NOT
- * declared here: they are graph nodes executed through the dispatcher. This
- * header only exposes operations that keep the same tensor object, so it
- * never creates a new one with new storage. You should create a storage first,
- * then create a tensor with your storage.
+ * Operations that produce a NEW tensor by transforming its data (reshape,
+ * view, transpose, permute, squeeze, expand, slice, contiguous, clone, cast,
+ * ...) are intentionally NOT declared here: they are graph nodes executed
+ * through the dispatcher. `t_abi_tensor_copy` duplicates a tensor handle with
+ * the same metadata and a shared reference to the same storage block; it
+ * does not allocate new storage or copy tensor data.
  */
 
 #ifdef __cplusplus
@@ -112,6 +112,28 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_create(
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_destroy(
     const Tloat_Tensor* tensor);
+
+/**
+ * @brief Copy a tensor handle, sharing the same storage block.
+ * @ingroup tloat_core_abi
+ * @details Allocates a new `Tloat_Tensor` with copies of `src`'s metadata and
+ * a separate owning reference to `src`'s storage block. The two tensors share
+ * the same underlying data; destroying either leaves the other valid. Does
+ * not copy storage bytes.
+ * @param[in] src (in-borrowed) Tensor handle to copy; `nullptr` is rejected.
+ * @param[out] out_tensor (out-retained-caller-owned) New tensor handle;
+ * release with t_abi_tensor_destroy. On failure `*out_tensor` is not
+ * assigned.
+ * @pre Non-null `src` and `out_tensor`. If `src` holds a view storage
+ * handle, the view's owning storage handle must outlive the copy.
+ * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
+ * @c Tloat_Error_Internal (missing storage block), or
+ * @c Tloat_Error_AllocationFailed.
+ * @see t_abi_tensor_create, t_abi_tensor_destroy
+ */
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_copy(
+    Tloat_Tensor** out_tensor,
+    const Tloat_Tensor* src);
 
 // ------------------------------ Metadata ------------------------------
 
@@ -349,9 +371,20 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_set_offset(
     Tloat_Tensor* tensor,
     int64_t offset);
 
-//
+/**
+ * @brief Produce a storage view handle aliasing the tensor's storage.
+ * @ingroup tloat_core_abi
+ * @param[in] tensor (in-borrowed) Tensor whose storage is inspected.
+ * @param[out] dst (out-borrowed-view) Newly allocated `Tloat_Storage` view
+ *  handle; does not increment the underlying block refcount. Destroy with
+ *  t_abi_storage_destroy. On failure `*dst` is not assigned.
+ * @pre Non-null `tensor` and `dst`.
+ * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
+ * @c Tloat_Error_Internal (missing storage block), or
+ * @c Tloat_Error_AllocationFailed.
+ */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_storage(
-    Tloat_Tensor* tensor,
+    const Tloat_Tensor* tensor,
     Tloat_Storage** dst);
 /**
  * @brief Re-check that shape/stride/offset/dtype fit inside the storage.

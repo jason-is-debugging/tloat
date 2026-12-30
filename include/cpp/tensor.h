@@ -123,39 +123,39 @@ public:
      *  @ingroup tloat_cpp_frontend
      *  @return Tensor rank as @c int.
      */
-    [[nodiscard]] long ndim();
+    [[nodiscard]] long ndim() const;
     /** @brief Query the value of the given dimension.
      *  @ingroup tloat_cpp_frontend
      *  @param[in] index Dimension index.
      *  @return Value of dimension @p index as @c int.
      */
-    [[nodiscard]] long dim(int index);
+    [[nodiscard]] long dim(int index) const;
     /** @brief Query the total number of elements.
      *  @ingroup tloat_cpp_frontend
      *  @return Element count as @c std::int64_t.
      */
-    [[nodiscard]] std::int64_t numel();
+    [[nodiscard]] std::int64_t numel() const;
     /** @brief Query the total byte size of the tensor data.
      *  @ingroup tloat_cpp_frontend
      *  @return Byte count as @c std::int64_t.
      */
-    [[nodiscard]] std::int64_t nbytes();
+    [[nodiscard]] std::int64_t nbytes() const;
     /** @brief Query the core datatype identifier of the node tensor.
      *  @ingroup tloat_cpp_frontend
      *  @return @c Tloat_DataTypeId of the node tensor.
      */
-    [[nodiscard]] Tloat_DataTypeId dtype_id();
+    [[nodiscard]] Tloat_DataTypeId dtype_id() const;
     /** @brief Query whether the node tensor is contiguous.
      *  @ingroup tloat_cpp_frontend
      *  @return @c true if contiguous, @c false otherwise.
      */
-    [[nodiscard]] bool is_contiguous();
+    [[nodiscard]] bool is_contiguous() const;
     /** @brief Query whether two Tensors share core storage.
      *  @ingroup tloat_cpp_frontend
      *  @param[in] other Tensor to compare against.
      *  @return @c true if storage is shared with @p other, @c false otherwise.
      */
-    [[nodiscard]] bool shares_storage(const Tensor& other);
+    [[nodiscard]] bool shares_storage(const Tensor& other) const;
 
     // ---------------------- Typed host access ----------------------
     // Reads/writes the node's underlying tensor; available only after the

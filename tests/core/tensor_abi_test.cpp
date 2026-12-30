@@ -111,6 +111,47 @@ TEST(TensorAbiTest, CreateTensorWithExplicitShapeUsesCompactStrides) {
     EXPECT_EQ(t_abi_storage_destroy(storage), Tloat_Success);
 }
 
+TEST(TensorAbiTest, CopySharesStorageAndOutlivesSource) {
+    Tloat_Storage* storage = make_storage(16);
+    Tloat_TensorShape* shape = make_shape({2});
+    const auto dtype = float32_id();
+
+    Tloat_Tensor* src = nullptr;
+    ASSERT_EQ(t_abi_tensor_create(&src, storage, shape, nullptr, dtype, 0),
+              Tloat_Success);
+    ASSERT_NE(src, nullptr);
+
+    Tloat_Tensor* dst = nullptr;
+    ASSERT_EQ(t_abi_tensor_copy(&dst, src), Tloat_Success);
+    ASSERT_NE(dst, nullptr);
+    EXPECT_NE(dst, src);
+
+    int shares = 0;
+    ASSERT_EQ(t_abi_tensor_shares_storage(src, dst, &shares), Tloat_Success);
+    EXPECT_EQ(shares, 1);
+
+    long numel = -1;
+    ASSERT_EQ(t_abi_tensor_get_numel(dst, &numel), Tloat_Success);
+    EXPECT_EQ(numel, 2);
+    EXPECT_EQ(t_abi_tensor_validate(dst), Tloat_Success);
+
+    EXPECT_EQ(t_abi_tensor_destroy(src), Tloat_Success);
+    EXPECT_EQ(t_abi_tensor_validate(dst), Tloat_Success);
+    EXPECT_EQ(t_abi_tensor_destroy(dst), Tloat_Success);
+
+    EXPECT_EQ(t_abi_tensor_shape_destroy(shape), Tloat_Success);
+    EXPECT_EQ(t_abi_storage_destroy(storage), Tloat_Success);
+}
+
+TEST(TensorAbiTest, CopyRejectsNullArguments) {
+    Tloat_Tensor* dst = nullptr;
+    EXPECT_EQ(t_abi_tensor_copy(&dst, nullptr), Tloat_Error_Nullptr);
+    EXPECT_EQ(dst, nullptr);
+
+    Tloat_Tensor* dummy = nullptr;
+    EXPECT_EQ(t_abi_tensor_copy(nullptr, dummy), Tloat_Error_Nullptr);
+}
+
 TEST(TensorAbiTest, ScalarTensorWithNullShape) {
     const Tloat_Storage* storage = make_storage(4);
     const auto dtype = float32_id();

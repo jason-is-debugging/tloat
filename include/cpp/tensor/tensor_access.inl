@@ -64,5 +64,38 @@ compute_node() const noexcept {
     return compute_node_;
 }
 
+template <TensorElement T>
+std::span<const T> Tensor<T>::data() const {
+
+    T* output_ptr = nullptr;
+
+    core_bridge::check_abi(
+        t_abi_tensor_get_data(this->compute_node_.tensor_ptr(), &output_ptr),
+        "Tensor::data");
+
+    return std::span(
+        output_ptr,
+        output_ptr +
+        this->compute_node_
+            .tensor_wrapper()
+            .storage()
+            .get_nbytes());
+}
+
+template <TensorElement T>
+std::span<T> Tensor<T>::data() {
+    T* output_ptr = nullptr;
+    core_bridge::check_abi(
+        t_abi_tensor_get_data(this->compute_node_.tensor_ptr(), &output_ptr),
+        "Tensor::data");
+
+    return std::span(
+        output_ptr,
+        output_ptr +
+        this->compute_node_
+            .tensor_wrapper()
+            .storage()
+            .get_nbytes());
+}
 
 }

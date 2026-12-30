@@ -76,6 +76,11 @@ Tloat_DataTypeId Tensor<T>::dtype_id() const {
 }
 
 template <TensorElement T>
+Datatype Tensor<T>::dtype() const {
+    return {dtype_id()};
+}
+
+template <TensorElement T>
 bool Tensor<T>::is_contiguous() const {
     const core_bridge::TensorDataWrapper tensor_data_wrapper = compute_node_.
         tensor_wrapper();
@@ -92,4 +97,5 @@ bool Tensor<T>::shares_storage(const Tensor& other) const {
                            "Tensor::share_storage");
     return static_cast<bool>(out_res);
 }
+
 }

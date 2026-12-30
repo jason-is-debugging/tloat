@@ -23,6 +23,7 @@
 #include <span>
 #include <type_traits>
 
+#include "datatype.h"
 #include "cpp/core_bridge/compute_node_wrapper.h"
 #include "cpp/tensor_traits.h"
 
@@ -145,6 +146,9 @@ public:
      *  @return @c Tloat_DataTypeId of the node tensor.
      */
     [[nodiscard]] Tloat_DataTypeId dtype_id() const;
+
+    [[nodiscard]] Datatype dtype() const;
+
     /** @brief Query whether the node tensor is contiguous.
      *  @ingroup tloat_cpp_frontend
      *  @return @c true if contiguous, @c false otherwise.

@@ -56,6 +56,11 @@ tloat::core_bridge::TensorShapeWrapper::TensorShapeWrapper(
     : core_shape_ptr_(std::exchange(data.core_shape_ptr_, nullptr)) {
 }
 
+Tloat_TensorShape* tloat::core_bridge::TensorShapeWrapper::
+get_abi_handler_pointer() const {
+    return this->core_shape_ptr_;
+}
+
 tloat::core_bridge::tensor_shape_dim_t tloat::core_bridge::TensorShapeWrapper::
 operator[](const std::int32_t index) const {
     return this->at(index);

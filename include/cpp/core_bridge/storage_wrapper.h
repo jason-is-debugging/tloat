@@ -27,17 +27,16 @@
 #include "core/storage_abi.h"
 
 namespace tloat::core_bridge {
+
+class TensorDataWrapper;
+
 /** @brief Bridge wrapper around a core storage handle.
  *  @ingroup tloat_cpp_core_bridge
  *  @details Holds one `Tloat_Storage*` created via t_abi_storage_create
  *  (`src/cpp/core_bridge/storage.cpp:30-35`). Core failures are reported as
  *  std::runtime_error rather than tloat::Error
- *  (`src/cpp/core_bridge/storage.cpp:34-35,43-45,54-56`); no destructor or
- *  release of `storage_ptr_` is implemented in this translation unit.
- *  @warning `storage_ptr_` is an (out-retained-caller-owned) handle from
- *  t_abi_storage_create (`src/core/storage_abi.cpp:43-68`): the caller must
- *  release it with t_abi_storage_destroy or leak it, and must not destroy it
- *  through the borrowed pointer returned by get_abi_handler_pointer().
+ *  (`src/cpp/core_bridge/storage.cpp:34-35,43-45,54-56`); This wrapper just
+ *  same to pure pointer, manual memory manage is suggested. ``
  *  @note No thread-safety guarantee is documented for this wrapper.
  */
 class StorageWrapper {
@@ -106,7 +105,18 @@ public:
      */
     [[nodiscard]] Tloat_Storage* get_abi_handler_pointer() const;
 
+    // get a view of current wrapper
+    [[nodiscard]] StorageWrapper get_view() const;
+
 private:
     Tloat_Storage* storage_ptr_{};
+
+    // while use this, make sure you got a view pointer rather than an owner
+    // pointer
+    explicit StorageWrapper(
+        Tloat_Storage* view_pointer);
+
+    friend class TensorDataWrapper;
+
 };
 }

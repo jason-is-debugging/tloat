@@ -40,6 +40,7 @@ public:
     TensorShapeWrapper(TensorShapeWrapper&& data) noexcept;
 
 
+    [[nodiscard]] Tloat_TensorShape* get_abi_handler_pointer() const;
     // this returns a value, not a reference. Do not assign, use `set` instead
     tensor_shape_dim_t operator[](std::int32_t index) const;
 

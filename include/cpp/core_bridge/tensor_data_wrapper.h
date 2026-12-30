@@ -27,16 +27,15 @@
 namespace tloat::core_bridge {
 class TensorDataWrapper {
 public:
-    TensorDataWrapper(
-        StorageWrapper storage,
-        DeviceWrapper device,
-        TensorShapeWrapper shape,
-        TensorStrideWrapper stride,
-        DatatypeWrapper datatype,
-        std::int64_t offset
-        );
+    TensorDataWrapper(const StorageWrapper& storage,
+                      const TensorShapeWrapper& shape,
+                      const TensorStrideWrapper& stride,
+                      DatatypeWrapper datatype,
+                      std::int64_t offset);
 
-    explicit TensorDataWrapper(const Tloat_Tensor* tensor_ptr);
+    ~TensorDataWrapper() noexcept;
+
+    explicit TensorDataWrapper(Tloat_Tensor* tensor_ptr);
 
     [[nodiscard]] std::vector<tensor_shape_dim_t> shape() const;
     [[nodiscard]] std::vector<tensor_shape_dim_t> stride() const;
@@ -44,10 +43,12 @@ public:
     [[nodiscard]] DatatypeWrapper dtype() const;
     [[nodiscard]] std::int64_t offset() const;
     [[nodiscard]] DeviceWrapper device() const;
+    [[nodiscard]] bool is_contiguous() const;
+    [[nodiscard]] StorageWrapper storage() const;
 
 private:
     /// Borrowed core tensor view; keep the owning node or tensor alive while
     /// using this wrapper.
-    const Tloat_Tensor* tensor_ptr_ = nullptr;
+    Tloat_Tensor* tensor_ptr_ = nullptr;
 };
 }

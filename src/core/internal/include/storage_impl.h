@@ -52,8 +52,9 @@ struct Tloat_Storage_ {
 
     Tloat_Storage_() = default;
 
-    Tloat_Storage_(Tloat_Storage_Block* block, bool is_view)
+    Tloat_Storage_(Tloat_Storage_Block* block, const bool is_view)
         : block(block), is_view(is_view) {
+    
     }
 
     Tloat_Storage_(const Tloat_Storage_& other)
@@ -133,6 +134,8 @@ private:
         }
     }
 };
+
+Tloat_Storage_* create_tloat_storage_view_ptr(const Tloat_Storage_& storage);
 
 #ifdef __cplusplus
 }

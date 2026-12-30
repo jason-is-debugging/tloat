@@ -26,19 +26,20 @@
 #include <cstdint>
 #include <stdexcept>
 
+#include "cpp/error.h"
 #include "cpp/core_bridge/tensor_data_wrapper.h"
 
 namespace tloat {
 
 template <TensorElement T>
-long Tensor<T>::ndim() const {
+long Tensor<T>::ndim() {
     const core_bridge::TensorDataWrapper tensor_data_wrapper = compute_node_.
         tensor_wrapper();
     return static_cast<long>(tensor_data_wrapper.shape().size());
 }
 
 template <TensorElement T>
-long Tensor<T>::dim(const int index) const {
+long Tensor<T>::dim(const int index) {
     if (index < 0) {
         throw std::out_of_range("Tensor<T>::dim: negative dimension index");
     }
@@ -52,18 +53,43 @@ long Tensor<T>::dim(const int index) const {
 }
 
 template <TensorElement T>
-std::int64_t Tensor<T>::numel() const {
+std::int64_t Tensor<T>::numel() {
     const core_bridge::TensorDataWrapper tensor_data_wrapper = compute_node_.
         tensor_wrapper();
     return tensor_data_wrapper.numel();
 }
 
 template <TensorElement T>
-std::int64_t Tensor<T>::nbytes() const {
+std::int64_t Tensor<T>::nbytes() {
     const core_bridge::TensorDataWrapper tensor_data_wrapper = compute_node_.
-       tensor_wrapper();
+        tensor_wrapper();
     return tensor_data_wrapper.numel() *
-           static_cast<std::int64_t>(tensor_data_wrapper.dtype().bytes());
+        static_cast<std::int64_t>(tensor_data_wrapper.dtype().bytes());
 }
 
+template <TensorElement T>
+Tloat_DataTypeId Tensor<T>::dtype_id() {
+    const core_bridge::TensorDataWrapper tensor_data_wrapper = compute_node_.
+        tensor_wrapper();
+
+    return tensor_data_wrapper.dtype().id();
+}
+
+template <TensorElement T>
+bool Tensor<T>::is_contiguous() {
+    const core_bridge::TensorDataWrapper tensor_data_wrapper = compute_node_.
+        tensor_wrapper();
+    return tensor_data_wrapper.is_contiguous();
+}
+
+template <TensorElement T>
+bool Tensor<T>::shares_storage(const Tensor& other) {
+    int out_res = 0;
+    core_bridge::check_abi(t_abi_tensor_shares_storage(
+                               this->compute_node().tensor_ptr(),
+                               other.compute_node().tensor_ptr(),
+                               &out_res),
+                           "Tensor::share_storage");
+    return static_cast<bool>(out_res);
+}
 }

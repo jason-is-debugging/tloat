@@ -388,7 +388,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_nbytes(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_is_contiguous(
     const Tloat_Tensor* tensor,
-    int* out_contiguous) {
+    int32_t* out_contiguous) {
     if (tensor == nullptr || out_contiguous == nullptr) {
         set_error(
             "null tensor or null output pointer while checking contiguity");
@@ -401,7 +401,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_is_contiguous(
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shares_storage(
     const Tloat_Tensor* lhs,
     const Tloat_Tensor* rhs,
-    int* out_shares) {
+    int32_t* out_shares) {
     if (lhs == nullptr || rhs == nullptr) {
         set_error("the tensor to compare is nullptr");
         return Tloat_Error_Nullptr;
@@ -467,6 +467,23 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_set_offset(
         return Tloat_Error_InputInvalid;
     }
     tensor->offset = offset;
+    return Tloat_Success;
+}
+
+// ReSharper disable once CppParameterMayBeConstPtrOrRef
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_storage(Tloat_Tensor* tensor,
+                                           Tloat_Storage** dst) {
+    if (tensor == nullptr) {
+        set_error("the tensor is nullptr");
+        return Tloat_Error_Nullptr;
+    }
+    if (dst == nullptr) {
+        set_error("the output storage is nullptr");
+        return Tloat_Error_Nullptr;
+    }
+    *dst = ;
+    (*dst)->is_view = true;
+
     return Tloat_Success;
 }
 

@@ -190,9 +190,10 @@ TEST_F(StorageAbiTest, StorageToStorageCopyRespectsSizes) {
 
 TEST_F(StorageAbiTest, ViewSharesBlockAndCanReadAndWrite) {
     Tloat_Storage* owner = create_storage(16);
-    auto* view = new Tloat_Storage();
+    Tloat_Storage* view = nullptr;
 
-    ASSERT_EQ(t_abi_storage_create_view(view, owner), Tloat_Success);
+    ASSERT_EQ(t_abi_storage_create_view(&view, owner), Tloat_Success);
+    ASSERT_NE(view, nullptr);
     EXPECT_TRUE(view->is_view);
     EXPECT_EQ(view->block, owner->block);
 
@@ -212,11 +213,11 @@ TEST_F(StorageAbiTest, ViewSharesBlockAndCanReadAndWrite) {
 
 TEST_F(StorageAbiTest, CreateViewRejectsNullArguments) {
     Tloat_Storage* owner = create_storage();
-    auto* view = new Tloat_Storage();
+    Tloat_Storage* view = nullptr;
 
     EXPECT_EQ(t_abi_storage_create_view(nullptr, owner), Tloat_Error_Nullptr);
-    EXPECT_EQ(t_abi_storage_create_view(view, nullptr), Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_storage_create_view(&view, nullptr), Tloat_Error_Nullptr);
+    EXPECT_EQ(view, nullptr);
 
-    delete view;
     EXPECT_EQ(t_abi_storage_destroy(owner), Tloat_Success);
 }

@@ -209,7 +209,7 @@ void ComputeNodeWrapper::set_inputs(
               "t_abi_graph_set_node_inputs");
 }
 
-TensorDataWrapper ComputeNodeWrapper::tensor_wrapper() const {
+TensorDataWrapper ComputeNodeWrapper::tensor_wrapper()  {
     return TensorDataWrapper(tensor_ptr());
 }
 

@@ -266,7 +266,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_nbytes(
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_is_contiguous(
     const Tloat_Tensor* tensor,
-    int* out_contiguous);
+    int32_t* out_contiguous);
 
 /**
  * @brief Check whether two tensors alias the same underlying storage block.
@@ -281,7 +281,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_is_contiguous(
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shares_storage(
     const Tloat_Tensor* lhs,
     const Tloat_Tensor* rhs,
-    int* out_shares);
+    int32_t* out_shares);
 
 /**
  * @details In-place mutation: these functions modify an existing tensor's
@@ -349,6 +349,10 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_set_offset(
     Tloat_Tensor* tensor,
     int64_t offset);
 
+//
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_storage(
+    Tloat_Tensor* tensor,
+    Tloat_Storage** dst);
 /**
  * @brief Re-check that shape/stride/offset/dtype fit inside the storage.
  * @ingroup tloat_core_abi
@@ -368,7 +372,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_set_offset(
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_validate(
     const Tloat_Tensor* tensor);
 
+
 #ifdef __cplusplus
 }
 #endif
-

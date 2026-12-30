@@ -40,6 +40,7 @@ public:
     TensorStrideWrapper& operator=(TensorStrideWrapper&& data) noexcept;
     TensorStrideWrapper(TensorStrideWrapper&& data) noexcept;
 
+    [[nodiscard]] Tloat_TensorStride* get_abi_handler_pointer() const;
 
     tensor_shape_dim_t operator[](std::int32_t index) const;
 

@@ -23,11 +23,11 @@ behavior; the divergence is recorded below rather than hidden.
 afterwards (`tests/core/tensor_abi_test.cpp:75-77`).
 `t_abi_graph_get_node_tensor` returns `out-borrowed-view` bound to `node`
 with no retain (`src/core/compute_graph_abi.cpp:229`).
-`t_abi_storage_create_view` produces a `dst` view handle with `is_view=true`
-and no `add_ref()`, so destroying the last owning handle leaves the view
-dangling (`src/core/storage_abi.cpp:158`,
+`t_abi_storage_create_view` allocates a new `out-borrowed-view` handle with
+`is_view=true` and no `add_ref()`, so destroying the last owning handle leaves
+the view dangling (`src/core/storage_abi.cpp:163`,
 `src/core/internal/include/storage_impl.h:119-131`,
-`tests/core/storage_abi_test.cpp:183-199`).
+`tests/core/storage_abi_test.cpp:192-213`).
 `t_abi_graph_add_tensor_node` preserves a shared storage reference across
 tensor handle destruction (`tests/core/compute_graph_abi_test.cpp:181-185`).
 
@@ -199,7 +199,7 @@ come from `src/core/storage_abi.cpp`.
 | `t_abi_storage_get_byte_size` (`:109`)  | `out_size` `in-out-mutable`                                                     | `Nullptr` `:97`; `Internal` `:102`                                  |
 | `t_abi_storage_get_device` (`:124`)     | `out_device` `in-out-mutable` (value copy at `:120`, no retain/release)         | `Nullptr` `:113`; `Internal` `:118`                                 |
 | `t_abi_storage_copy_to` (`:141`)        | `dst`, `src` `in-borrowed`                                                      | `Nullptr` `:129`; `Internal` `:135`; `OutOfBound` `:139`            |
-| `t_abi_storage_create_view` (`:162`)    | `src` `in-borrowed`; `dst` `out-borrowed-view` with no `add_ref()` (`:158`, R1) | `Nullptr` `:152`; `Internal` `:156`                                 |
+| `t_abi_storage_create_view` (`:162`)    | `src` `in-borrowed`; `dst` `out-borrowed-view` newly allocated with no `add_ref()` (`:163`, R1) | `Nullptr` `:156`; `AllocationFailed` `:167`; `Internal` `:160` |
 | `t_abi_storage_copy_from_host` (`:179`) | `src` `in-borrowed`; `dst` `in-out-mutable`                                     | `Nullptr` `:168`; `Internal` `:173`; `OutOfBound` `:177`            |
 | `t_abi_storage_copy_to_host` (`:197`)   | `src` `in-borrowed`; `dst` `in-out-mutable`                                     | `Nullptr` `:191`; `Internal` `:196`; `OutOfBound` `:200`            |
 

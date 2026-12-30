@@ -26,17 +26,30 @@
 
 namespace tloat::core_bridge {
 
-TensorDataWrapper::TensorDataWrapper(StorageWrapper storage,
-                                     DeviceWrapper device,
-                                     TensorShapeWrapper shape,
-                                     TensorStrideWrapper stride,
-                                     DatatypeWrapper datatype,
-                                     std::int64_t offset) {
+TensorDataWrapper::TensorDataWrapper(const StorageWrapper& storage,
+                                     const TensorShapeWrapper& shape,
+                                     const TensorStrideWrapper& stride,
+                                     const DatatypeWrapper datatype,
+                                     const std::int64_t offset) {
 
+    check_abi(t_abi_tensor_create(
+                  &(this->tensor_ptr_),
+                  storage.get_abi_handler_pointer(),
+                  shape.get_abi_handler_pointer(),
+                  stride.get_abi_handler_pointer(),
+                  datatype.id(),
+                  offset
+                  ),
+              "TensorDataWrapper::TensorDataWrapper");
+}
+
+TensorDataWrapper::~TensorDataWrapper() noexcept {
+    t_abi_tensor_destroy(this->tensor_ptr_);
+    this->tensor_ptr_ = nullptr;
 }
 
 
-TensorDataWrapper::TensorDataWrapper(const Tloat_Tensor* tensor_ptr)
+TensorDataWrapper::TensorDataWrapper(Tloat_Tensor* tensor_ptr)
     : tensor_ptr_(tensor_ptr) {
 }
 
@@ -68,7 +81,8 @@ std::vector<tensor_shape_dim_t> TensorDataWrapper::stride() const {
     std::vector<tensor_shape_dim_t> stride(static_cast<std::size_t>(ndim));
     for (long i = 0; i < ndim; ++i) {
         stride[static_cast<std::size_t>(i)] =
-            static_cast<tensor_shape_dim_t>(raw_strides[static_cast<std::size_t>(i)]);
+            static_cast<tensor_shape_dim_t>(raw_strides[static_cast<std::size_t>
+                (i)]);
     }
     return stride;
 }
@@ -100,6 +114,20 @@ DeviceWrapper TensorDataWrapper::device() const {
     check_abi(t_abi_tensor_get_device(tensor_ptr_, &id, &index),
               "t_abi_tensor_get_device");
     return {id, index};
+}
+
+bool TensorDataWrapper::is_contiguous() const {
+    std::int32_t out = 0;
+    check_abi(t_abi_tensor_is_contiguous(this->tensor_ptr_, &out),
+              "Tensor Data Wrapper");
+    return static_cast<bool>(out);
+}
+
+StorageWrapper TensorDataWrapper::storage() const {
+    Tloat_Storage* res;
+    check_abi(t_abi_tensor_get_storage(tensor_ptr_, &res),
+              "TensorDataWrapper::storage()");
+    return StorageWrapper(res);
 }
 
 

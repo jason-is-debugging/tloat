@@ -38,13 +38,13 @@ StorageWrapper::StorageWrapper(const DeviceWrapper device,
 }
 
 StorageWrapper::~StorageWrapper() noexcept {
-    (void)t_abi_storage_destroy(storage_ptr_);
+    (void) t_abi_storage_destroy(storage_ptr_);
     storage_ptr_ = nullptr;
 }
 
 StorageWrapper& StorageWrapper::operator=(StorageWrapper&& other) noexcept {
     if (this != &other) {
-        (void)t_abi_storage_destroy(std::exchange(storage_ptr_, nullptr));
+        (void) t_abi_storage_destroy(std::exchange(storage_ptr_, nullptr));
         storage_ptr_ = std::exchange(other.storage_ptr_, nullptr);
     }
     return *this;
@@ -76,5 +76,18 @@ std::int64_t StorageWrapper::get_nbytes() const {
 
 Tloat_Storage* StorageWrapper::get_abi_handler_pointer() const {
     return storage_ptr_;
+}
+
+StorageWrapper StorageWrapper::get_view() const {
+    Tloat_Storage* view = nullptr;
+    check_abi(t_abi_storage_create_view(&view, storage_ptr_),
+              "StorageWrapper::get_view()");
+
+    return StorageWrapper(view);
+}
+
+StorageWrapper::StorageWrapper(
+    Tloat_Storage* view_pointer) : storage_ptr_(view_pointer) {
+
 }
 }

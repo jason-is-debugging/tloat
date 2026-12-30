@@ -33,7 +33,7 @@ const Tloat_Storage_Block* block_of(const Tloat_Storage* storage) {
     return storage != nullptr ? storage->block : nullptr;
 }
 
-}  // namespace
+} // namespace
 
 #ifdef __cplusplus
 extern "C" {
@@ -63,7 +63,9 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_create(
 
     try {
         *storage = new Tloat_Storage(tloat::core::tloat_storage_allocate(
-            nbytes, *device, alignment));
+            nbytes,
+            *device,
+            alignment));
         return Tloat_Success;
     } catch (const std::bad_alloc&) {
         set_error("failed to allocate storage memory");
@@ -97,7 +99,8 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_get_byte_size(
     const Tloat_Storage* storage,
     std::int64_t* out_size) {
     if (storage == nullptr || out_size == nullptr) {
-        set_error("null storage or null output pointer while getting byte size");
+        set_error(
+            "null storage or null output pointer while getting byte size");
         return Tloat_Error_Nullptr;
     }
     const auto* block = block_of(storage);
@@ -149,7 +152,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_copy_to(
 }
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_create_view(
-    Tloat_Storage* dst,
+    Tloat_Storage** dst,
     const Tloat_Storage* src) {
     if (dst == nullptr || src == nullptr) {
         set_error("null storage while creating storage view");
@@ -159,12 +162,17 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_create_view(
         set_error("the source storage has no underlying block");
         return Tloat_Error_Internal;
     }
-    *dst = Tloat_Storage(src->block, true);
-    return Tloat_Success;
+    try {
+        *dst = create_tloat_storage_view_ptr(*src);
+        return Tloat_Success;
+    } catch (const std::bad_alloc&) {
+        set_error("failed to allocate storage view");
+        return Tloat_Error_AllocationFailed;
+    }
 }
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_copy_from_host(
-    Tloat_Storage* dst,
+    const Tloat_Storage* dst,
     const void* host_ptr,
     const std::int64_t nbytes) {
     if (dst == nullptr || host_ptr == nullptr) {

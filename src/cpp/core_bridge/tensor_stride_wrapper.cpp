@@ -23,28 +23,32 @@
 #include <utility>
 
 #include "cpp/core_bridge/tensor_stride_wrapper.h"
+
 #include "cpp/error.h"
 
 tloat::core_bridge::TensorStrideWrapper::TensorStrideWrapper(
     const std::vector<tensor_shape_dim_t>& dims) {
-    if (dims.size() > static_cast<std::size_t>(std::numeric_limits<long>::max())) {
-        throw std::out_of_range("TensorStrideWrapper: dimension count exceeds long");
+    if (dims.size() > static_cast<std::size_t>(std::numeric_limits<
+        long>::max())) {
+        throw std::out_of_range(
+            "TensorStrideWrapper: dimension count exceeds long");
     }
     check_abi(t_abi_tensor_stride_create_from_data(&this->core_stride_ptr_,
-                                                   static_cast<long>(dims.size()),
+                                                   static_cast<long>(dims.
+                                                       size()),
                                                    dims.data()),
               "t_abi_tensor_stride_create_from_data");
 }
 
 tloat::core_bridge::TensorStrideWrapper::~TensorStrideWrapper() noexcept {
-    (void)t_abi_tensor_stride_destroy(
+    (void) t_abi_tensor_stride_destroy(
         std::exchange(this->core_stride_ptr_, nullptr));
 }
 
 tloat::core_bridge::TensorStrideWrapper& tloat::core_bridge::
 TensorStrideWrapper::operator=(TensorStrideWrapper&& data) noexcept {
     if (this != &data) {
-        (void)t_abi_tensor_stride_destroy(
+        (void) t_abi_tensor_stride_destroy(
             std::exchange(this->core_stride_ptr_, nullptr));
         this->core_stride_ptr_ = std::exchange(data.core_stride_ptr_, nullptr);
     }
@@ -54,6 +58,11 @@ TensorStrideWrapper::operator=(TensorStrideWrapper&& data) noexcept {
 tloat::core_bridge::TensorStrideWrapper::TensorStrideWrapper(
     TensorStrideWrapper&& data) noexcept
     : core_stride_ptr_(std::exchange(data.core_stride_ptr_, nullptr)) {
+}
+
+Tloat_TensorStride* tloat::core_bridge::TensorStrideWrapper::
+get_abi_handler_pointer() const {
+    return core_stride_ptr_;
 }
 
 tloat::core_bridge::tensor_shape_dim_t tloat::core_bridge::TensorStrideWrapper::

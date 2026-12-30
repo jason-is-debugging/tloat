@@ -143,24 +143,23 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_copy_to(
     const Tloat_Storage* src);
 
 /**
- * @brief Initialize `dst` as a view aliasing the block of `src`.
+ * @brief Create a view handle aliasing the block of `src`.
  * @ingroup tloat_core_abi
- * @param[out] dst (out-borrowed-view) View handle bound to `src`'s owning
- * block; no reference count is added, so keep `src`'s owner alive and
- * release `dst` with t_abi_storage_destroy.
+ * @param[out] dst (out-borrowed-view) Newly allocated view handle bound to
+ * `src`'s owning block; no reference count is added, so keep `src`'s owner
+ * alive and release `*dst` with t_abi_storage_destroy.
  * @param[in] src (in-borrowed) Source owning storage.
- * @pre Non-null `dst` and `src`; `src` must have an underlying block;
- * `dst` must point to a heap-allocated `Tloat_Storage` holding no current
- * reference (for example `new Tloat_Storage()`), because this call assigns
- * through `*dst` and t_abi_storage_destroy uses `delete`.
- * @post `dst` shares the same block pointer as `src` without adding a
- * reference; writes through `dst` are visible through `src`.
- * @return @c Tloat_Success, @c Tloat_Error_Nullptr or
- * @c Tloat_Error_Internal (no underlying block).
- * @warning Destroying `src`'s owning handle leaves `dst` dangling.
+ * @pre Non-null `dst` and `src`; `src` must have an underlying block.
+ * @post On success `*dst` has `is_view = true` and shares the same block
+ * pointer as `src` without adding a reference; writes through `*dst` are
+ * visible through `src`. On failure `*dst` is not assigned.
+ * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
+ * @c Tloat_Error_AllocationFailed or @c Tloat_Error_Internal (no underlying
+ * block).
+ * @warning Destroying `src`'s owning handle leaves `*dst` dangling.
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_create_view(
-    Tloat_Storage* dst,
+    Tloat_Storage** dst,
     const Tloat_Storage* src);
 
 /**
@@ -178,7 +177,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_create_view(
  * size).
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_copy_from_host(
-    Tloat_Storage* dst,
+    const Tloat_Storage* dst,
     const void* host_ptr,
     int64_t nbytes);
 

@@ -24,6 +24,7 @@
 #include <type_traits>
 
 #include "datatype.h"
+#include "tensor_item.h"
 #include "cpp/core_bridge/compute_node_wrapper.h"
 #include "cpp/tensor_traits.h"
 
@@ -199,7 +200,7 @@ public:
      *  @return @c const T& aliasing the element at @p linear_index
      *  (out-borrowed-view).
      */
-    [[nodiscard]] const T& at(std::int64_t linear_index) const;
+    [[nodiscard]] TensorItem<T> at(std::int64_t linear_index) const;
     /** @brief Access the element at a linear index (mutable).
      *  @ingroup tloat_cpp_frontend
      *  @param[in] linear_index Linear element index.
@@ -209,7 +210,7 @@ public:
      *  @return @c T& aliasing the element at @p linear_index
      *  (out-borrowed-view).
      */
-    [[nodiscard]] T& at(std::int64_t linear_index);
+    [[nodiscard]] TensorItem<T> at(std::int64_t linear_index);
 
 private:
     core_bridge::ComputeNodeWrapper compute_node_{};

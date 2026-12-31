@@ -98,4 +98,18 @@ std::span<T> Tensor<T>::data() {
             .get_nbytes());
 }
 
+template <TensorElement T>
+TensorItem<T> Tensor<T>::at(std::int64_t linear_index) const {
+    return TensorItem<T>(
+        this->compute_node_.tensor_wrapper(),
+        linear_index);
+}
+
+template <TensorElement T>
+TensorItem<T> Tensor<T>::at(std::int64_t linear_index) {
+    return TensorItem<T>(
+        this->compute_node_.tensor_wrapper(),
+        linear_index);
+}
+
 }

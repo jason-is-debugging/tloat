@@ -37,11 +37,8 @@ target_include_directories(tloat_cpp_tests
 
 target_link_libraries(tloat_cpp_tests
         PRIVATE
+        tloat_cpp_frontend
         tloat_core
 )
-
-if(TARGET tloat_cpp)
-    target_link_libraries(tloat_cpp_tests PRIVATE tloat_cpp)
-endif()
 
 add_test(NAME tloat_cpp_tests COMMAND tloat_cpp_tests)

@@ -24,7 +24,7 @@ extern "C" {
 #endif
 struct Tloat_Device_ {
     Tloat_DeviceTypeId device_type_id;
-    int device_index;
+    int32_t device_index;
 
     bool operator==(const Tloat_Device& rhs) const {
         return device_type_id == rhs.device_type_id && device_index == rhs.

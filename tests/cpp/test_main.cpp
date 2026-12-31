@@ -4,7 +4,7 @@
 //  you may not use this file except in compliance with the License.
 //  You may obtain a copy of the License at
 //
-//     https://www.apache.org/licenses/LICENSE-2.0
+//       https://www.apache.org/licenses/LICENSE-2.0
 //
 //  Unless required by applicable law or agreed to in writing, software
 //  distributed under the License is distributed on an "AS IS" BASIS,
@@ -15,23 +15,10 @@
 //  Contributors:
 //  Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
 //
-//
 
 #include <gtest/gtest.h>
 
-#include <type_traits>
-
-#include "cpp/tensor.h"
-
-namespace {
-
-TEST(TensorTest, HeaderDefinesDefaultConstructibleTensor) {
-    static_assert(std::is_default_constructible_v<tloat::Tensor>);
-    static_assert(std::is_destructible_v<tloat::Tensor>);
-
-    const tloat::Tensor tensor;
-    (void)tensor;
-    SUCCEED();
+int main(int argc, char** argv) {
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
 }
-
-}  // namespace

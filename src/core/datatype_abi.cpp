@@ -24,7 +24,6 @@
 #include <type_traits>
 
 #include "internal/include/registry/registry_types.h"
-#include "internal/include/states.h"
 #include "internal/include/utils/error.h"
 
 using datatype_registry = tloat::core::registry::datatype_registry;
@@ -51,7 +50,7 @@ void set_datatype_not_found_message(const char* kind, const Tloat_DataTypeId id)
 extern "C" {
 #endif
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_register_datatype(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_datatype_register(
     const char* name,
     // ReSharper disable once CppPassValueParameterByConstReference
     const Tloat_DataTypeMetadata metadata,
@@ -75,7 +74,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_register_datatype(
     return Tloat_Success;
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_lookup_datatype(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_datatype_lookup(
     const char* name,
     Tloat_DataTypeId* out_dtype_id) {
     if (name == nullptr) {
@@ -99,9 +98,9 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_lookup_datatype(
     }
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_datatype_bytes(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_datatype_get_bytes(
     const Tloat_DataTypeId dtype_id,
-    int* out_bytes) {
+    int32_t* out_bytes) {
     if (out_bytes == nullptr) {
         set_error(
             "the output bytes of datatype is nullptr");
@@ -120,10 +119,10 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_datatype_bytes(
     }
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_datatype_name(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_datatype_get_name(
     const Tloat_DataTypeId dtype_id,
     char* out_buf,
-    const int max_buf_len) {
+    const int32_t max_buf_len) {
     if (out_buf == nullptr) {
         set_error(
             "the output name buffer of datatype is nullptr");
@@ -152,7 +151,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_datatype_name(
     }
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_datatype_metadata(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_datatype_get_metadata(
     const Tloat_DataTypeId dtype_id,
     Tloat_DataTypeMetadata* out_metadata) {
     if (out_metadata == nullptr) {
@@ -171,7 +170,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_datatype_metadata(
     }
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_promotion_rank(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_datatype_get_promotion_rank(
     const Tloat_DataTypeId dtype_id,
     Tloat_DataTypeRank* out_rank) {
     if (out_rank == nullptr) {

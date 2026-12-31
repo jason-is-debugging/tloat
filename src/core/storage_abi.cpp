@@ -33,16 +33,35 @@ const Tloat_Storage_Block* block_of(const Tloat_Storage* storage) {
     return storage != nullptr ? storage->block : nullptr;
 }
 
-}  // namespace
+// Validate offset + nbytes against block size without signed overflow.
+Tloat_ReturnCodeT check_range(const Tloat_Storage_Block* block,
+                              const std::int64_t offset,
+                              const std::int64_t nbytes) {
+    if (block == nullptr) {
+        set_error("the storage has no underlying block");
+        return Tloat_Error_Internal;
+    }
+    if (offset < 0 || nbytes < 0) {
+        set_error("the copy offset or size must not be negative");
+        return Tloat_Error_InputInvalid;
+    }
+    if (offset > block->size || nbytes > block->size - offset) {
+        set_error("the copy range exceeds the storage byte size");
+        return Tloat_Error_OutOfBound;
+    }
+    return Tloat_Success;
+}
+
+} // namespace
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_storage(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_create(
     Tloat_Storage** storage,
-    const uint64_t nbytes,
-    const uint64_t alignment,
+    const std::int64_t nbytes,
+    const std::int64_t alignment,
     const Tloat_Device* device) {
     if (storage == nullptr) {
         set_error("the output storage of creation is nullptr");
@@ -52,14 +71,20 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_storage(
         set_error("the input device of storage creation is nullptr");
         return Tloat_Error_Nullptr;
     }
-    if (alignment == 0 || (alignment & (alignment - 1)) != 0) {
+    if (nbytes < 0) {
+        set_error("the byte size of storage creation must not be negative");
+        return Tloat_Error_InputInvalid;
+    }
+    if (alignment <= 0 || (alignment & (alignment - 1)) != 0) {
         set_error("the alignment of storage creation must be a power of two");
         return Tloat_Error_InputInvalid;
     }
 
     try {
         *storage = new Tloat_Storage(tloat::core::tloat_storage_allocate(
-            static_cast<std::size_t>(nbytes), *device, alignment));
+            nbytes,
+            *device,
+            alignment));
         return Tloat_Success;
     } catch (const std::bad_alloc&) {
         set_error("failed to allocate storage memory");
@@ -91,9 +116,10 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_get_data(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_get_byte_size(
     const Tloat_Storage* storage,
-    uint64_t* out_size) {
+    std::int64_t* out_size) {
     if (storage == nullptr || out_size == nullptr) {
-        set_error("null storage or null output pointer while getting byte size");
+        set_error(
+            "null storage or null output pointer while getting byte size");
         return Tloat_Error_Nullptr;
     }
     const auto* block = block_of(storage);
@@ -101,7 +127,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_get_byte_size(
         set_error("the storage has no underlying block");
         return Tloat_Error_Internal;
     }
-    *out_size = static_cast<uint64_t>(block->size);
+    *out_size = block->size;
     return Tloat_Success;
 }
 
@@ -145,7 +171,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_copy_to(
 }
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_create_view(
-    Tloat_Storage* dst,
+    Tloat_Storage** dst,
     const Tloat_Storage* src) {
     if (dst == nullptr || src == nullptr) {
         set_error("null storage while creating storage view");
@@ -155,29 +181,40 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_create_view(
         set_error("the source storage has no underlying block");
         return Tloat_Error_Internal;
     }
-    *dst = Tloat_Storage(src->block, true);
-    return Tloat_Success;
+    try {
+        *dst = create_tloat_storage_view_ptr(*src);
+        return Tloat_Success;
+    } catch (const std::bad_alloc&) {
+        set_error("failed to allocate storage view");
+        return Tloat_Error_AllocationFailed;
+    }
 }
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_copy_from_host(
-    Tloat_Storage* dst,
+    const Tloat_Storage* dst,
     const void* host_ptr,
-    const uint64_t nbytes) {
+    const std::int64_t nbytes) {
+    return t_abi_storage_copy_from_host_at(dst, host_ptr, 0, nbytes);
+}
+
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_copy_from_host_at(
+    const Tloat_Storage* dst,
+    const void* host_ptr,
+    const std::int64_t dst_offset,
+    const std::int64_t nbytes) {
     if (dst == nullptr || host_ptr == nullptr) {
         set_error("null storage or null host pointer while copying from host");
         return Tloat_Error_Nullptr;
     }
     const auto* block = block_of(dst);
-    if (block == nullptr) {
-        set_error("the storage has no underlying block");
-        return Tloat_Error_Internal;
-    }
-    if (nbytes > block->size) {
-        set_error("the host copy size exceeds the storage byte size");
-        return Tloat_Error_OutOfBound;
+    if (const auto code = check_range(block, dst_offset, nbytes);
+        code != Tloat_Success) {
+        return code;
     }
     if (nbytes > 0) {
-        std::memcpy(block->pointer, host_ptr, static_cast<std::size_t>(nbytes));
+        std::memcpy(block->pointer + dst_offset,
+                    host_ptr,
+                    static_cast<std::size_t>(nbytes));
     }
     return Tloat_Success;
 }
@@ -185,22 +222,28 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_copy_from_host(
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_copy_to_host(
     const Tloat_Storage* src,
     void* host_ptr,
-    const uint64_t nbytes) {
+    const std::int64_t nbytes) {
+    return t_abi_storage_copy_to_host_at(src, host_ptr, 0, nbytes);
+}
+
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_copy_to_host_at(
+    const Tloat_Storage* src,
+    void* host_ptr,
+    const std::int64_t src_offset,
+    const std::int64_t nbytes) {
     if (src == nullptr || host_ptr == nullptr) {
         set_error("null storage or null host pointer while copying to host");
         return Tloat_Error_Nullptr;
     }
     const auto* block = block_of(src);
-    if (block == nullptr) {
-        set_error("the storage has no underlying block");
-        return Tloat_Error_Internal;
-    }
-    if (nbytes > block->size) {
-        set_error("the host copy size exceeds the storage byte size");
-        return Tloat_Error_OutOfBound;
+    if (const auto code = check_range(block, src_offset, nbytes);
+        code != Tloat_Success) {
+        return code;
     }
     if (nbytes > 0) {
-        std::memcpy(host_ptr, block->pointer, static_cast<std::size_t>(nbytes));
+        std::memcpy(host_ptr,
+                    block->pointer + src_offset,
+                    static_cast<std::size_t>(nbytes));
     }
     return Tloat_Success;
 }

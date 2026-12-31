@@ -33,7 +33,7 @@ static_assert(std::is_same_v<device_registry::ID, Tloat_DeviceTypeId>,
 extern "C" {
 #endif
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_register_device_type(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_device_register_type(
     const char* name,
     const Tloat_DeviceTypeMetadata* metadata,
     Tloat_DeviceTypeId* out_device_type_id
@@ -52,7 +52,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_register_device_type(
     return Tloat_Success;
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_lookup_device_type(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_device_lookup_type(
     const char* name,
     Tloat_DeviceTypeId* out_device_type_id) {
     try {
@@ -70,18 +70,23 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_lookup_device_type(
     }
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_device_type_name(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_device_get_type_name(
     const Tloat_DeviceTypeId device_type_id,
     char* out_buf,
-    const int max_buf_len) {
+    const int32_t max_buf_len) {
+    if (max_buf_len <= 0) {
+        set_error("The device typename output buffer size must be positive");
+        return Tloat_Error_InputInvalid;
+    }
     try {
         const auto device_type_name = device_registry::get_static_instance().
             get_name(
                 device_type_id);
-        if (device_type_name.length() > max_buf_len - 1) {
+        if (device_type_name.length() >
+            static_cast<std::size_t>(max_buf_len - 1)) {
             // '\0' takes one
             set_error(
-                "The deivce typename is too long to fit output buffer");
+                "The deivce typename is too int64_t to fit output buffer");
             return Tloat_Error_OutOfBound;
         }
         memcpy(out_buf, device_type_name.c_str(), device_type_name.length());
@@ -98,7 +103,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_device_type_name(
     }
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_device_type_metadata(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_device_get_type_metadata(
     const Tloat_DeviceTypeId device_type_id,
     Tloat_DeviceTypeMetadata* out_metadata) {
     try {
@@ -117,10 +122,10 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_device_type_metadata(
     }
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_device(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_device_create(
     Tloat_Device** device,
     const Tloat_DeviceTypeId device_type_id,
-    const int index) {
+    const int32_t index) {
     try {
         auto* new_device = new Tloat_Device;
         new_device->device_type_id = device_type_id;
@@ -136,12 +141,12 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_device(
     }
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_destroy_device(Tloat_Device* device) {
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_device_destroy(Tloat_Device* device) {
     delete device;
     return Tloat_Success;
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_device_type_id(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_device_get_type_id(
     const Tloat_Device* device,
     Tloat_DeviceTypeId* out_device_type_id) {
     if (!device) {
@@ -153,9 +158,9 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_device_type_id(
     return Tloat_Success;
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_device_index(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_device_get_index(
     const Tloat_Device* device,
-    int* out_index) {
+    int32_t* out_index) {
     if (!device) {
         set_error(
             "Error while get device index: input a null device");
@@ -170,10 +175,10 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_device_index(
     return Tloat_Success;
 }
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_compare_device(
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_device_compare(
     const Tloat_Device* lhs,
     const Tloat_Device* rhs,
-    int* out_equal) {
+    int32_t* out_equal) {
 
     if (out_equal == nullptr) {
         set_error(

@@ -52,26 +52,26 @@ TEST(DataTypeAbiTest, RegisterLookupAndRoundTripMetadata) {
     const auto metadata = make_metadata(4, 1, 0, 10000);
 
     Tloat_DataTypeId id = 0;
-    ASSERT_EQ(t_abi_register_datatype(name.c_str(), metadata, &id),
+    ASSERT_EQ(t_abi_datatype_register(name.c_str(), metadata, &id),
               Tloat_Success);
 
     Tloat_DataTypeId looked_up_id = 0;
-    ASSERT_EQ(t_abi_lookup_datatype(name.c_str(), &looked_up_id),
+    ASSERT_EQ(t_abi_datatype_lookup(name.c_str(), &looked_up_id),
               Tloat_Success);
     EXPECT_EQ(looked_up_id, id);
 
     std::array<char, 128> out_name{};
-    ASSERT_EQ(t_abi_get_datatype_name(id, out_name.data(),
+    ASSERT_EQ(t_abi_datatype_get_name(id, out_name.data(),
                   out_name.size()),
               Tloat_Success);
     EXPECT_STREQ(out_name.data(), name.c_str());
 
     int bytes = 0;
-    ASSERT_EQ(t_abi_get_datatype_bytes(id, &bytes), Tloat_Success);
+    ASSERT_EQ(t_abi_datatype_get_bytes(id, &bytes), Tloat_Success);
     EXPECT_EQ(bytes, metadata.bytes);
 
     Tloat_DataTypeMetadata out_metadata{};
-    ASSERT_EQ(t_abi_get_datatype_metadata(id, &out_metadata), Tloat_Success);
+    ASSERT_EQ(t_abi_datatype_get_metadata(id, &out_metadata), Tloat_Success);
     EXPECT_EQ(out_metadata.version, metadata.version);
     EXPECT_EQ(out_metadata.bytes, metadata.bytes);
     EXPECT_EQ(out_metadata.is_floating, metadata.is_floating);
@@ -79,7 +79,7 @@ TEST(DataTypeAbiTest, RegisterLookupAndRoundTripMetadata) {
     EXPECT_EQ(out_metadata.rank, metadata.rank);
 
     Tloat_DataTypeRank rank = 0;
-    ASSERT_EQ(t_abi_get_promotion_rank(id, &rank), Tloat_Success);
+    ASSERT_EQ(t_abi_datatype_get_promotion_rank(id, &rank), Tloat_Success);
     EXPECT_EQ(rank, metadata.rank);
 }
 
@@ -89,17 +89,17 @@ TEST(DataTypeAbiTest, RegisteringTheSameNameReturnsTheSameId) {
     const auto second_metadata = make_metadata(8, 0, 0, 4000);
 
     Tloat_DataTypeId first_id = 0;
-    ASSERT_EQ(t_abi_register_datatype(name.c_str(), first_metadata, &first_id),
+    ASSERT_EQ(t_abi_datatype_register(name.c_str(), first_metadata, &first_id),
               Tloat_Success);
 
     Tloat_DataTypeId second_id = 0;
     ASSERT_EQ(
-        t_abi_register_datatype(name.c_str(), second_metadata, &second_id),
+        t_abi_datatype_register(name.c_str(), second_metadata, &second_id),
         Tloat_Success);
     EXPECT_EQ(second_id, first_id);
 
     int bytes = 0;
-    ASSERT_EQ(t_abi_get_datatype_bytes(first_id, &bytes), Tloat_Success);
+    ASSERT_EQ(t_abi_datatype_get_bytes(first_id, &bytes), Tloat_Success);
     EXPECT_EQ(bytes, first_metadata.bytes);
 }
 
@@ -108,23 +108,23 @@ TEST(DataTypeAbiTest, RegisterRejectsNullInputs) {
     const auto metadata = make_metadata(4, 0, 0, 4000);
     Tloat_DataTypeId id = 12345;
 
-    EXPECT_EQ(t_abi_register_datatype(nullptr, metadata, &id),
+    EXPECT_EQ(t_abi_datatype_register(nullptr, metadata, &id),
               Tloat_Error_InputInvalid);
-    EXPECT_EQ(t_abi_register_datatype(name.c_str(), metadata, nullptr),
+    EXPECT_EQ(t_abi_datatype_register(name.c_str(), metadata, nullptr),
               Tloat_Error_Nullptr);
 }
 
 TEST(DataTypeAbiTest, LookupRejectsNullInputs) {
     Tloat_DataTypeId id = 12345;
-    EXPECT_EQ(t_abi_lookup_datatype(nullptr, &id), Tloat_Error_InputInvalid);
-    EXPECT_EQ(t_abi_lookup_datatype("anything", nullptr), Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_datatype_lookup(nullptr, &id), Tloat_Error_InputInvalid);
+    EXPECT_EQ(t_abi_datatype_lookup("anything", nullptr), Tloat_Error_Nullptr);
 }
 
 TEST(DataTypeAbiTest, LookupUnknownNameReturnsNotFound) {
     Tloat_DataTypeId id = 12345;
-    EXPECT_EQ(t_abi_lookup_datatype("t_float_test_datatype_missing", &id),
+    EXPECT_EQ(t_abi_datatype_lookup("t_float_test_datatype_missing", &id),
               Tloat_Error_NotFound);
-    EXPECT_NE(std::string(get_message()).find("t_float_test_datatype_missing"),
+    EXPECT_NE(std::string(t_abi_get_message()).find("t_float_test_datatype_missing"),
               std::string::npos);
 }
 
@@ -132,15 +132,15 @@ TEST(DataTypeAbiTest, GetNameRejectsNullOutputAndInvalidLength) {
     const std::string name = "t_float_test_datatype_name_invalid_args";
     const auto metadata = make_metadata(4, 0, 0, 4000);
     Tloat_DataTypeId id = 0;
-    ASSERT_EQ(t_abi_register_datatype(name.c_str(), metadata, &id),
+    ASSERT_EQ(t_abi_datatype_register(name.c_str(), metadata, &id),
               Tloat_Success);
 
-    EXPECT_EQ(t_abi_get_datatype_name(id, nullptr, 128), Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_datatype_get_name(id, nullptr, 128), Tloat_Error_Nullptr);
 
     std::array<char, 128> out_name{};
-    EXPECT_EQ(t_abi_get_datatype_name(id, out_name.data(), 0),
+    EXPECT_EQ(t_abi_datatype_get_name(id, out_name.data(), 0),
               Tloat_Error_InputInvalid);
-    EXPECT_EQ(t_abi_get_datatype_name(id, out_name.data(), -1),
+    EXPECT_EQ(t_abi_datatype_get_name(id, out_name.data(), -1),
               Tloat_Error_InputInvalid);
 }
 
@@ -149,26 +149,26 @@ TEST(DataTypeAbiTest, GetNameWithTooSmallBufferReturnsOutOfBound) {
     const auto metadata = make_metadata(4, 0, 0, 4000);
 
     Tloat_DataTypeId id = 0;
-    ASSERT_EQ(t_abi_register_datatype(name.c_str(), metadata, &id),
+    ASSERT_EQ(t_abi_datatype_register(name.c_str(), metadata, &id),
               Tloat_Success);
 
     std::array<char, 2> out_name{};
-    EXPECT_EQ(t_abi_get_datatype_name(id, out_name.data(),
+    EXPECT_EQ(t_abi_datatype_get_name(id, out_name.data(),
                   static_cast<int>(out_name.size())),
               Tloat_Error_OutOfBound);
-    EXPECT_NE(std::string(get_message()).find("too small"), std::string::npos);
+    EXPECT_NE(std::string(t_abi_get_message()).find("too small"), std::string::npos);
 }
 
 TEST(DataTypeAbiTest, GetBytesRejectsNullOutput) {
-    EXPECT_EQ(t_abi_get_datatype_bytes(0, nullptr), Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_datatype_get_bytes(0, nullptr), Tloat_Error_Nullptr);
 }
 
 TEST(DataTypeAbiTest, GetMetadataRejectsNullOutput) {
-    EXPECT_EQ(t_abi_get_datatype_metadata(0, nullptr), Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_datatype_get_metadata(0, nullptr), Tloat_Error_Nullptr);
 }
 
 TEST(DataTypeAbiTest, GetPromotionRankRejectsNullOutput) {
-    EXPECT_EQ(t_abi_get_promotion_rank(0, nullptr), Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_datatype_get_promotion_rank(0, nullptr), Tloat_Error_Nullptr);
 }
 
 TEST(DataTypeAbiTest, UnknownIdReturnsNotFound) {
@@ -176,20 +176,20 @@ TEST(DataTypeAbiTest, UnknownIdReturnsNotFound) {
     constexpr Tloat_DataTypeId unknown_id = 0xFFFFFFF0u;
 
     int bytes = 0;
-    EXPECT_EQ(t_abi_get_datatype_bytes(unknown_id, &bytes),
+    EXPECT_EQ(t_abi_datatype_get_bytes(unknown_id, &bytes),
               Tloat_Error_NotFound);
 
     std::array<char, 128> out_name{};
-    EXPECT_EQ(t_abi_get_datatype_name(unknown_id, out_name.data(),
+    EXPECT_EQ(t_abi_datatype_get_name(unknown_id, out_name.data(),
                   out_name.size()),
               Tloat_Error_NotFound);
 
     Tloat_DataTypeMetadata metadata{};
-    EXPECT_EQ(t_abi_get_datatype_metadata(unknown_id, &metadata),
+    EXPECT_EQ(t_abi_datatype_get_metadata(unknown_id, &metadata),
               Tloat_Error_NotFound);
 
     Tloat_DataTypeRank rank = 0;
-    EXPECT_EQ(t_abi_get_promotion_rank(unknown_id, &rank),
+    EXPECT_EQ(t_abi_datatype_get_promotion_rank(unknown_id, &rank),
               Tloat_Error_NotFound);
 }
 
@@ -203,58 +203,58 @@ TEST(DataTypeStaticRegistrationTest, BuiltinDatatypesAreLookupable) {
         Tloat_DataTypeRank rank;
     };
     const std::array<Expected, 13> expected = {{
-        {tloat::core::constants::DTypeName_Float32, 4, 1,
+        {Tloat_DTypeName_Float32, 4, 1,
          tloat::core::Tloat_Rank_Fp32},
-        {tloat::core::constants::DTypeName_Float64, 8, 1,
+        {Tloat_DTypeName_Float64, 8, 1,
          tloat::core::Tloat_Rank_Fp64},
-        {tloat::core::constants::DTypeName_Float16, 2, 1,
+        {Tloat_DTypeName_Float16, 2, 1,
          tloat::core::Tloat_Rank_Fp16},
-        {tloat::core::constants::DTypeName_BFloat16, 2, 1,
+        {Tloat_DTypeName_BFloat16, 2, 1,
          tloat::core::Tloat_Rank_Bf16},
-        {tloat::core::constants::DTypeName_Int8, 1, 0,
+        {Tloat_DTypeName_Int8, 1, 0,
          tloat::core::Tloat_Rank_Int8},
-        {tloat::core::constants::DTypeName_Int16, 2, 0,
+        {Tloat_DTypeName_Int16, 2, 0,
          tloat::core::Tloat_Rank_Int16},
-        {tloat::core::constants::DTypeName_Int32, 4, 0,
+        {Tloat_DTypeName_Int32, 4, 0,
          tloat::core::Tloat_Rank_Int32},
-        {tloat::core::constants::DTypeName_Int64, 8, 0,
+        {Tloat_DTypeName_Int64, 8, 0,
          tloat::core::Tloat_Rank_Int64},
-        {tloat::core::constants::DTypeName_UInt8, 1, 0,
+        {Tloat_DTypeName_UInt8, 1, 0,
          tloat::core::Tloat_Rank_Int8},
-        {tloat::core::constants::DTypeName_UInt16, 2, 0,
+        {Tloat_DTypeName_UInt16, 2, 0,
          tloat::core::Tloat_Rank_Int16},
-        {tloat::core::constants::DTypeName_UInt32, 4, 0,
+        {Tloat_DTypeName_UInt32, 4, 0,
          tloat::core::Tloat_Rank_Int32},
-        {tloat::core::constants::DTypeName_UInt64, 8, 0,
+        {Tloat_DTypeName_UInt64, 8, 0,
          tloat::core::Tloat_Rank_Int64},
-        {tloat::core::constants::DTypeName_Bool, 1, 0,
+        {Tloat_DTypeName_Bool, 1, 0,
          tloat::core::Tloat_Rank_Bool},
     }};
 
     for (const auto& [name, bytes, is_floating, rank] : expected) {
         const std::string type_name(name);
         Tloat_DataTypeId id = -1;
-        ASSERT_EQ(t_abi_lookup_datatype(type_name.c_str(), &id), Tloat_Success)
+        ASSERT_EQ(t_abi_datatype_lookup(type_name.c_str(), &id), Tloat_Success)
             << "builtin datatype not registered: " << name;
 
         int out_bytes = 0;
-        ASSERT_EQ(t_abi_get_datatype_bytes(id, &out_bytes), Tloat_Success);
+        ASSERT_EQ(t_abi_datatype_get_bytes(id, &out_bytes), Tloat_Success);
         EXPECT_EQ(out_bytes, bytes) << "bytes mismatch for: " << name;
 
         Tloat_DataTypeMetadata metadata{};
-        ASSERT_EQ(t_abi_get_datatype_metadata(id, &metadata), Tloat_Success);
-        EXPECT_EQ(metadata.version, tloat::core::constants::version);
+        ASSERT_EQ(t_abi_datatype_get_metadata(id, &metadata), Tloat_Success);
+        EXPECT_EQ(metadata.version, Tloat_CoreVersion);
         EXPECT_EQ(metadata.bytes, bytes) << "metadata bytes for: " << name;
         EXPECT_EQ(metadata.is_floating, is_floating)
             << "is_floating for: " << name;
         EXPECT_EQ(metadata.is_complex, 0) << "is_complex for: " << name;
 
         Tloat_DataTypeRank out_rank = 0;
-        ASSERT_EQ(t_abi_get_promotion_rank(id, &out_rank), Tloat_Success);
+        ASSERT_EQ(t_abi_datatype_get_promotion_rank(id, &out_rank), Tloat_Success);
         EXPECT_EQ(out_rank, rank) << "rank for: " << name;
 
         std::array<char, 32> out_name{};
-        ASSERT_EQ(t_abi_get_datatype_name(id, out_name.data(),
+        ASSERT_EQ(t_abi_datatype_get_name(id, out_name.data(),
                                           static_cast<int>(out_name.size())),
                   Tloat_Success);
         EXPECT_STREQ(out_name.data(), type_name.c_str());
@@ -264,23 +264,23 @@ TEST(DataTypeStaticRegistrationTest, BuiltinDatatypesAreLookupable) {
 TEST(DataTypeStaticRegistrationTest, BuiltinDatatypeIdsAreUnique) {
     std::array<Tloat_DataTypeId, 13> ids{};
     const std::array<std::string_view, 13> names = {
-        tloat::core::constants::DTypeName_Float32,
-        tloat::core::constants::DTypeName_Float64,
-        tloat::core::constants::DTypeName_Float16,
-        tloat::core::constants::DTypeName_BFloat16,
-        tloat::core::constants::DTypeName_Int8,
-        tloat::core::constants::DTypeName_Int16,
-        tloat::core::constants::DTypeName_Int32,
-        tloat::core::constants::DTypeName_Int64,
-        tloat::core::constants::DTypeName_UInt8,
-        tloat::core::constants::DTypeName_UInt16,
-        tloat::core::constants::DTypeName_UInt32,
-        tloat::core::constants::DTypeName_UInt64,
-        tloat::core::constants::DTypeName_Bool,
+        Tloat_DTypeName_Float32,
+        Tloat_DTypeName_Float64,
+        Tloat_DTypeName_Float16,
+        Tloat_DTypeName_BFloat16,
+        Tloat_DTypeName_Int8,
+        Tloat_DTypeName_Int16,
+        Tloat_DTypeName_Int32,
+        Tloat_DTypeName_Int64,
+        Tloat_DTypeName_UInt8,
+        Tloat_DTypeName_UInt16,
+        Tloat_DTypeName_UInt32,
+        Tloat_DTypeName_UInt64,
+        Tloat_DTypeName_Bool,
     };
 
     for (std::size_t i = 0; i < names.size(); ++i) {
-        ASSERT_EQ(t_abi_lookup_datatype(std::string(names[i]).c_str(), &ids[i]),
+        ASSERT_EQ(t_abi_datatype_lookup(std::string(names[i]).c_str(), &ids[i]),
                   Tloat_Success);
     }
     for (std::size_t i = 0; i < ids.size(); ++i) {
@@ -294,19 +294,19 @@ TEST(DataTypeStaticRegistrationTest, BuiltinDatatypeIdsAreUnique) {
 TEST(DataTypeStaticRegistrationTest, FloatingTypesOutrankIntegers) {
     Tloat_DataTypeId int32_id = -1;
     Tloat_DataTypeId float32_id = -1;
-    ASSERT_EQ(t_abi_lookup_datatype(
-                  std::string(tloat::core::constants::DTypeName_Int32).c_str(),
+    ASSERT_EQ(t_abi_datatype_lookup(
+                  std::string(Tloat_DTypeName_Int32).c_str(),
                   &int32_id),
               Tloat_Success);
-    ASSERT_EQ(t_abi_lookup_datatype(
-                  std::string(tloat::core::constants::DTypeName_Float32).c_str(),
+    ASSERT_EQ(t_abi_datatype_lookup(
+                  std::string(Tloat_DTypeName_Float32).c_str(),
                   &float32_id),
               Tloat_Success);
 
     Tloat_DataTypeRank int32_rank = 0;
     Tloat_DataTypeRank float32_rank = 0;
-    ASSERT_EQ(t_abi_get_promotion_rank(int32_id, &int32_rank), Tloat_Success);
-    ASSERT_EQ(t_abi_get_promotion_rank(float32_id, &float32_rank),
+    ASSERT_EQ(t_abi_datatype_get_promotion_rank(int32_id, &int32_rank), Tloat_Success);
+    ASSERT_EQ(t_abi_datatype_get_promotion_rank(float32_id, &float32_rank),
               Tloat_Success);
     EXPECT_LT(int32_rank, float32_rank);
 }

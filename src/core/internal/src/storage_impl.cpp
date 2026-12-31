@@ -24,24 +24,27 @@
 
 namespace tloat::core {
 
-Tloat_Storage_ tloat_storage_allocate(size_t sz,
-                                      Tloat_Device dev,
-                                      uint64_t alignment) {
-    const auto effective_alignment = alignment == 0
-        ? alignof(std::max_align_t)
+Tloat_Storage_ tloat_storage_allocate(const std::int64_t sz,
+                                      const Tloat_Device dev,
+                                      const std::int64_t alignment) {
+    const std::int64_t effective_alignment = alignment == 0
+        ? static_cast<std::int64_t>(alignof(std::max_align_t))
         : alignment;
 
-    void* ptr = memory::MemoryManager::allocate(dev, sz, effective_alignment);
+    void* ptr = memory::MemoryManager::allocate(dev,
+                                                static_cast<std::size_t>(sz),
+                                                static_cast<std::size_t>(
+                                                    effective_alignment));
     auto* block = new Tloat_Storage_Block{};
     block->pointer = static_cast<char*>(ptr);
     block->size = sz;
     block->alignment = effective_alignment;
     block->device = dev;
-    return Tloat_Storage_(block, false);
+    return {block, false};
 }
 
 Tloat_Storage_ tloat_storage_make_view(const Tloat_Storage_& src) {
-    return Tloat_Storage_(src.block, true);
+    return {src.block, true};
 }
 
 bool tloat_storage_copy(const Tloat_Storage_& src, Tloat_Storage_& dst) {
@@ -54,8 +57,11 @@ bool tloat_storage_copy(const Tloat_Storage_& src, Tloat_Storage_& dst) {
     if (src.data() == dst.data()) {
         return true;
     }
-    std::memcpy(dst.data(), src.data(), src.size());
+    std::memcpy(dst.data(), src.data(), static_cast<std::size_t>(src.size()));
     return true;
 }
 
-}  // namespace tloat::core
+} // namespace tloat::core
+Tloat_Storage_* create_tloat_storage_view_ptr(const Tloat_Storage_& storage) {
+    return new Tloat_Storage_{storage.block, true};
+}

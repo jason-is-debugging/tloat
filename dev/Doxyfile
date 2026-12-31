@@ -1,0 +1,51 @@
+# Doxygen configuration for the Tloat C++ project
+# Run from the repository root: doxygen /home/jason/CodeProject/tloat/dev/Doxyfile
+
+PROJECT_NAME           = Tloat
+PROJECT_BRIEF          = "A ml lib - C++ machine learning library with Core C ABI, C++ core bridge, and C++ frontend"
+PROJECT_NUMBER         =
+OUTPUT_DIRECTORY       = /home/jason/CodeProject/tloat/docs
+CREATE_SUBDIRS         = NO
+OUTPUT_LANGUAGE        = English
+
+INPUT                  = /home/jason/CodeProject/tloat/include /home/jason/CodeProject/tloat/README.md /home/jason/CodeProject/tloat/dev/Architecture.md
+USE_MDFILE_AS_MAINPAGE = /home/jason/CodeProject/tloat/README.md
+FILE_PATTERNS          = *.h *.md
+RECURSIVE              = YES
+EXCLUDE_PATTERNS       = */internal/*
+
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = NO
+EXTRACT_PRIVATE        = NO
+HIDE_UNDOC_MEMBERS     = NO
+HIDE_UNDOC_CLASSES     = NO
+SHOW_INCLUDE_FILES     = YES
+INLINE_SOURCES         = NO
+MARKDOWN_SUPPORT       = YES
+AUTOLINK_SUPPORT       = YES
+BUILTIN_STL_SUPPORT    = YES
+JAVADOC_AUTOBRIEF      = YES
+QT_AUTOBRIEF           = NO
+OPTIMIZE_OUTPUT_FOR_C  = NO
+
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = NO
+WARN_AS_ERROR          = YES
+WARN_FORMAT            = "$file:$line: $text"
+
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+GENERATE_TREEVIEW      = YES
+SEARCHENGINE           = YES
+FULL_SIDEBAR           = NO
+DISABLE_INDEX          = NO
+HTML_EXTRA_STYLESHEET  =
+HTML_COLORSTYLE        = LIGHT
+GENERATE_LATEX         = NO
+GENERATE_XML           = NO
+QUIET                  = YES
+
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = NO
+EXPAND_ONLY_PREDEF     = NO

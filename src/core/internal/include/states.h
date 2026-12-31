@@ -26,16 +26,16 @@ namespace tloat::core {
 class States {
 
 public:
-    static constexpr int ReturnMessageBufferSize = 1024;
+    static constexpr int32_t ReturnMessageBufferSize = 1024;
 
     static const char* get_message() {
         return return_message_buf_;
     }
 
     static void set_message(const char* message) {
-        const int size = get_str_size(message);
+        const int32_t size = get_str_size(message);
         if (size >= ReturnMessageBufferSize) {
-            throw std::length_error("the return messag is too long");
+            throw std::length_error("the return messag is too int64_t");
         }
         memcpy(return_message_buf_, message, size);
         return_message_buf_[size] = '\0';
@@ -44,9 +44,9 @@ public:
 private:
     inline static char return_message_buf_[ReturnMessageBufferSize] = {'\0'};
 
-    static int get_str_size(const char* message) {
-        int size = 0;
-        for (int i = 0; i < ReturnMessageBufferSize; i++) {
+    static int32_t get_str_size(const char* message) {
+        int32_t size = 0;
+        for (int32_t i = 0; i < ReturnMessageBufferSize; i++) {
             if (message[i] != '\0') {
                 ++size;
             }

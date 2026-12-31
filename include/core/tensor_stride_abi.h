@@ -19,23 +19,123 @@
 
 #pragma once
 
-#include "abi_spec.h"
+#include "core/abi_spec.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
+/**
+ * @brief Opaque tensor stride handle holding a sequence of strides.
+ * @ingroup tloat_core_abi
+ * @details Destroy with t_abi_tensor_stride_destroy. Stride values may be
+ * negative, unlike shape dimensions.
+ * @see t_abi_tensor_stride_create, t_abi_tensor_stride_destroy
+ */
 typedef struct Tloat_TensorStride Tloat_TensorStride;
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_tensor_stride(Tloat_TensorStride **stride, int size);
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_destroy_tensor_stride(Tloat_TensorStride *stride);
+/**
+ * @brief Allocate a zero-initialized tensor stride of `size` entries.
+ * @ingroup tloat_core_abi
+ * @param[out] stride (out-retained-caller-owned) New stride handle; release
+ * with t_abi_tensor_stride_destroy.
+ * @param[in] size Number of stride entries; must be non-negative (0 is a
+ * valid scalar stride).
+ * @pre Non-null `stride`, `size >= 0`.
+ * @post On success `*stride` holds `size` zero strides; on failure `*stride`
+ * is not assigned.
+ * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
+ * @c Tloat_Error_InputInvalid or @c Tloat_Error_AllocationFailed.
+ */
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_create(
+    Tloat_TensorStride** stride,
+    int64_t size);
+/**
+ * @brief Release one tensor stride handle.
+ * @ingroup tloat_core_abi
+ * @param[in,out] stride (in-out-mutable) Handle to release; `nullptr` is a
+ * no-op. Do not use the handle after this call.
+ * @return @c Tloat_Success.
+ */
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_destroy(
+    Tloat_TensorStride* stride);
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_create_tensor_stride_from_data(Tloat_TensorStride **stride, int size, const int *strides);
+/**
+ * @brief Allocate a tensor stride initialized from caller values.
+ * @ingroup tloat_core_abi
+ * @param[out] stride (out-retained-caller-owned) New stride handle; release
+ * with t_abi_tensor_stride_destroy.
+ * @param[in] size Number of stride entries; must be non-negative.
+ * @param[in] strides (in-borrowed) Caller array of `size` strides; may be
+ * null only when `size == 0`. Negative values are allowed.
+ * @pre Non-null `stride`, `size >= 0`, non-null `strides` when `size > 0`.
+ * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
+ * @c Tloat_Error_InputInvalid or @c Tloat_Error_AllocationFailed.
+ */
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_create_from_data(
+    Tloat_TensorStride** stride,
+    int64_t size,
+    const int64_t* strides);
 
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_tensor_stride_ndim(const Tloat_TensorStride *stride, int *out_ndim);
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_get_tensor_stride_data(const Tloat_TensorStride *stride, int *out_strides, int max_size);
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_set_tensor_stride_dim(Tloat_TensorStride *stride, int idx, int stride_value);
-Tloat_ReturnCodeT TLOAT_CORE_API t_abi_compare_tensor_stride(const Tloat_TensorStride *lhs, const Tloat_TensorStride *rhs, int *out_equal);
+/**
+ * @brief Query the number of strides in a tensor stride handle.
+ * @ingroup tloat_core_abi
+ * @param[in] stride (in-borrowed) Stride handle to inspect.
+ * @param[out] out_ndim (in-out-mutable) Caller-provided scalar receiving
+ * the stride count.
+ * @pre Non-null `stride` and `out_ndim`; ndim must fit in @c int32_t.
+ * @return @c Tloat_Success, @c Tloat_Error_Nullptr or
+ * @c Tloat_Error_OutOfBound.
+ */
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_get_ndim(
+    const Tloat_TensorStride* stride,
+    int64_t* out_ndim);
+/**
+ * @brief Copy stride values into a caller-provided buffer.
+ * @ingroup tloat_core_abi
+ * @param[in] stride (in-borrowed) Stride handle to inspect.
+ * @param[out] out_strides (in-out-mutable) Caller buffer receiving the
+ * strides; must hold at least `max_size` ints.
+ * @param[in] max_size Buffer capacity in ints; must be positive even for an
+ * empty stride handle.
+ * @pre Non-null `stride` and `out_strides`, `max_size > 0`,
+ * `max_size >= ndim`, and each stride must fit in @c int32_t.
+ * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
+ * @c Tloat_Error_InputInvalid or @c Tloat_Error_OutOfBound.
+ */
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_get_data(
+    const Tloat_TensorStride* stride,
+    int64_t* out_strides,
+    int64_t max_size);
+/**
+ * @brief Replace one stride value in place.
+ * @ingroup tloat_core_abi
+ * @param[in,out] stride (in-out-mutable) Stride handle whose value is
+ * modified.
+ * @param[in] idx Zero-based stride index.
+ * @param[in] stride_value New stride value (may be negative).
+ * @pre Non-null `stride` and `0 <= idx < ndim`.
+ * @return @c Tloat_Success, @c Tloat_Error_Nullptr or
+ * @c Tloat_Error_OutOfBound.
+ */
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_set_dim(
+    Tloat_TensorStride* stride,
+    int64_t idx,
+    int64_t stride_value);
+/**
+ * @brief Compare two tensor stride handles for equality.
+ * @ingroup tloat_core_abi
+ * @param[in] lhs (in-borrowed) First stride handle.
+ * @param[in] rhs (in-borrowed) Second stride handle.
+ * @param[out] out_equal (in-out-mutable) Caller-provided scalar receiving 1
+ * if the stride sequences are equal, 0 otherwise.
+ * @pre Non-null `lhs`, `rhs` and `out_equal`.
+ * @return @c Tloat_Success or @c Tloat_Error_Nullptr.
+ */
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_compare(
+    const Tloat_TensorStride* lhs,
+    const Tloat_TensorStride* rhs,
+    int32_t* out_equal);
 
 #ifdef __cplusplus
 }

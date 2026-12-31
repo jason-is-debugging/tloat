@@ -35,10 +35,10 @@ inline void set_error(const char* message) {
     States::set_message(message);
 }
 
-// Whether a 64-bit value can be narrowed to int without loss.
+// Whether a 64-bit value can be narrowed to int32_t without loss.
 inline bool fits_in_int(const std::int64_t value) {
-    return value >= std::numeric_limits<int>::min() &&
-           value <= std::numeric_limits<int>::max();
+    return value >= std::numeric_limits<int32_t>::min() &&
+           value <= std::numeric_limits<int32_t>::max();
 }
 
 } // namespace tloat::core::utils

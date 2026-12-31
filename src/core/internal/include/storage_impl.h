@@ -23,7 +23,7 @@
 #include <utility>
 
 #include "core/device_abi.h"
-#include "device_impl.h"
+#include "internal/include/device_impl.h"
 #include "internal/include/memory/memory_manager.h"
 
 #ifdef __cplusplus
@@ -35,8 +35,8 @@ extern "C" {
 // views reference a block; views only differ by not holding a reference count.
 struct Tloat_Storage_Block {
     char* pointer = nullptr;
-    size_t size = 0;
-    uint64_t alignment = 0;
+    std::int64_t size = 0;
+    std::int64_t alignment = 0;
     Tloat_Device device{};
     std::atomic<int32_t> ref_count{1};
 };
@@ -53,8 +53,7 @@ struct Tloat_Storage_ {
     Tloat_Storage_() = default;
 
     Tloat_Storage_(Tloat_Storage_Block* block, bool is_view)
-        : block(block), is_view(is_view) {
-    }
+        : block(block), is_view(is_view) {}
 
     Tloat_Storage_(const Tloat_Storage_& other)
         : block(other.block), is_view(other.is_view) {
@@ -103,11 +102,11 @@ struct Tloat_Storage_ {
         return block != nullptr ? block->pointer : nullptr;
     }
 
-    [[nodiscard]] size_t size() const noexcept {
+    [[nodiscard]] std::int64_t size() const noexcept {
         return block != nullptr ? block->size : 0;
     }
 
-    [[nodiscard]] uint64_t alignment() const noexcept {
+    [[nodiscard]] std::int64_t alignment() const noexcept {
         return block != nullptr ? block->alignment : 0;
     }
 
@@ -125,13 +124,16 @@ private:
     void release() const noexcept {
         if (!is_view && block != nullptr &&
             block->ref_count.fetch_sub(1, std::memory_order_acq_rel) == 1) {
-            tloat::core::memory::MemoryManager::deallocate(block->device,
+            tloat::core::memory::MemoryManager::deallocate(
+                block->device,
                 block->pointer,
-                block->alignment);
+                static_cast<std::size_t>(block->alignment));
             delete block;
         }
     }
 };
+
+Tloat_Storage_* create_tloat_storage_view_ptr(const Tloat_Storage_& storage);
 
 #ifdef __cplusplus
 }
@@ -140,9 +142,9 @@ private:
 namespace tloat::core {
 
 // Allocate a new owning storage
-Tloat_Storage_ tloat_storage_allocate(size_t sz,
+Tloat_Storage_ tloat_storage_allocate(std::int64_t sz,
                                       Tloat_Device dev,
-                                      uint64_t alignment);
+                                      std::int64_t alignment);
 
 // Create a view storage without ref-count impact
 Tloat_Storage_ tloat_storage_make_view(const Tloat_Storage_& src);

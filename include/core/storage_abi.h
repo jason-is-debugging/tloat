@@ -182,6 +182,50 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_copy_from_host(
     int64_t nbytes);
 
 /**
+ * @brief Copy bytes from host memory into a storage block at a byte offset.
+ * @ingroup tloat_core_abi
+ * @param[in,out] dst (in-out-mutable) Destination storage.
+ * @param[in] host_ptr (in-borrowed) Host source buffer; must hold at least
+ * `nbytes` bytes when `nbytes > 0`.
+ * @param[in] dst_offset Byte offset in `dst` where copying starts.
+ * @param[in] nbytes Number of bytes to copy.
+ * @pre Non-null `dst` and `host_ptr`; `dst_offset >= 0`, `nbytes >= 0`;
+ * `dst` must have an underlying block and
+ * `dst_offset + nbytes <= dst` byte size.
+ * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
+ * @c Tloat_Error_InputInvalid (negative offset or size),
+ * @c Tloat_Error_Internal (no underlying block) or
+ * @c Tloat_Error_OutOfBound (copy exceeds block size).
+ */
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_copy_from_host_at(
+    const Tloat_Storage* dst,
+    const void* host_ptr,
+    int64_t dst_offset,
+    int64_t nbytes);
+
+/**
+ * @brief Copy bytes from a storage block into host memory from a byte offset.
+ * @ingroup tloat_core_abi
+ * @param[in] src (in-borrowed) Source storage.
+ * @param[out] host_ptr (in-out-mutable) Caller-provided host buffer receiving
+ * the bytes; must hold at least `nbytes` bytes when `nbytes > 0`.
+ * @param[in] src_offset Byte offset in `src` where copying starts.
+ * @param[in] nbytes Number of bytes to copy.
+ * @pre Non-null `src` and `host_ptr`; `src_offset >= 0`, `nbytes >= 0`;
+ * `src` must have an underlying block and
+ * `src_offset + nbytes <= src` byte size.
+ * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
+ * @c Tloat_Error_InputInvalid (negative offset or size),
+ * @c Tloat_Error_Internal (no underlying block) or
+ * @c Tloat_Error_OutOfBound (copy exceeds block size).
+ */
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_storage_copy_to_host_at(
+    const Tloat_Storage* src,
+    void* host_ptr,
+    int64_t src_offset,
+    int64_t nbytes);
+
+/**
  * @brief Copy bytes from a storage block into host memory.
  * @ingroup tloat_core_abi
  * @param[in] src (in-borrowed) Source storage.

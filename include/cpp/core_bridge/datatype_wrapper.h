@@ -94,7 +94,7 @@ public:
      *  (`src/core/datatype_abi.cpp:105-106`) or @c Tloat_Error_NotFound
      *  (`src/core/datatype_abi.cpp:117-118`).
      */
-    [[nodiscard]] int bytes() const;
+    [[nodiscard]] int32_t bytes() const;
 
 private:
     datatype_id id_;

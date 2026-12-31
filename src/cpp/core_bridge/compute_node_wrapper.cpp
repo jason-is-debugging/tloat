@@ -54,7 +54,7 @@ ComputeNodeWrapper ComputeNodeWrapper::from_inputs(
     Tloat_ComputeNode* node = nullptr;
     check_abi(t_abi_graph_add_node(op_id,
                                    raw_inputs.data(),
-                                   static_cast<int>(raw_inputs.size()),
+                                   static_cast<int32_t>(raw_inputs.size()),
                                    &node),
               "t_abi_graph_add_node");
     return ComputeNodeWrapper(node);
@@ -156,18 +156,18 @@ Tloat_OperatorId ComputeNodeWrapper::op_id() const {
     return out_op_id;
 }
 
-int ComputeNodeWrapper::num_inputs() const {
+int32_t ComputeNodeWrapper::num_inputs() const {
     if (node_ptr_ == nullptr) {
         throw Error(Tloat_Error_Nullptr,
                     "ComputeNodeWrapper::num_inputs: empty node");
     }
-    int out_count = 0;
+    int32_t out_count = 0;
     check_abi(t_abi_graph_get_node_num_inputs(node_ptr_, &out_count),
               "t_abi_graph_get_node_num_inputs");
     return out_count;
 }
 
-ComputeNodeWrapper ComputeNodeWrapper::input(const int index) const {
+ComputeNodeWrapper ComputeNodeWrapper::input(const int32_t index) const {
     if (node_ptr_ == nullptr) {
         throw Error(Tloat_Error_Nullptr,
                     "ComputeNodeWrapper::input: empty node");
@@ -205,7 +205,7 @@ void ComputeNodeWrapper::set_inputs(
 
     check_abi(t_abi_graph_set_node_inputs(node_ptr_,
                                           raw_inputs.data(),
-                                          static_cast<int>(raw_inputs.size())),
+                                          static_cast<int32_t>(raw_inputs.size())),
               "t_abi_graph_set_node_inputs");
 }
 

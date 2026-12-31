@@ -27,11 +27,11 @@
 
 tloat::core_bridge::TensorShapeWrapper::TensorShapeWrapper(
     const std::vector<tensor_shape_dim_t>& dims) {
-    if (dims.size() > static_cast<std::size_t>(std::numeric_limits<long>::max())) {
-        throw std::out_of_range("TensorShapeWrapper: dimension count exceeds long");
+    if (dims.size() > static_cast<std::size_t>(std::numeric_limits<int64_t>::max())) {
+        throw std::out_of_range("TensorShapeWrapper: dimension count exceeds int64_t");
     }
     check_abi(t_abi_tensor_shape_create_from_data(&this->core_shape_ptr_,
-                                                  static_cast<long>(dims.size()),
+                                                  static_cast<int64_t>(dims.size()),
                                                   dims.data()),
               "t_abi_tensor_shape_create_from_data");
 }
@@ -68,14 +68,14 @@ operator[](const std::int32_t index) const {
 
 tloat::core_bridge::tensor_shape_dim_t tloat::core_bridge::TensorShapeWrapper::
 at(const int32_t index) const {
-    long dim = -1;
+    int64_t dim = -1;
     check_abi(t_abi_tensor_shape_get_ndim(core_shape_ptr_, &dim),
               "t_abi_tensor_shape_get_ndim");
-    if (index < 0 || static_cast<long>(index) >= dim) {
+    if (index < 0 || static_cast<int64_t>(index) >= dim) {
         throw std::out_of_range("The index is out of the tensor shape range");
     }
     const auto dims = std::make_unique<tensor_shape_dim_t[]>(
-        static_cast<std::size_t>(std::max<long>(dim, 1)));
+        static_cast<std::size_t>(std::max<int64_t>(dim, 1)));
     check_abi(
         t_abi_tensor_shape_get_data(this->core_shape_ptr_, dims.get(), dim),
         "t_abi_tensor_shape_get_data");
@@ -86,10 +86,10 @@ at(const int32_t index) const {
 void tloat::core_bridge::TensorShapeWrapper::set(const int32_t index,
                                                  const tensor_shape_dim_t value)
 const {
-    long dim = -1;
+    int64_t dim = -1;
     check_abi(t_abi_tensor_shape_get_ndim(core_shape_ptr_, &dim),
               "t_abi_tensor_shape_get_ndim");
-    if (index < 0 || static_cast<long>(index) >= dim) {
+    if (index < 0 || static_cast<int64_t>(index) >= dim) {
         throw std::out_of_range("The index is out of the tensor shape range");
     }
     check_abi(

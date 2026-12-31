@@ -49,7 +49,7 @@ namespace tloat::core::registry {
 template <utils::fixed_string Name, typename EntryName, typename EntryMetadata>
 class Registry {
 public:
-    using ID = int;
+    using ID = int32_t;
     using NameType = EntryName;
     using MetadataType = EntryMetadata;
 

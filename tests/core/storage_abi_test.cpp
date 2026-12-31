@@ -221,3 +221,59 @@ TEST_F(StorageAbiTest, CreateViewRejectsNullArguments) {
 
     EXPECT_EQ(t_abi_storage_destroy(owner), Tloat_Success);
 }
+
+TEST_F(StorageAbiTest, CopyFromAndToHostAtRespectsOffsets) {
+    Tloat_Storage* storage = create_storage(16);
+
+    const char abcd[4] = {'A', 'B', 'C', 'D'};
+    const char ef[2] = {'E', 'F'};
+    const char xx[2] = {'X', 'X'};
+    ASSERT_EQ(t_abi_storage_copy_from_host_at(storage, abcd, 4, 4),
+              Tloat_Success);
+    ASSERT_EQ(t_abi_storage_copy_from_host_at(storage, xx, 2, 2),
+              Tloat_Success);
+    ASSERT_EQ(t_abi_storage_copy_from_host_at(storage, ef, 0, 2),
+              Tloat_Success);
+
+    std::array<char, 16> out{};
+    ASSERT_EQ(t_abi_storage_copy_to_host_at(storage, out.data(), 0, 8),
+              Tloat_Success);
+    EXPECT_EQ(std::string(out.data(), 8), std::string(ef, 2) +
+              std::string(xx, 2) + std::string(abcd, 4));
+
+    EXPECT_EQ(t_abi_storage_destroy(storage), Tloat_Success);
+}
+
+TEST_F(StorageAbiTest, CopyAtRejectsInvalidRanges) {
+    Tloat_Storage* storage = create_storage(8);
+
+    EXPECT_EQ(t_abi_storage_copy_from_host_at(nullptr, "abc", 0, 3),
+              Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_storage_copy_from_host_at(storage, nullptr, 0, 3),
+              Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_storage_copy_to_host_at(nullptr, std::array<char, 8>{}.data(), 0, 3),
+              Tloat_Error_Nullptr);
+    EXPECT_EQ(t_abi_storage_copy_to_host_at(storage, nullptr, 0, 3),
+              Tloat_Error_Nullptr);
+
+    std::array<char, 8> out{};
+    EXPECT_EQ(t_abi_storage_copy_from_host_at(storage, "a", -1, 1),
+              Tloat_Error_InputInvalid);
+    EXPECT_EQ(t_abi_storage_copy_from_host_at(storage, "a", 0, -1),
+              Tloat_Error_InputInvalid);
+    EXPECT_EQ(t_abi_storage_copy_to_host_at(storage, out.data(), -1, 1),
+              Tloat_Error_InputInvalid);
+    EXPECT_EQ(t_abi_storage_copy_to_host_at(storage, out.data(), 0, -1),
+              Tloat_Error_InputInvalid);
+
+    EXPECT_EQ(t_abi_storage_copy_from_host_at(storage, "abc", 6, 3),
+              Tloat_Error_OutOfBound);
+    EXPECT_EQ(t_abi_storage_copy_from_host_at(storage, "a", 8, 1),
+              Tloat_Error_OutOfBound);
+    EXPECT_EQ(t_abi_storage_copy_to_host_at(storage, out.data(), 6, 3),
+              Tloat_Error_OutOfBound);
+    EXPECT_EQ(t_abi_storage_copy_to_host_at(storage, out.data(), 8, 0),
+              Tloat_Success);
+
+    EXPECT_EQ(t_abi_storage_destroy(storage), Tloat_Success);
+}

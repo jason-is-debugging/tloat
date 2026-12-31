@@ -35,16 +35,20 @@ TensorDataWrapper::TensorDataWrapper(Tloat_Tensor* tensor_ptr)
 }
 
 TensorDataWrapper::TensorDataWrapper(const TensorDataWrapper& other) = default;
+
 TensorDataWrapper& TensorDataWrapper::operator=(
     const TensorDataWrapper& other) = default;
+
 TensorDataWrapper::TensorDataWrapper(TensorDataWrapper&& other) noexcept
 = default;
+
 TensorDataWrapper& TensorDataWrapper::operator=(
     TensorDataWrapper&& other) noexcept = default;
-TensorDataWrapper::~TensorDataWrapper() = default;
+
+TensorDataWrapper::~TensorDataWrapper() noexcept = default;
 
 std::vector<tensor_shape_dim_t> TensorDataWrapper::shape() const {
-    long ndim = -1;
+    int64_t ndim = -1;
     check_abi(t_abi_tensor_get_ndim(tensor_ptr_.get(), &ndim),
               "t_abi_tensor_get_ndim");
     std::vector<tensor_shape_dim_t> shape(static_cast<std::size_t>(ndim));
@@ -57,19 +61,19 @@ std::vector<tensor_shape_dim_t> TensorDataWrapper::shape() const {
 
 
 std::vector<tensor_shape_dim_t> TensorDataWrapper::stride() const {
-    long ndim = -1;
+    int64_t ndim = -1;
     check_abi(t_abi_tensor_get_ndim(tensor_ptr_.get(), &ndim),
               "t_abi_tensor_get_ndim");
-    std::vector<int> raw_strides(
-        static_cast<std::size_t>(std::max<long>(ndim, 1)));
+    std::vector<int32_t> raw_strides(
+        static_cast<std::size_t>(std::max<int64_t>(ndim, 1)));
     if (ndim > 0) {
         check_abi(t_abi_tensor_get_stride(tensor_ptr_.get(),
                                           raw_strides.data(),
-                                          static_cast<int>(ndim)),
+                                          static_cast<int32_t>(ndim)),
                   "t_abi_tensor_get_stride");
     }
     std::vector<tensor_shape_dim_t> stride(static_cast<std::size_t>(ndim));
-    for (long i = 0; i < ndim; ++i) {
+    for (int64_t i = 0; i < ndim; ++i) {
         stride[static_cast<std::size_t>(i)] =
             static_cast<tensor_shape_dim_t>(raw_strides[static_cast<std::size_t>
                 (i)]);
@@ -78,7 +82,7 @@ std::vector<tensor_shape_dim_t> TensorDataWrapper::stride() const {
 }
 
 int64_t TensorDataWrapper::numel() const {
-    long numel = -1;
+    int64_t numel = -1;
     check_abi(t_abi_tensor_get_numel(tensor_ptr_.get(), &numel),
               "t_abi_tensor_get_numel");
     return numel;
@@ -122,6 +126,28 @@ StorageWrapper TensorDataWrapper::storage() const {
 
 const Tloat_Tensor* TensorDataWrapper::get_abi_handler_pointer() const {
     return tensor_ptr_.get();
+}
+
+void* TensorDataWrapper::get_data_at(const int64_t index_offset) const {
+    return reinterpret_cast<void*>(storage().get().data()
+        + (index_offset + offset()) * dtype().bytes());
+}
+
+void TensorDataWrapper::set_data_at(const int64_t index_offset,
+                                    const void* data,
+                                    const int64_t nbytes) const {
+    if (nbytes != dtype().bytes()) {
+        throw std::runtime_error(
+            "the width of element does not fit the datatype in core");
+    }
+    check_abi(
+        t_abi_storage_copy_from_host_at(
+            storage().get_abi_handler_pointer(),
+            data,
+            offset() + index_offset * dtype().bytes(),
+            dtype().bytes()),
+        "TensorDataWrapper::set_data_at"
+        );
 }
 
 // ReSharper disable once CppMemberFunctionMayBeConst

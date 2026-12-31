@@ -30,7 +30,7 @@ extern "C" {
  *  The value -1 is the leaf-node sentinel (a leaf has no operator).
  *  @see t_abi_operator_register t_abi_operator_lookup
  */
-typedef int Tloat_OperatorId;
+typedef int32_t Tloat_OperatorId;
 /** @brief Opaque forward-declared operator type.
  *  @ingroup tloat_core_abi
  *  @details Declared without a public definition in this header; no
@@ -46,9 +46,9 @@ typedef struct Tloat_Operator_ Tloat_Operator;
  *  @see t_abi_operator_register t_abi_operator_get_metadata
  */
 typedef struct Tloat_OperatorMetadata_ {
-    int version;
-    int is_backward_supported;
-    int reserved[16];
+    int32_t version;
+    int32_t is_backward_supported;
+    int32_t reserved[16];
 
 } Tloat_OperatorMetadata;
 
@@ -103,7 +103,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_operator_lookup(
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_operator_get_name(
     Tloat_OperatorId op_id,
     char* out_name,
-    int max_buf_len);
+    int32_t max_buf_len);
 
 /** @brief Copy the registered metadata of @p op_id into caller storage.
  *  @ingroup tloat_core_abi

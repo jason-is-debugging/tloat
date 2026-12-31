@@ -31,9 +31,9 @@ extern "C" {
  * zero-initialized padding for future use.
  */
 typedef struct Tloat_DeviceTypeMetadata_ {
-    int version;
+    int32_t version;
 
-    int reserved[16];
+    int32_t reserved[16];
 } Tloat_DeviceTypeMetadata;
 
 /**
@@ -42,7 +42,7 @@ typedef struct Tloat_DeviceTypeMetadata_ {
  * @details Obtain an id via t_abi_device_register_type or
  * t_abi_device_lookup_type; used when creating @c Tloat_Device handles.
  */
-typedef int Tloat_DeviceTypeId;
+typedef int32_t Tloat_DeviceTypeId;
 
 /**
  * @brief Opaque device handle holding a type id and device index.
@@ -105,7 +105,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_device_lookup_type(
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_device_get_type_name(
     Tloat_DeviceTypeId device_type_id,
     char* out_buf,
-    int max_buf_len);
+    int32_t max_buf_len);
 
 /**
  * @brief Copy the metadata of a registered device type.
@@ -137,7 +137,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_device_get_type_metadata(
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_device_create(
     Tloat_Device** device,
     Tloat_DeviceTypeId device_type_id,
-    int index);
+    int32_t index);
 
 /**
  * @brief Release one device handle.
@@ -173,7 +173,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_device_get_type_id(
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_device_get_index(
     const Tloat_Device* device,
-    int* out_index);
+    int32_t* out_index);
 
 /**
  * @brief Compare two device pointers for equality.
@@ -191,7 +191,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_device_get_index(
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_device_compare(
     const Tloat_Device* lhs,
     const Tloat_Device* rhs,
-    int* out_equal);
+    int32_t* out_equal);
 
 #ifdef __cplusplus
 }

@@ -39,7 +39,7 @@
 
 namespace tloat::core::utils {
 
-enum class LogLevel : int {
+enum class LogLevel : int32_t {
     Trace = 0,
     Debug,
     Info,
@@ -136,7 +136,7 @@ std::string join(Args&&... args) {
 }
 
 inline void emit(LogLevel level, const std::string& msg) {
-    if (static_cast<int>(level) < static_cast<int>(level_ref()))
+    if (static_cast<int32_t>(level) < static_cast<int32_t>(level_ref()))
         return;
     const std::string line =
         "[" + timestamp() + "] [" + level_tag(level) + "] " + msg + "\n";

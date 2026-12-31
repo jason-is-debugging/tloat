@@ -46,7 +46,7 @@ extern "C" {
  *   - Node inputs and op_id are mutable (see @ref
  *     t_abi_graph_set_node_op and @ref t_abi_graph_set_node_inputs).
  *   - t_abi_graph_destroy_node releases only one core handle; a node and its
- *     reachable subgraph stay alive as long as any handle or parent input
+ *     reachable subgraph stay alive as int64_t as any handle or parent input
  *     link still references them.
  *   - Modifying the structure while another thread traverses the same nodes
  *     is the caller's responsibility (execution assumes no concurrent
@@ -98,7 +98,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_add_tensor_node(
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_add_node(
     Tloat_OperatorId op_id,
     const Tloat_ComputeNode** inputs,
-    int n_inputs,
+    int32_t n_inputs,
     Tloat_ComputeNode** out_node);
 
 /** @brief Release one caller node handle.
@@ -181,7 +181,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_get_node_op(
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_get_node_num_inputs(
     const Tloat_ComputeNode* node,
-    int* out_count);
+    int32_t* out_count);
 
 /** @brief Retrieve the retained handle for the input at @p index.
  *  @ingroup tloat_core_abi
@@ -200,7 +200,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_get_node_num_inputs(
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_get_node_input(
     const Tloat_ComputeNode* node,
-    int index,
+    int32_t index,
     const Tloat_ComputeNode** out_input);
 
 // ---------------------------- Mutation ----------------------------
@@ -250,7 +250,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_set_node_op(
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_set_node_inputs(
     const Tloat_ComputeNode* node,
     const Tloat_ComputeNode** inputs,
-    int n_inputs);
+    int32_t n_inputs);
 
 #ifdef __cplusplus
 }

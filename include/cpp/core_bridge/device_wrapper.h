@@ -31,12 +31,12 @@ namespace tloat::core_bridge {
  *  handle ownership or retain/release is involved.
  */
 using device_id_t = Tloat_DeviceTypeId;
-/** @brief Core device index; aliases int.
+/** @brief Core device index; aliases int32_t.
  *  @ingroup tloat_cpp_core_bridge
  *  @details Integer index passed to core device queries; no handle ownership
  *  or retain/release is involved.
  */
-using device_index_t = int;
+using device_index_t = int32_t;
 
 /** @brief Bridge wrapper around a core device handle.
  *  @ingroup tloat_cpp_core_bridge

@@ -18,6 +18,7 @@
 //
 
 #pragma once
+#include <cstdint>
 
 #if defined(TLOAT_CORE_STATIC)
 #define TLOAT_CORE_API
@@ -75,7 +76,7 @@ TLOAT_CORE_API const char* t_abi_get_message(void);
  * autograd/graph lifecycle (-600..-). Inspect get_message() for details.
  * @see get_message()
  */
-typedef int Tloat_ReturnCodeT;
+typedef int32_t Tloat_ReturnCodeT;
 
 #define Tloat_Success                       ((Tloat_ReturnCodeT)0)
 

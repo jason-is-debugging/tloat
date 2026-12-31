@@ -33,13 +33,13 @@ extern "C" {
  * t_abi_datatype_lookup; ids are used by tensor creation and metadata queries.
  * @see t_abi_datatype_register, t_abi_datatype_lookup
  */
-typedef int Tloat_DataTypeId;
+typedef int32_t Tloat_DataTypeId;
 /**
  * @brief Relative promotion rank of a registered datatype.
  * @ingroup tloat_core_abi
  * @details Returned by t_abi_datatype_get_promotion_rank for the registered id.
  */
-typedef int Tloat_DataTypeRank;
+typedef int32_t Tloat_DataTypeRank;
 
 /**
  * @brief Value struct describing a registered datatype.
@@ -49,13 +49,13 @@ typedef int Tloat_DataTypeRank;
  * promotion rank; `reserved` is zero-initialized padding for future use.
  */
 typedef struct Tloat_DataTypeMetadata_ {
-    int version;
-    int bytes;
-    int is_floating;
-    int is_complex;
-    int rank;
+    int32_t version;
+    int32_t bytes;
+    int32_t is_floating;
+    int32_t is_complex;
+    int32_t rank;
 
-    int reserved[32];
+    int32_t reserved[32];
 } Tloat_DataTypeMetadata;
 
 /**
@@ -103,7 +103,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_datatype_lookup(
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_datatype_get_bytes(
     Tloat_DataTypeId dtype_id,
-    int* out_bytes);
+    int32_t* out_bytes);
 
 /**
  * @brief Copy the registered name of a datatype into a caller buffer.
@@ -121,7 +121,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_datatype_get_bytes(
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_datatype_get_name(
     Tloat_DataTypeId dtype_id,
     char* out_buf,
-    int max_buf_len);
+    int32_t max_buf_len);
 
 /**
  * @brief Copy the metadata of a registered datatype.

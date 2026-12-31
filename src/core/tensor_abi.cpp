@@ -38,7 +38,7 @@ using tloat::core::utils::set_error;
 using tloat::core::utils::fits_in_int;
 
 // Element byte size looked up from the datatype registry.
-bool element_size_of(const Tloat_DataTypeId dtype, int& out_bytes) {
+bool element_size_of(const Tloat_DataTypeId dtype, int32_t& out_bytes) {
     return t_abi_datatype_get_bytes(dtype, &out_bytes) == Tloat_Success &&
         out_bytes > 0;
 }
@@ -107,7 +107,7 @@ bool is_contiguous_impl(const Tloat_Tensor& tensor) {
 
 // Check the tensor metadata still describes a region inside the storage.
 Tloat_ReturnCodeT validate_impl(const Tloat_Tensor& tensor) {
-    int element_size = 0;
+    int32_t element_size = 0;
     if (!element_size_of(tensor.dtype, element_size)) {
         set_error("the tensor dtype is not registered");
         return Tloat_Error_NotFound;
@@ -135,6 +135,51 @@ Tloat_ReturnCodeT validate_impl(const Tloat_Tensor& tensor) {
         set_error("the tensor region exceeds the storage byte size");
         return Tloat_Error_OutOfBound;
     }
+    return Tloat_Success;
+}
+
+// Resolve the byte offset of (tensor->offset + element_offset), verifying
+// the resulting range against the storage size without signed overflow.
+Tloat_ReturnCodeT tensor_byte_range_of(const Tloat_Tensor& tensor,
+                                       const std::int64_t element_offset,
+                                       const std::int64_t nbytes,
+                                       std::int64_t& out_byte_offset) {
+    if (tensor.storage.block == nullptr) {
+        set_error("the tensor has no underlying storage block");
+        return Tloat_Error_Internal;
+    }
+    int32_t element_size = 0;
+    if (!element_size_of(tensor.dtype, element_size)) {
+        set_error("the tensor dtype is not registered");
+        return Tloat_Error_NotFound;
+    }
+    if (nbytes < 0) {
+        set_error("the host copy size must not be negative");
+        return Tloat_Error_InputInvalid;
+    }
+    if (element_offset >= 0 &&
+        tensor.offset > std::numeric_limits<std::int64_t>::max() -
+            element_offset) {
+        set_error("the tensor element offset overflows");
+        return Tloat_Error_OutOfBound;
+    }
+    const std::int64_t total_elements = tensor.offset + element_offset;
+    if (total_elements < 0) {
+        set_error("the resulting tensor element offset is negative");
+        return Tloat_Error_OutOfBound;
+    }
+    if (total_elements >
+        std::numeric_limits<std::int64_t>::max() / element_size) {
+        set_error("the tensor byte offset overflows");
+        return Tloat_Error_OutOfBound;
+    }
+    const std::int64_t byte_offset = total_elements * element_size;
+    if (byte_offset > tensor.storage.size() ||
+        nbytes > tensor.storage.size() - byte_offset) {
+        set_error("the tensor copy range exceeds the storage byte size");
+        return Tloat_Error_OutOfBound;
+    }
+    out_byte_offset = byte_offset;
     return Tloat_Success;
 }
 
@@ -238,19 +283,19 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_copy(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_ndim(
     const Tloat_Tensor* tensor,
-    long* out_ndim) {
+    int64_t* out_ndim) {
     if (tensor == nullptr || out_ndim == nullptr) {
         set_error("null tensor or null output pointer while getting ndim");
         return Tloat_Error_Nullptr;
     }
-    *out_ndim = static_cast<int>(tensor->dims.size());
+    *out_ndim = static_cast<int32_t>(tensor->dims.size());
     return Tloat_Success;
 }
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_shape(
     const Tloat_Tensor* tensor,
     std::int64_t* out_dims,
-    long max_size) {
+    int64_t max_size) {
     if (tensor == nullptr) {
         set_error("the tensor to read is nullptr");
         return Tloat_Error_Nullptr;
@@ -268,20 +313,20 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_shape(
         return Tloat_Error_OutOfBound;
     }
     for (std::size_t i = 0; i < tensor->dims.size(); ++i) {
-        if (tensor->dims[i] < std::numeric_limits<int>::min() ||
-            tensor->dims[i] > std::numeric_limits<int>::max()) {
-            set_error("a tensor dimension overflows int");
+        if (tensor->dims[i] < std::numeric_limits<int32_t>::min() ||
+            tensor->dims[i] > std::numeric_limits<int32_t>::max()) {
+            set_error("a tensor dimension overflows int32_t");
             return Tloat_Error_OutOfBound;
         }
-        out_dims[i] = static_cast<int>(tensor->dims[i]);
+        out_dims[i] = static_cast<int32_t>(tensor->dims[i]);
     }
     return Tloat_Success;
 }
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_stride(
     const Tloat_Tensor* tensor,
-    int* out_strides,
-    const int max_size) {
+    int32_t* out_strides,
+    const int32_t max_size) {
     if (tensor == nullptr) {
         set_error("the tensor to read is nullptr");
         return Tloat_Error_Nullptr;
@@ -299,12 +344,12 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_stride(
         return Tloat_Error_OutOfBound;
     }
     for (std::size_t i = 0; i < tensor->strides.size(); ++i) {
-        if (tensor->strides[i] < std::numeric_limits<int>::min() ||
-            tensor->strides[i] > std::numeric_limits<int>::max()) {
-            set_error("a tensor stride overflows int");
+        if (tensor->strides[i] < std::numeric_limits<int32_t>::min() ||
+            tensor->strides[i] > std::numeric_limits<int32_t>::max()) {
+            set_error("a tensor stride overflows int32_t");
             return Tloat_Error_OutOfBound;
         }
-        out_strides[i] = static_cast<int>(tensor->strides[i]);
+        out_strides[i] = static_cast<int32_t>(tensor->strides[i]);
     }
     return Tloat_Success;
 }
@@ -323,7 +368,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_dtype(
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_device(
     const Tloat_Tensor* tensor,
     Tloat_DeviceTypeId* out_device_type_id,
-    int* out_device_index) {
+    int32_t* out_device_index) {
     if (tensor == nullptr || out_device_type_id == nullptr ||
         out_device_index == nullptr) {
         set_error("null tensor or null output pointer while getting device");
@@ -358,12 +403,62 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_data(
         set_error("the tensor has no underlying storage");
         return Tloat_Error_Internal;
     }
-    int element_size = 0;
+    int32_t element_size = 0;
     if (!element_size_of(tensor->dtype, element_size)) {
         set_error("the tensor dtype is not registered");
         return Tloat_Error_NotFound;
     }
     *out_ptr = data + tensor->offset * element_size;
+    return Tloat_Success;
+}
+
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_copy_from_host_at(
+    const Tloat_Tensor* dst,
+    const void* host_ptr,
+    const std::int64_t dst_element_offset,
+    const std::int64_t nbytes) {
+    if (dst == nullptr || host_ptr == nullptr) {
+        set_error("null tensor or null host pointer while copying from host");
+        return Tloat_Error_Nullptr;
+    }
+    std::int64_t byte_offset = 0;
+    if (const auto code = tensor_byte_range_of(*dst,
+                                               dst_element_offset,
+                                               nbytes,
+                                               byte_offset);
+        code != Tloat_Success) {
+        return code;
+    }
+    if (nbytes > 0) {
+        std::memcpy(dst->storage.data() + byte_offset,
+                    host_ptr,
+                    static_cast<std::size_t>(nbytes));
+    }
+    return Tloat_Success;
+}
+
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_copy_to_host_at(
+    const Tloat_Tensor* src,
+    void* host_ptr,
+    const std::int64_t src_element_offset,
+    const std::int64_t nbytes) {
+    if (src == nullptr || host_ptr == nullptr) {
+        set_error("null tensor or null host pointer while copying to host");
+        return Tloat_Error_Nullptr;
+    }
+    std::int64_t byte_offset = 0;
+    if (const auto code = tensor_byte_range_of(*src,
+                                               src_element_offset,
+                                               nbytes,
+                                               byte_offset);
+        code != Tloat_Success) {
+        return code;
+    }
+    if (nbytes > 0) {
+        std::memcpy(host_ptr,
+                    src->storage.data() + byte_offset,
+                    static_cast<std::size_t>(nbytes));
+    }
     return Tloat_Success;
 }
 
@@ -388,7 +483,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_nbytes(
         set_error("null tensor or null output pointer while getting nbytes");
         return Tloat_Error_Nullptr;
     }
-    int element_size = 0;
+    int32_t element_size = 0;
     if (!element_size_of(tensor->dtype, element_size)) {
         set_error("the tensor dtype is not registered");
         return Tloat_Error_NotFound;
@@ -442,8 +537,8 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shares_storage(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_set_dim(
     Tloat_Tensor* tensor,
-    const int idx,
-    const int dim_value) {
+    const int32_t idx,
+    const int32_t dim_value) {
     if (tensor == nullptr) {
         set_error("the tensor to modify is nullptr");
         return Tloat_Error_Nullptr;
@@ -462,8 +557,8 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_set_dim(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_set_stride(
     Tloat_Tensor* tensor,
-    const int idx,
-    const int stride_value) {
+    const int32_t idx,
+    const int32_t stride_value) {
     if (tensor == nullptr) {
         set_error("the tensor to modify is nullptr");
         return Tloat_Error_Nullptr;

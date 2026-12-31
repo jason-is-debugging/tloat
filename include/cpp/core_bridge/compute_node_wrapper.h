@@ -268,7 +268,7 @@ public:
      *  (`src/core/compute_graph_abi.cpp:248-249` via check_abi at
      *  `src/cpp/core_bridge/compute_node_wrapper.cpp:145-146`).
      */
-    [[nodiscard]] int num_inputs() const;
+    [[nodiscard]] int32_t num_inputs() const;
 
     /** @brief Return a distinct wrapper retaining the input at `index`.
      *  @pre The wrapper must be non-empty and `0 <= index < num_inputs()`
@@ -286,7 +286,7 @@ public:
      *  `src/cpp/core_bridge/compute_node_wrapper.cpp:157-158`), and for
      *  @c Tloat_Error_OutOfBound (`src/core/compute_graph_abi.cpp:263-264`).
      */
-    [[nodiscard]] ComputeNodeWrapper input(int index) const;
+    [[nodiscard]] ComputeNodeWrapper input(int32_t index) const;
 
     // ---------------------- Mutation ----------------------
     /** @brief Replace the node's operator ID in place.

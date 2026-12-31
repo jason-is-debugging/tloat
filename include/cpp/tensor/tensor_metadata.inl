@@ -32,21 +32,21 @@
 namespace tloat {
 
 template <TensorElement T>
-long Tensor<T>::ndim() const {
+int64_t Tensor<T>::ndim() const {
     const core_bridge::TensorDataWrapper tensor_data_wrapper = compute_node_.
         tensor_wrapper();
-    return static_cast<long>(tensor_data_wrapper.shape().size());
+    return static_cast<int64_t>(tensor_data_wrapper.shape().size());
 }
 
 template <TensorElement T>
-long Tensor<T>::dim(const int index) const {
+int64_t Tensor<T>::dim(const int32_t index) const {
     if (index < 0) {
         throw std::out_of_range("Tensor<T>::dim: negative dimension index");
     }
     const core_bridge::TensorDataWrapper tensor_data_wrapper = compute_node_.
         tensor_wrapper();
     const auto shape = tensor_data_wrapper.shape();
-    if (index >= static_cast<int>(shape.size())) {
+    if (index >= static_cast<int32_t>(shape.size())) {
         throw std::out_of_range("Tensor<T>::dim: index out of range");
     }
     return static_cast<std::int64_t>(shape[static_cast<std::size_t>(index)]);
@@ -89,7 +89,7 @@ bool Tensor<T>::is_contiguous() const {
 
 template <TensorElement T>
 bool Tensor<T>::shares_storage(const Tensor& other) const {
-    int out_res = 0;
+    int32_t out_res = 0;
     core_bridge::check_abi(t_abi_tensor_shares_storage(
                                this->compute_node().tensor_ptr(),
                                other.compute_node().tensor_ptr(),

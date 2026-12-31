@@ -122,15 +122,15 @@ public:
     // ---------------------- Metadata ----------------------
     /** @brief Query the number of dimensions of the node tensor.
      *  @ingroup tloat_cpp_frontend
-     *  @return Tensor rank as @c int.
+     *  @return Tensor rank as @c int32_t.
      */
-    [[nodiscard]] long ndim() const;
+    [[nodiscard]] int64_t ndim() const;
     /** @brief Query the value of the given dimension.
      *  @ingroup tloat_cpp_frontend
      *  @param[in] index Dimension index.
-     *  @return Value of dimension @p index as @c int.
+     *  @return Value of dimension @p index as @c int32_t.
      */
-    [[nodiscard]] long dim(int index) const;
+    [[nodiscard]] int64_t dim(int32_t index) const;
     /** @brief Query the total number of elements.
      *  @ingroup tloat_cpp_frontend
      *  @return Element count as @c std::int64_t.

@@ -29,7 +29,7 @@ namespace tloat::core_bridge {
  *  @ingroup tloat_cpp_core_bridge
  *  @details Compile-time integer from @c Tloat_CoreVersion (1).
  */
-inline constexpr int CoreVersion = Tloat_CoreVersion;
+inline constexpr int32_t CoreVersion = Tloat_CoreVersion;
 
 namespace dtype {
 

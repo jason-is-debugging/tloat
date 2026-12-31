@@ -64,6 +64,8 @@ public:
     [[nodiscard]] bool is_contiguous() const;
     [[nodiscard]] StorageWrapper storage() const;
     [[nodiscard]] const Tloat_Tensor* get_abi_handler_pointer() const;
+    [[nodiscard]] void* get_data_at(int64_t index_offset) const;
+    void set_data_at(int64_t index_offset, const void* data, int64_t nbytes) const;
 
     // ---------------------- Mutable access (non-const only) ----------------------
     [[nodiscard]] Tloat_Tensor* get_mutable_abi_handler_pointer();

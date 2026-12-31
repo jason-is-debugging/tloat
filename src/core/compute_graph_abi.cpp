@@ -84,7 +84,7 @@ void release(Node* node) {
 // Validate the caller-supplied input array and retain one core reference per
 // slot, recording the link in both `out_inputs` and each input's `outputs`.
 Tloat_ReturnCodeT acquire_inputs(const Tloat_ComputeNode** inputs,
-                                 const int n_inputs,
+                                 const int32_t n_inputs,
                                  Node* consumer,
                                  std::vector<Node*>& out_inputs) {
     if (n_inputs <= 0) {
@@ -95,7 +95,7 @@ Tloat_ReturnCodeT acquire_inputs(const Tloat_ComputeNode** inputs,
         set_error("the input compute nodes are nullptr");
         return Tloat_Error_Nullptr;
     }
-    for (int i = 0; i < n_inputs; ++i) {
+    for (int32_t i = 0; i < n_inputs; ++i) {
         if (inputs[i] == nullptr) {
             set_error("an input compute node is null or released");
             return Tloat_Error_InputInvalid;
@@ -104,7 +104,7 @@ Tloat_ReturnCodeT acquire_inputs(const Tloat_ComputeNode** inputs,
     try {
         out_inputs.clear();
         out_inputs.reserve(static_cast<std::size_t>(n_inputs));
-        for (int i = 0; i < n_inputs; ++i) {
+        for (int32_t i = 0; i < n_inputs; ++i) {
             auto* input = const_cast<Node*>(inputs[i]);
             retain(input);
             try {
@@ -173,7 +173,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_add_tensor_node(
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_add_node(
     const Tloat_OperatorId op_id,
     const Tloat_ComputeNode** inputs,
-    const int n_inputs,
+    const int32_t n_inputs,
     Tloat_ComputeNode** out_node) {
     if (out_node == nullptr) {
         set_error("the output compute node is nullptr");
@@ -243,18 +243,18 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_get_node_op(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_get_node_num_inputs(
     const Tloat_ComputeNode* node,
-    int* out_count) {
+    int32_t* out_count) {
     if (node == nullptr || out_count == nullptr) {
         set_error("the compute node or output count is nullptr");
         return Tloat_Error_Nullptr;
     }
-    *out_count = static_cast<int>(node->inputs.size());
+    *out_count = static_cast<int32_t>(node->inputs.size());
     return Tloat_Success;
 }
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_get_node_input(
     const Tloat_ComputeNode* node,
-    const int index,
+    const int32_t index,
     const Tloat_ComputeNode** out_input) {
     if (node == nullptr || out_input == nullptr) {
         set_error("the compute node or output input node is nullptr");
@@ -293,7 +293,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_set_node_op(
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_set_node_inputs(
     const Tloat_ComputeNode* node,
     const Tloat_ComputeNode** inputs,
-    const int n_inputs) {
+    const int32_t n_inputs) {
     if (node == nullptr) {
         set_error("the compute node is nullptr or released");
         return Tloat_Error_Nullptr;
@@ -306,7 +306,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_set_node_inputs(
         set_error("the input compute nodes are nullptr");
         return Tloat_Error_Nullptr;
     }
-    for (int i = 0; i < n_inputs; ++i) {
+    for (int32_t i = 0; i < n_inputs; ++i) {
         if (inputs[i] == nullptr) {
             set_error("an input compute node is null or released");
             return Tloat_Error_InputInvalid;
@@ -315,7 +315,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_graph_set_node_inputs(
 
     auto* handle = const_cast<Node*>(node);
     std::unordered_set<const Node*> visited;
-    for (int i = 0; i < n_inputs; ++i) {
+    for (int32_t i = 0; i < n_inputs; ++i) {
         visited.clear();
         if (is_reachable(const_cast<Node*>(inputs[i]), handle, visited)) {
             set_error("the replacement inputs introduce a cycle");

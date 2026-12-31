@@ -35,8 +35,8 @@ DatatypeWrapper DatatypeWrapper::by_name(const std::string_view name) {
     return by_name(tmp);
 }
 
-int DatatypeWrapper::bytes() const {
-    int out = 0;
+int32_t DatatypeWrapper::bytes() const {
+    int32_t out = 0;
     check_abi(t_abi_datatype_get_bytes(id_, &out),
               "t_abi_datatype_get_bytes");
     return out;

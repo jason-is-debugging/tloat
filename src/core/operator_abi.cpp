@@ -101,7 +101,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_operator_lookup(
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_operator_get_name(
     const Tloat_OperatorId op_id,
     char* out_name,
-    const int max_buf_len) {
+    const int32_t max_buf_len) {
     if (out_name == nullptr) {
         set_error(
             "the output name buffer of operator is nullptr");

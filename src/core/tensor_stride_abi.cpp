@@ -40,7 +40,7 @@ extern "C" {
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_create(
     Tloat_TensorStride** stride,
-    long size) {
+    int64_t size) {
     if (stride == nullptr) {
         set_error("the output tensor stride of creation is nullptr");
         return Tloat_Error_Nullptr;
@@ -69,8 +69,8 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_destroy(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_create_from_data(
     Tloat_TensorStride** stride,
-    long size,
-    const long* strides) {
+    int64_t size,
+    const int64_t* strides) {
     if (stride == nullptr) {
         set_error("the output tensor stride of creation is nullptr");
         return Tloat_Error_Nullptr;
@@ -87,7 +87,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_create_from_data(
     try {
         auto* new_stride = new Tloat_TensorStride();
         new_stride->strides.reserve(static_cast<std::size_t>(size));
-        for (int i = 0; i < size; ++i) {
+        for (int32_t i = 0; i < size; ++i) {
             new_stride->strides.push_back(static_cast<stride_type>(strides[i]));
         }
         *stride = new_stride;
@@ -100,7 +100,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_create_from_data(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_get_ndim(
     const Tloat_TensorStride* stride,
-    long* out_ndim) {
+    int64_t* out_ndim) {
     if (stride == nullptr) {
         set_error("the tensor stride to read is nullptr");
         return Tloat_Error_Nullptr;
@@ -111,18 +111,18 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_get_ndim(
     }
 
     const auto ndim = stride->strides.size();
-    if (ndim > static_cast<std::size_t>(std::numeric_limits<int>::max())) {
-        set_error("the ndim of tensor stride overflows int");
+    if (ndim > static_cast<std::size_t>(std::numeric_limits<int32_t>::max())) {
+        set_error("the ndim of tensor stride overflows int32_t");
         return Tloat_Error_OutOfBound;
     }
-    *out_ndim = static_cast<int>(ndim);
+    *out_ndim = static_cast<int32_t>(ndim);
     return Tloat_Success;
 }
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_get_data(
     const Tloat_TensorStride* stride,
-    long* out_strides,
-    long max_size) {
+    int64_t* out_strides,
+    int64_t max_size) {
     if (stride == nullptr) {
         set_error("the tensor stride to read is nullptr");
         return Tloat_Error_Nullptr;
@@ -144,18 +144,18 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_get_data(
 
     for (std::size_t i = 0; i < stride->strides.size(); ++i) {
         if (!fits_in_int(stride->strides[i])) {
-            set_error("a stride value overflows int");
+            set_error("a stride value overflows int32_t");
             return Tloat_Error_OutOfBound;
         }
-        out_strides[i] = static_cast<int>(stride->strides[i]);
+        out_strides[i] = static_cast<int32_t>(stride->strides[i]);
     }
     return Tloat_Success;
 }
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_set_dim(
     Tloat_TensorStride* stride,
-    long idx,
-    long stride_value) {
+    int64_t idx,
+    int64_t stride_value) {
     if (stride == nullptr) {
         set_error("the tensor stride to modify is nullptr");
         return Tloat_Error_Nullptr;
@@ -174,7 +174,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_set_dim(
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_stride_compare(
     const Tloat_TensorStride* lhs,
     const Tloat_TensorStride* rhs,
-    int* out_equal) {
+    int32_t* out_equal) {
     if (out_equal == nullptr) {
         set_error(
             "the output equal result while comparing tensor stride is nullptr");

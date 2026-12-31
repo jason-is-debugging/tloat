@@ -148,7 +148,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_copy(
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_ndim(
     const Tloat_Tensor* tensor,
-    long* out_ndim);
+    int64_t* out_ndim);
 
 /**
  * @brief Copy the tensor dimensions into a caller-provided buffer.
@@ -160,14 +160,14 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_ndim(
  * @param[in] max_size Buffer capacity in ints; must be positive even for a
  * scalar tensor.
  * @pre Non-null `tensor` and `out_dims`, `max_size > 0`, and
- * `max_size >= ndim`; each dimension must fit in @c int.
+ * `max_size >= ndim`; each dimension must fit in @c int32_t.
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
  * @c Tloat_Error_InputInvalid or @c Tloat_Error_OutOfBound.
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_shape(
     const Tloat_Tensor* tensor,
     int64_t* out_dims,
-    long max_size);
+    int64_t max_size);
 
 /**
  * @brief Copy the tensor strides into a caller-provided buffer.
@@ -178,14 +178,14 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_shape(
  * @param[in] max_size Buffer capacity in ints; must be positive even for a
  * scalar tensor.
  * @pre Non-null `tensor` and `out_strides`, `max_size > 0`, and
- * `max_size >= ndim`; each stride must fit in @c int.
+ * `max_size >= ndim`; each stride must fit in @c int32_t.
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
  * @c Tloat_Error_InputInvalid or @c Tloat_Error_OutOfBound.
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_stride(
     const Tloat_Tensor* tensor,
-    int* out_strides,
-    int max_size);
+    int32_t* out_strides,
+    int32_t max_size);
 
 /**
  * @brief Query the registered datatype id of a tensor's elements.
@@ -214,7 +214,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_dtype(
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_device(
     const Tloat_Tensor* tensor,
     Tloat_DeviceTypeId* out_device_type_id,
-    int* out_device_index);
+    int32_t* out_device_index);
 
 /**
  * @brief Query the tensor's element offset into its storage.
@@ -228,6 +228,61 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_device(
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_get_offset(
     const Tloat_Tensor* tensor,
     int64_t* out_offset);
+
+/**
+ * @brief Copy bytes from host memory into a tensor at an element offset.
+ * @ingroup tloat_core_abi
+ * @details The actual byte offset in storage is
+ * `(tensor->offset + dst_element_offset) * element_size`. The copy is a raw
+ * byte copy of `nbytes` bytes starting there; it does not interpret strides
+ * or shape. Use t_abi_tensor_validate after mutating tensor metadata.
+ * @param[in,out] dst (in-out-mutable) Destination tensor.
+ * @param[in] host_ptr (in-borrowed) Host source buffer; must hold at least
+ * `nbytes` bytes when `nbytes > 0`.
+ * @param[in] dst_element_offset Element offset relative to the tensor's
+ * logical data pointer (may be negative only if the resulting storage
+ * element offset is non-negative).
+ * @param[in] nbytes Number of bytes to copy.
+ * @pre Non-null `dst` and `host_ptr`; `nbytes >= 0`; `dst`'s dtype must be
+ * registered; the resulting byte range must stay inside the storage block.
+ * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
+ * @c Tloat_Error_InputInvalid (negative `nbytes`),
+ * @c Tloat_Error_Internal (no underlying storage block),
+ * @c Tloat_Error_NotFound (unregistered dtype) or
+ * @c Tloat_Error_OutOfBound (overflow or range exceeds storage).
+ */
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_copy_from_host_at(
+    const Tloat_Tensor* dst,
+    const void* host_ptr,
+    int64_t dst_element_offset,
+    int64_t nbytes);
+
+/**
+ * @brief Copy bytes from a tensor into host memory from an element offset.
+ * @ingroup tloat_core_abi
+ * @details The actual byte offset in storage is
+ * `(tensor->offset + src_element_offset) * element_size`. The copy is a raw
+ * byte copy of `nbytes` bytes starting there; it does not interpret strides
+ * or shape. Use t_abi_tensor_validate after mutating tensor metadata.
+ * @param[in] src (in-borrowed) Source tensor.
+ * @param[out] host_ptr (in-out-mutable) Caller-provided host buffer receiving
+ * the bytes; must hold at least `nbytes` bytes when `nbytes > 0`.
+ * @param[in] src_element_offset Element offset relative to the tensor's
+ * logical data pointer.
+ * @param[in] nbytes Number of bytes to copy.
+ * @pre Non-null `src` and `host_ptr`; `nbytes >= 0`; `src`'s dtype must be
+ * registered; the resulting byte range must stay inside the storage block.
+ * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
+ * @c Tloat_Error_InputInvalid (negative `nbytes`),
+ * @c Tloat_Error_Internal (no underlying storage block),
+ * @c Tloat_Error_NotFound (unregistered dtype) or
+ * @c Tloat_Error_OutOfBound (overflow or range exceeds storage).
+ */
+Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_copy_to_host_at(
+    const Tloat_Tensor* src,
+    void* host_ptr,
+    int64_t src_element_offset,
+    int64_t nbytes);
 
 /**
  * @brief Compute the logical data pointer of a tensor.
@@ -328,8 +383,8 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shares_storage(
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_set_dim(
     Tloat_Tensor* tensor,
-    int idx,
-    int dim_value);
+    int32_t idx,
+    int32_t dim_value);
 
 /**
  * @brief Replace one stride of a tensor in place.
@@ -348,8 +403,8 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_set_dim(
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_set_stride(
     Tloat_Tensor* tensor,
-    int idx,
-    int stride_value);
+    int32_t idx,
+    int32_t stride_value);
 
 /**
  * @brief Replace the element offset of a tensor in place.

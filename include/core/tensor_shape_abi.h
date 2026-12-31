@@ -49,7 +49,7 @@ typedef struct Tloat_TensorShape_ Tloat_TensorShape;
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_create(
     Tloat_TensorShape** shape,
-    long size);
+    int64_t size);
 /**
  * @brief Release one tensor shape handle.
  * @ingroup tloat_core_abi
@@ -75,8 +75,8 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_destroy(
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_create_from_data(
     Tloat_TensorShape** shape,
-    long size,
-    const long* shapes);
+    int64_t size,
+    const int64_t* shapes);
 /**
  * @brief Broadcast two shapes into a caller-provided destination shape.
  * @ingroup tloat_core_abi
@@ -106,14 +106,14 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_broadcast(
  * @param[in] shape (in-borrowed) Shape to inspect.
  * @param[out] out_ndim (in-out-mutable) Caller-provided scalar receiving
  * the dimension count.
- * @pre Non-null `shape` and `out_ndim`; ndim must fit in @c int.
+ * @pre Non-null `shape` and `out_ndim`; ndim must fit in @c int32_t.
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr or
  * @c Tloat_Error_OutOfBound.
  */
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_get_ndim(
     const Tloat_TensorShape* shape,
-    long* out_ndim);
+    int64_t* out_ndim);
 /**
  * @brief Copy shape dimensions into a caller-provided buffer.
  * @ingroup tloat_core_abi
@@ -123,14 +123,14 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_get_ndim(
  * @param[in] max_size Buffer capacity in ints; must be positive even
  * for an empty shape.
  * @pre Non-null `shape` and `out_dims`, `max_size > 0`,
- * `max_size >= ndim`, and each dimension must fit in @c int.
+ * `max_size >= ndim`, and each dimension must fit in @c int32_t.
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
  * @c Tloat_Error_InputInvalid or @c Tloat_Error_OutOfBound.
  */
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_get_data(
     const Tloat_TensorShape* shape,
-    long* out_dims,
-    long max_size);
+    int64_t* out_dims,
+    int64_t max_size);
 /**
  * @brief Replace one dimension of a tensor shape in place.
  * @ingroup tloat_core_abi
@@ -145,8 +145,8 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_get_data(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_set_dim(
     Tloat_TensorShape* shape,
-    long idx,
-    long dim_value);
+    int64_t idx,
+    int64_t dim_value);
 /**
  * @brief Compare two tensor shapes for equality.
  * @ingroup tloat_core_abi
@@ -160,7 +160,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_set_dim(
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_compare(
     const Tloat_TensorShape* lhs,
     const Tloat_TensorShape* rhs,
-    int* out_equal);
+    int32_t* out_equal);
 
 #ifdef __cplusplus
 }

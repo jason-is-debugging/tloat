@@ -100,7 +100,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_datatype_lookup(
 
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_datatype_get_bytes(
     const Tloat_DataTypeId dtype_id,
-    int* out_bytes) {
+    int32_t* out_bytes) {
     if (out_bytes == nullptr) {
         set_error(
             "the output bytes of datatype is nullptr");
@@ -122,7 +122,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_datatype_get_bytes(
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_datatype_get_name(
     const Tloat_DataTypeId dtype_id,
     char* out_buf,
-    const int max_buf_len) {
+    const int32_t max_buf_len) {
     if (out_buf == nullptr) {
         set_error(
             "the output name buffer of datatype is nullptr");

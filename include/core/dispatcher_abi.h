@@ -44,9 +44,9 @@ typedef struct Tloat_DispatchKey_ {
  */
 typedef Tloat_ReturnCodeT (*Tloat_OpKernelFn)(
     Tloat_Tensor** inputs,
-    int n_inputs,
+    int32_t n_inputs,
     Tloat_Tensor** outputs,
-    int n_outputs,
+    int32_t n_outputs,
     void* user_data
     );
 
@@ -83,9 +83,9 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_dispatcher_dispatch(
     Tloat_Dispatcher* dispatcher,
     Tloat_OperatorId op_id,
     Tloat_Tensor** inputs,
-    int n_inputs,
+    int32_t n_inputs,
     Tloat_Tensor** outputs,
-    int n_outputs
+    int32_t n_outputs
     );
 
 /** @brief Query kernel presence for a key.
@@ -94,7 +94,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_dispatcher_dispatch(
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_dispatcher_has_kernel(
     Tloat_Dispatcher* dispatcher,
     const Tloat_DispatchKey* key,
-    int* out_has
+    int32_t* out_has
     );
 
 /** @brief Unregister a kernel for a key.

@@ -91,7 +91,7 @@ device_id_t query_device_type_id(const std::string& name) {
 }
 
 std::string query_device_type_name(const device_id_t& id) {
-    constexpr int buf_size = 1024;
+    constexpr int32_t buf_size = 1024;
     std::array<char, buf_size> buf;
     check_abi(t_abi_device_get_type_name(id, &buf[0], buf_size),
               "t_abi_device_get_type_name");

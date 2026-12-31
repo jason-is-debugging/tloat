@@ -66,36 +66,28 @@ compute_node() const noexcept {
 
 template <TensorElement T>
 std::span<const T> Tensor<T>::data() const {
-
-    T* output_ptr = nullptr;
-
+    void* raw_ptr = nullptr;
     core_bridge::check_abi(
-        t_abi_tensor_get_data(this->compute_node_.tensor_ptr(), &output_ptr),
+        t_abi_tensor_get_data(this->compute_node_.tensor_ptr(), &raw_ptr),
         "Tensor::data");
 
-    return std::span(
+    const auto* output_ptr = static_cast<const T*>(raw_ptr);
+    return std::span<const T>(
         output_ptr,
-        output_ptr +
-        this->compute_node_
-            .tensor_wrapper()
-            .storage()
-            .get_nbytes());
+        output_ptr + this->compute_node_.tensor_wrapper().numel());
 }
 
 template <TensorElement T>
 std::span<T> Tensor<T>::data() {
-    T* output_ptr = nullptr;
+    void* raw_ptr = nullptr;
     core_bridge::check_abi(
-        t_abi_tensor_get_data(this->compute_node_.tensor_ptr(), &output_ptr),
+        t_abi_tensor_get_data(this->compute_node_.tensor_ptr(), &raw_ptr),
         "Tensor::data");
 
-    return std::span(
+    auto* output_ptr = static_cast<T*>(raw_ptr);
+    return std::span<T>(
         output_ptr,
-        output_ptr +
-        this->compute_node_
-            .tensor_wrapper()
-            .storage()
-            .get_nbytes());
+        output_ptr + this->compute_node_.tensor_wrapper().numel());
 }
 
 template <TensorElement T>

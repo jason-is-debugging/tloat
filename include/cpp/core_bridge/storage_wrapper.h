@@ -50,23 +50,23 @@ public:
 
     /** @brief Create core storage with the given size and alignment.
      *  @details Calls t_abi_storage_create with the handle from
-     *  `device.get_abi_handler_ptr()`
-     *  (`src/cpp/core_bridge/storage.cpp:28-36`).
+     *  `device.get_abi_handler_ptr()`.
      *  @param[in] device (in-borrowed) Device passed by value; the copy
      *  aliases the same underlying `Tloat_Device*` without copying or
      *  releasing the core handle.
      *  @param[in] nbytes Requested storage size in bytes.
-     *  @param[in] alignment Requested alignment passed to core.
+     *  @param[in] alignment Requested alignment passed to core; defaults to
+     *  @c Default_Alignment (64).
      *  @pre `device.get_abi_handler_ptr()` is non-null and `alignment` is a
      *  non-zero power of two (`src/core/storage_abi.cpp:51-58`).
      *  @post On success `get_abi_handler_pointer()` returns `storage_ptr_`
      *  produced by core; on failure no handle is stored.
-     *  @throws std::runtime_error When t_abi_storage_create does not return
-     *  @c Tloat_Success (`src/cpp/core_bridge/storage.cpp:33-35`).
+     *  @throws tloat::Error When t_abi_storage_create does not return
+     *  @c Tloat_Success.
      */
-    StorageWrapper(DeviceWrapper device,
+    StorageWrapper(const DeviceWrapper& device,
                    std::int64_t nbytes,
-                   std::int64_t alignment);
+                   std::int64_t alignment = Default_Alignment);
 
     ~StorageWrapper() noexcept;
 
@@ -104,6 +104,26 @@ public:
      *  using the pointer and do not destroy it through this pointer.
      */
     [[nodiscard]] Tloat_Storage* get_abi_handler_pointer() const;
+
+    /** @brief Copy host bytes into this storage block at a byte offset.
+     *  @param[in] dst_offset Byte offset in this storage block.
+     *  @param[in] host_ptr Source host buffer.
+     *  @param[in] nbytes Number of bytes to copy.
+     *  @throws tloat::Error When the core ABI copy fails.
+     */
+    void copy_from_host_at(std::int64_t dst_offset,
+                           const void* host_ptr,
+                           std::int64_t nbytes) const;
+
+    /** @brief Copy bytes from this storage block to a host buffer at offset.
+     *  @param[in] src_offset Byte offset in this storage block.
+     *  @param[out] host_ptr Destination host buffer.
+     *  @param[in] nbytes Number of bytes to copy.
+     *  @throws tloat::Error When the core ABI copy fails.
+     */
+    void copy_to_host_at(std::int64_t src_offset,
+                         void* host_ptr,
+                         std::int64_t nbytes) const;
 
     /** @brief Create a new core storage view handle sharing this block.
      *  @return (out-borrowed-view) `StorageWrapper` owning a newly allocated

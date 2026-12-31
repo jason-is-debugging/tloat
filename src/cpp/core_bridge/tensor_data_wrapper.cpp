@@ -24,8 +24,26 @@
 #include <utility>
 
 #include "cpp/error.h"
-
 namespace tloat::core_bridge {
+
+TensorDataWrapper TensorDataWrapper::from_storage(
+    const StorageWrapper& storage,
+    const TensorShapeWrapper& shape,
+    const DatatypeWrapper& dtype,
+    const TensorStrideWrapper* stride,
+    const std::int64_t offset) {
+    Tloat_Tensor* tensor = nullptr;
+    check_abi(t_abi_tensor_create(&tensor,
+                                  storage.get_abi_handler_pointer(),
+                                  shape.get_abi_handler_pointer(),
+                                  stride == nullptr
+                                      ? nullptr
+                                      : stride->get_abi_handler_pointer(),
+                                  dtype.id(),
+                                  offset),
+              "t_abi_tensor_create");
+    return TensorDataWrapper(tensor);
+}
 
 TensorDataWrapper::TensorDataWrapper(Tloat_Tensor* tensor_ptr)
     : tensor_ptr_(tensor_ptr,
@@ -140,14 +158,10 @@ void TensorDataWrapper::set_data_at(const int64_t index_offset,
         throw std::runtime_error(
             "the width of element does not fit the datatype in core");
     }
-    check_abi(
-        t_abi_storage_copy_from_host_at(
-            storage().get_abi_handler_pointer(),
-            data,
-            offset() + index_offset * dtype().bytes(),
-            dtype().bytes()),
-        "TensorDataWrapper::set_data_at"
-        );
+    storage().copy_from_host_at(
+        (offset() + index_offset) * dtype().bytes(),
+        data,
+        dtype().bytes());
 }
 
 // ReSharper disable once CppMemberFunctionMayBeConst

@@ -39,6 +39,13 @@ namespace tloat::core_bridge {
  */
 class TensorDataWrapper {
 public:
+    static TensorDataWrapper from_storage(
+        const StorageWrapper& storage,
+        const TensorShapeWrapper& shape,
+        const DatatypeWrapper& dtype,
+        const TensorStrideWrapper* stride = nullptr,
+        std::int64_t offset = 0);
+
     /** @brief Adopt a newly created core tensor handle (out-retained-caller-owned).
      *  @param[in] tensor_ptr (in-out-mutable) Core tensor handle created by
      *  t_abi_tensor_copy or t_abi_tensor_create; nullptr yields an empty

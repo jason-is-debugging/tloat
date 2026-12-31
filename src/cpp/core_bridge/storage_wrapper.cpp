@@ -26,7 +26,7 @@
 
 namespace tloat::core_bridge {
 
-StorageWrapper::StorageWrapper(const DeviceWrapper device,
+StorageWrapper::StorageWrapper(const DeviceWrapper& device,
                                const std::int64_t nbytes,
                                const std::int64_t alignment) {
 
@@ -76,6 +76,26 @@ std::int64_t StorageWrapper::get_nbytes() const {
 
 Tloat_Storage* StorageWrapper::get_abi_handler_pointer() const {
     return storage_ptr_;
+}
+
+void StorageWrapper::copy_from_host_at(const std::int64_t dst_offset,
+                                       const void* host_ptr,
+                                       const std::int64_t nbytes) const {
+    check_abi(t_abi_storage_copy_from_host_at(storage_ptr_,
+                                              host_ptr,
+                                              dst_offset,
+                                              nbytes),
+              "StorageWrapper::copy_from_host_at");
+}
+
+void StorageWrapper::copy_to_host_at(const std::int64_t src_offset,
+                                     void* host_ptr,
+                                     const std::int64_t nbytes) const {
+    check_abi(t_abi_storage_copy_to_host_at(storage_ptr_,
+                                            host_ptr,
+                                            src_offset,
+                                            nbytes),
+              "StorageWrapper::copy_to_host_at");
 }
 
 StorageWrapper StorageWrapper::get_view() const {

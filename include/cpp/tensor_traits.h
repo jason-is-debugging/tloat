@@ -27,8 +27,8 @@
 #include <string_view>
 #include <type_traits>
 
-#include "cpp/core_bridge/constants.h"
 #include "cpp/core_bridge/datatype_wrapper.h"
+#include "cpp/spec.h"
 
 namespace tloat {
 
@@ -79,12 +79,12 @@ concept ArithmeticElement = TensorElement<T> && std::is_arithmetic_v<T>;
 // Maps a C++ element type to the datatype registered with core. Users may
 // specialize this for their own TensorElement types; no operator definitions
 // are needed, only a name and an alignment requirement. Bridged constants
-// from core_bridge::dtype are recommended for builtin names. Example:
+// from spec::dtype are recommended for builtin names. Example:
 //
 //   struct QF16 { std::uint16_t bits; };
 //   template <> struct tloat::ElementTraits<QF16> {
 //       static constexpr std::string_view dtype_name =
-//           tloat::core_bridge::dtype::Float16;
+//           tloat::spec::dtype::Float16;
 //       static constexpr std::size_t alignment = alignof(std::uint16_t);
 //   };
 
@@ -93,12 +93,12 @@ concept ArithmeticElement = TensorElement<T> && std::is_arithmetic_v<T>;
  *  @details Maps a C++ element type to the datatype registered with core.
  *  Users may specialize this for their own @c TensorElement types; no
  *  operator definitions are needed, only a name and an alignment requirement.
- *  Builtin core names are available as @c core_bridge::dtype constants:
+ *  Builtin core names are available as @c spec::dtype constants:
  *  @code
  *  struct QF16 { std::uint16_t bits; };
  *  template <> struct tloat::ElementTraits<QF16> {
  *      static constexpr std::string_view dtype_name =
- *          tloat::core_bridge::dtype::Float16;
+ *          tloat::spec::dtype::Float16;
  *      static constexpr std::size_t alignment = alignof(std::uint16_t);
  *  };
  *  @endcode
@@ -108,141 +108,141 @@ template <TensorElement T>
 struct ElementTraits;
 
 /** @brief ElementTraits specialization mapping float
- *  to @c core_bridge::dtype::Float32.
+ *  to @c spec::dtype::Float32.
  *  @ingroup tloat_cpp_frontend
- *  @details Provides @c dtype_name = @c core_bridge::dtype::Float32
+ *  @details Provides @c dtype_name = @c spec::dtype::Float32
  *  and @c alignment = @c alignof(float).
  */
 template <>
 struct ElementTraits<float> {
-    static constexpr auto dtype_name = core_bridge::dtype::Float32;
+    static constexpr auto dtype_name = spec::dtype::Float32;
     static constexpr std::size_t alignment = alignof(float);
 };
 
 /** @brief ElementTraits specialization mapping double
- *  to @c core_bridge::dtype::Float64.
+ *  to @c spec::dtype::Float64.
  *  @ingroup tloat_cpp_frontend
- *  @details Provides @c dtype_name = @c core_bridge::dtype::Float64
+ *  @details Provides @c dtype_name = @c spec::dtype::Float64
  *  and @c alignment = @c alignof(double).
  */
 template <>
 struct ElementTraits<double> {
-    static constexpr auto dtype_name = core_bridge::dtype::Float64;
+    static constexpr auto dtype_name = spec::dtype::Float64;
     static constexpr std::size_t alignment = alignof(double);
 };
 
 /** @brief ElementTraits specialization mapping int8_t
- *  to @c core_bridge::dtype::Int8.
+ *  to @c spec::dtype::Int8.
  *  @ingroup tloat_cpp_frontend
- *  @details Provides @c dtype_name = @c core_bridge::dtype::Int8
+ *  @details Provides @c dtype_name = @c spec::dtype::Int8
  *  and @c alignment = @c alignof(std::int8_t).
  */
 template <>
 struct ElementTraits<std::int8_t> {
-    static constexpr auto dtype_name = core_bridge::dtype::Int8;
+    static constexpr auto dtype_name = spec::dtype::Int8;
     static constexpr std::size_t alignment = alignof(std::int8_t);
 };
 
 /** @brief ElementTraits specialization mapping int16_t
- *  to @c core_bridge::dtype::Int16.
+ *  to @c spec::dtype::Int16.
  *  @ingroup tloat_cpp_frontend
- *  @details Provides @c dtype_name = @c core_bridge::dtype::Int16
+ *  @details Provides @c dtype_name = @c spec::dtype::Int16
  *  and @c alignment = @c alignof(std::int16_t).
  */
 template <>
 struct ElementTraits<std::int16_t> {
-    static constexpr auto dtype_name = core_bridge::dtype::Int16;
+    static constexpr auto dtype_name = spec::dtype::Int16;
     static constexpr std::size_t alignment = alignof(std::int16_t);
 };
 
 /** @brief ElementTraits specialization mapping int32_t
- *  to @c core_bridge::dtype::Int32.
+ *  to @c spec::dtype::Int32.
  *  @ingroup tloat_cpp_frontend
- *  @details Provides @c dtype_name = @c core_bridge::dtype::Int32
+ *  @details Provides @c dtype_name = @c spec::dtype::Int32
  *  and @c alignment = @c alignof(std::int32_t).
  */
 template <>
 struct ElementTraits<std::int32_t> {
-    static constexpr auto dtype_name = core_bridge::dtype::Int32;
+    static constexpr auto dtype_name = spec::dtype::Int32;
     static constexpr std::size_t alignment = alignof(std::int32_t);
 };
 
 /** @brief ElementTraits specialization mapping int64_t
- *  to @c core_bridge::dtype::Int64.
+ *  to @c spec::dtype::Int64.
  *  @ingroup tloat_cpp_frontend
- *  @details Provides @c dtype_name = @c core_bridge::dtype::Int64
+ *  @details Provides @c dtype_name = @c spec::dtype::Int64
  *  and @c alignment = @c alignof(std::int64_t).
  */
 template <>
 struct ElementTraits<std::int64_t> {
-    static constexpr auto dtype_name = core_bridge::dtype::Int64;
+    static constexpr auto dtype_name = spec::dtype::Int64;
     static constexpr std::size_t alignment = alignof(std::int64_t);
 };
 
 /** @brief ElementTraits specialization mapping uint8_t
- *  to @c core_bridge::dtype::UInt8.
+ *  to @c spec::dtype::UInt8.
  *  @ingroup tloat_cpp_frontend
- *  @details Provides @c dtype_name = @c core_bridge::dtype::UInt8
+ *  @details Provides @c dtype_name = @c spec::dtype::UInt8
  *  and @c alignment = @c alignof(std::uint8_t).
  */
 template <>
 struct ElementTraits<std::uint8_t> {
-    static constexpr auto dtype_name = core_bridge::dtype::UInt8;
+    static constexpr auto dtype_name = spec::dtype::UInt8;
     static constexpr std::size_t alignment = alignof(std::uint8_t);
 };
 
 /** @brief ElementTraits specialization mapping uint16_t
- *  to @c core_bridge::dtype::UInt16.
+ *  to @c spec::dtype::UInt16.
  *  @ingroup tloat_cpp_frontend
- *  @details Provides @c dtype_name = @c core_bridge::dtype::UInt16
+ *  @details Provides @c dtype_name = @c spec::dtype::UInt16
  *  and @c alignment = @c alignof(std::uint16_t).
  */
 template <>
 struct ElementTraits<std::uint16_t> {
-    static constexpr auto dtype_name = core_bridge::dtype::UInt16;
+    static constexpr auto dtype_name = spec::dtype::UInt16;
     static constexpr std::size_t alignment = alignof(std::uint16_t);
 };
 
 /** @brief ElementTraits specialization mapping uint32_t
- *  to @c core_bridge::dtype::UInt32.
+ *  to @c spec::dtype::UInt32.
  *  @ingroup tloat_cpp_frontend
- *  @details Provides @c dtype_name = @c core_bridge::dtype::UInt32
+ *  @details Provides @c dtype_name = @c spec::dtype::UInt32
  *  and @c alignment = @c alignof(std::uint32_t).
  */
 template <>
 struct ElementTraits<std::uint32_t> {
-    static constexpr auto dtype_name = core_bridge::dtype::UInt32;
+    static constexpr auto dtype_name = spec::dtype::UInt32;
     static constexpr std::size_t alignment = alignof(std::uint32_t);
 };
 
 /** @brief ElementTraits specialization mapping uint64_t
- *  to @c core_bridge::dtype::UInt64.
+ *  to @c spec::dtype::UInt64.
  *  @ingroup tloat_cpp_frontend
- *  @details Provides @c dtype_name = @c core_bridge::dtype::UInt64
+ *  @details Provides @c dtype_name = @c spec::dtype::UInt64
  *  and @c alignment = @c alignof(std::uint64_t).
  */
 template <>
 struct ElementTraits<std::uint64_t> {
-    static constexpr auto dtype_name = core_bridge::dtype::UInt64;
+    static constexpr auto dtype_name = spec::dtype::UInt64;
     static constexpr std::size_t alignment = alignof(std::uint64_t);
 };
 
 /** @brief ElementTraits specialization mapping bool
- *  to @c core_bridge::dtype::Bool.
+ *  to @c spec::dtype::Bool.
  *  @ingroup tloat_cpp_frontend
- *  @details Provides @c dtype_name = @c core_bridge::dtype::Bool
+ *  @details Provides @c dtype_name = @c spec::dtype::Bool
  *  and @c alignment = @c alignof(bool).
  */
 template <>
 struct ElementTraits<bool> {
-    static constexpr auto dtype_name = core_bridge::dtype::Bool;
+    static constexpr auto dtype_name = spec::dtype::Bool;
     static constexpr std::size_t alignment = alignof(bool);
 };
 
 /** @brief Requires @c TensorElement T to have a core datatype mapping.
  *  @ingroup tloat_cpp_frontend
  *  @details Checks that @c ElementTraits<T> exposes @c dtype_name
- *  convertible to @c std::string_view (e.g. a @c core_bridge::dtype
+ *  convertible to @c std::string_view (e.g. a @c spec::dtype
  *  constant or a @c const char* literal) and @c alignment convertible to
  *  @c std::size_t.
  *  @tparam T Element type to test.

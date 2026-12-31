@@ -20,12 +20,17 @@
 #pragma once
 
 #include <cstddef>
+#include <initializer_list>
 #include <span>
+#include <string>
 #include <type_traits>
 
 #include "datatype.h"
 #include "tensor_item.h"
 #include "cpp/core_bridge/compute_node_wrapper.h"
+#include "cpp/core_bridge/operator_wrapper.h"
+#include "cpp/core_bridge/device_wrapper.h"
+#include "cpp/core_bridge/tensor_shape_wrapper.h"
 #include "cpp/tensor_traits.h"
 
 namespace tloat {
@@ -212,6 +217,71 @@ public:
      */
     [[nodiscard]] TensorItem<T> at(std::int64_t linear_index);
 
+    // ---------------------- Factory helpers ----------------------
+    /** @brief Create a leaf tensor whose storage is filled from host data.
+     *  @ingroup tloat_cpp_frontend
+     *  @details Allocates core storage via @c StorageWrapper of `shape` and `T`,
+     *  copies `host_data` into it, creates a core tensor via
+     *  @c TensorDataWrapper, and wraps it as a leaf compute node.
+     *  @param[in] shape Logical dimensions; empty means a scalar tensor.
+     *  @param[in] host_data Host source buffer holding `numel()` elements.
+     *  @param[in] device Target device; defaults to CPU index 0.
+     *  @return Leaf tensor bound to the copied data.
+     */
+    static Tensor from_host(std::initializer_list<std::int64_t> shape,
+                            std::span<const T> host_data,
+                            const core_bridge::DeviceWrapper& device =
+                                core_bridge::DeviceWrapper(
+                                    std::string(spec::device::CPU), 0));
+
+    // ---------------------- Graph operators ----------------------
+    /** @brief Build a registered core operator node with @p inputs.
+     *  @details Looks up @p op_name through @c OperatorWrapper and calls
+     *  ComputeNodeWrapper::from_inputs. The result is a new graph node;
+     *  evaluation is not triggered here.
+     */
+    static Tensor op(std::string_view op_name,
+                     std::initializer_list<const Tensor*> inputs);
+
+    /** @brief Element-wise binary operator with another tensor. */
+    [[nodiscard]] Tensor binary_op(std::string_view op_name,
+                                   const Tensor& rhs) const;
+    /** @brief Element-wise unary operator. */
+    [[nodiscard]] Tensor unary_op(std::string_view op_name) const;
+    /** @brief Reduction operator over the whole tensor. */
+    [[nodiscard]] Tensor reduce_op(std::string_view op_name) const;
+
+    [[nodiscard]] Tensor add(const Tensor& rhs) const;
+    [[nodiscard]] Tensor sub(const Tensor& rhs) const;
+    [[nodiscard]] Tensor mul(const Tensor& rhs) const;
+    [[nodiscard]] Tensor div(const Tensor& rhs) const;
+    [[nodiscard]] Tensor matmul(const Tensor& rhs) const;
+
+    [[nodiscard]] Tensor neg() const;
+    [[nodiscard]] Tensor abs() const;
+    [[nodiscard]] Tensor square() const;
+    [[nodiscard]] Tensor exp() const;
+    [[nodiscard]] Tensor log() const;
+    [[nodiscard]] Tensor relu() const;
+    [[nodiscard]] Tensor sigmoid() const;
+
+    [[nodiscard]] Tensor sum() const;
+    [[nodiscard]] Tensor mean() const;
+    [[nodiscard]] Tensor max() const;
+    [[nodiscard]] Tensor min() const;
+    [[nodiscard]] Tensor prod() const;
+
+    [[nodiscard]] Tensor operator+(const Tensor& rhs) const;
+    [[nodiscard]] Tensor operator-(const Tensor& rhs) const;
+    [[nodiscard]] Tensor operator*(const Tensor& rhs) const;
+    [[nodiscard]] Tensor operator/(const Tensor& rhs) const;
+    [[nodiscard]] Tensor operator-() const;
+
+    Tensor& operator+=(const Tensor& rhs);
+    Tensor& operator-=(const Tensor& rhs);
+    Tensor& operator*=(const Tensor& rhs);
+    Tensor& operator/=(const Tensor& rhs);
+
 private:
     core_bridge::ComputeNodeWrapper compute_node_{};
 };
@@ -222,3 +292,4 @@ private:
 #include "cpp/tensor/tensor_core.inl"
 #include "cpp/tensor/tensor_metadata.inl"
 #include "cpp/tensor/tensor_access.inl"
+#include "cpp/tensor/tensor_ops.inl"

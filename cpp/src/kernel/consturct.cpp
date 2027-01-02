@@ -14,24 +14,81 @@
 //
 // Contributors:
 // Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
-//
-//
-//
-//
-
 
 #include "tloat/cpp/kernel/construct.h"
 
+#include "kernel_stub.h"
+
 namespace tloat::kernel {
-Construct::Construct(const ConstructType type) {
-    this->construct_type_ = type;
-    this->exact_ptr_ = nullptr;
+
+Construct::Construct() = default;
+
+Construct& Construct::operator=(const Construct& /*rhs*/) {
+    detail::not_implemented("Construct::operator=(const Construct&)");
 }
 
-inline Construct Construct::add(Construct& other) {
-    Construct res;
-    res.construct_type_ = Expression;
+Construct& Construct::operator=(Construct&& /*rhs*/) {
+    detail::not_implemented("Construct::operator=(Construct&&)");
+}
 
-    return res;
+Construct Construct::add(const Construct& /*rhs*/) const {
+    detail::not_implemented("Construct::add");
 }
+
+Construct Construct::sub(const Construct& /*rhs*/) const {
+    detail::not_implemented("Construct::sub");
 }
+
+Construct Construct::mul(const Construct& /*rhs*/) const {
+    detail::not_implemented("Construct::mul");
+}
+
+Construct Construct::div(const Construct& /*rhs*/) const {
+    detail::not_implemented("Construct::div");
+}
+
+Construct Construct::ge(const Construct& /*rhs*/) const {
+    detail::not_implemented("Construct::ge");
+}
+
+Construct Construct::eq(const Construct& /*rhs*/) const {
+    detail::not_implemented("Construct::eq");
+}
+
+Construct& Construct::fill(const Construct& /*value*/) {
+    detail::not_implemented("Construct::fill(const Construct&)");
+}
+
+Construct& Construct::fill(double /*value*/) {
+    detail::not_implemented("Construct::fill(double)");
+}
+
+Construct& Construct::operator+=(const Construct& /*rhs*/) {
+    detail::not_implemented("Construct::operator+=");
+}
+
+Construct& Construct::operator-=(const Construct& /*rhs*/) {
+    detail::not_implemented("Construct::operator-=");
+}
+
+Construct& Construct::push_statement(const Construct& /*stmt*/) {
+    detail::not_implemented("Construct::push_statement");
+}
+
+ConstructType Construct::type() const noexcept {
+    return construct_type_;
+}
+
+bool Construct::is_variable() const noexcept {
+    return construct_type_ == Value;
+}
+
+bool Construct::empty() const noexcept {
+    return construct_type_ == Unknown;
+}
+
+std::int64_t Construct::id() const noexcept {
+    return 0;
+}
+
+} // namespace tloat::kernel

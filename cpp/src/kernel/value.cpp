@@ -14,11 +14,13 @@
 //
 // Contributors:
 // Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
-//
-//
-//
-//
+
+#include "tloat/cpp/kernel/region_scope.h"
 
 namespace tloat::kernel {
 
-}
+RegionScope::RegionScope(RegionScope&& /*other*/) noexcept {}
+
+RegionScope::~RegionScope() = default;
+
+} // namespace tloat::kernel

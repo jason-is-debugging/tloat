@@ -14,22 +14,15 @@
 //
 // Contributors:
 // Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
-//
-//
 
 #include "tloat/cpp/kernel/kernel_builder.h"
 
-int test() {
-    auto builder = tloat::kernel::KernelBuilder();
-    auto kernel = builder.create_empty_kernel("my kernel");
+#include "kernel_stub.h"
 
-    auto param1 = kernel.declare_input();
-    auto param2 = kernel.declare_input();
-    auto param3 = kernel.declare_output();
-    auto temp1 = kernel.declare_variables();
+namespace tloat::kernel {
 
-    temp1 = param1.add(param2);
-
-    param3.bind(temp1);
-    return 0;
+Kernel KernelBuilder::create_empty_kernel(std::string /*name*/) {
+    detail::not_implemented("KernelBuilder::create_empty_kernel");
 }
+
+} // namespace tloat::kernel

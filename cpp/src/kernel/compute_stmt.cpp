@@ -14,8 +14,23 @@
 //
 // Contributors:
 // Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
-//
-//
-//
-//
 
+#include "tloat/cpp/kernel/if_construct.h"
+
+#include "kernel_stub.h"
+
+namespace tloat::kernel {
+
+RegionScope IfConstruct::then_scope() {
+    detail::not_implemented("IfConstruct::then_scope");
+}
+
+RegionScope IfConstruct::else_scope() {
+    detail::not_implemented("IfConstruct::else_scope");
+}
+
+IfConstruct If(const Construct& /*condition*/) {
+    detail::not_implemented("If");
+}
+
+} // namespace tloat::kernel

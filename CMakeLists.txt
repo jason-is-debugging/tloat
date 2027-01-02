@@ -28,19 +28,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 
 
-# ===== Subdirectories =====
-add_subdirectory(src/core)
-
-if(TLOAT_BUILD_CPP_FRONTEND)
-    add_subdirectory(src/cpp)
-endif()
-
-if(TLOAT_BUILD_TESTS)
-    enable_testing()
-    add_subdirectory(tests)
-endif()
-
-# ===== Modules =====
+# ===== Modules (new structure: core/ + cpp/) =====
 add_subdirectory(core)
 
 if(TLOAT_BUILD_CPP_FRONTEND)

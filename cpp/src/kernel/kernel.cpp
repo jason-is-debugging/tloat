@@ -14,9 +14,64 @@
 //
 // Contributors:
 // Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
-//
-//
-//
-//
 
+#include "tloat/cpp/kernel/kernel.h"
 
+#include "kernel_stub.h"
+
+namespace tloat::kernel {
+
+Kernel::Kernel(std::string /*name*/) {
+    detail::not_implemented("Kernel::Kernel");
+}
+
+Construct Kernel::declare_input(KernelValueType /*type*/, bool /*assign_once*/) {
+    detail::not_implemented("Kernel::declare_input");
+}
+
+Construct Kernel::declare_output(KernelValueType /*type*/, bool /*assign_once*/) {
+    detail::not_implemented("Kernel::declare_output");
+}
+
+Construct Kernel::declare_variables(bool /*assign_once*/) {
+    detail::not_implemented("Kernel::declare_variables");
+}
+
+void Kernel::add_input(const Construct& /*var*/) {
+    detail::not_implemented("Kernel::add_input");
+}
+
+void Kernel::add_output(const Construct& /*var*/) {
+    detail::not_implemented("Kernel::add_output");
+}
+
+Construct Kernel::constant(double /*value*/) {
+    detail::not_implemented("Kernel::constant");
+}
+
+Construct Kernel::declare_region() {
+    detail::not_implemented("Kernel::declare_region");
+}
+
+void Kernel::complete() {
+    detail::not_implemented("Kernel::complete");
+}
+
+const std::string& Kernel::name() const noexcept {
+    static const std::string empty;
+    return empty;
+}
+
+std::span<const Construct> Kernel::inputs() const noexcept {
+    return {};
+}
+
+std::span<const Construct> Kernel::outputs() const noexcept {
+    return {};
+}
+
+std::span<const Construct> Kernel::variables() const noexcept {
+    return {};
+}
+
+} // namespace tloat::kernel

@@ -29,6 +29,9 @@ endif()
 
 
 # ===== Modules (new structure: core/ + cpp/) =====
+if(TLOAT_BUILD_TESTS)
+    enable_testing()
+endif()
 add_subdirectory(core)
 
 if(TLOAT_BUILD_CPP_FRONTEND)

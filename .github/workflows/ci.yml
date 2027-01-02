@@ -1,0 +1,58 @@
+# Build and test TLOAT on every branch push and pull request.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libgtest-dev
+
+      # CMake 4.x is required by CMakeLists.txt; Ubuntu 24.04 ships 3.28.
+      - name: Setup CMake 4.x
+        uses: jwlawson/actions-setup-cmake@v2
+        with:
+          cmake-version: '4.x'
+
+      - name: Configure
+        run: >
+          cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=Release
+          -DTLOAT_BUILD_TESTS=ON
+          -DTLOAT_BUILD_SHARED_LIBS=ON
+
+      - name: Build
+        run: cmake --build build -j 4
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Check install tree
+        run: cmake --install build --prefix "${RUNNER_TEMP}/tloat-install"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: tloat-linux-x64
+          path: |
+            build/core/libtloat_core.so
+            build/cpp/libtloat_cpp_frontend.so
+          if-no-files-found: error

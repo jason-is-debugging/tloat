@@ -1,0 +1,50 @@
+# Package release assets when a GitHub release is published.
+
+name: CD
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libgtest-dev
+
+      - name: Setup CMake 4.x
+        uses: jwlawson/actions-setup-cmake@v2
+        with:
+          cmake-version: '4.x'
+
+      - name: Configure
+        run: >
+          cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=Release
+          -DTLOAT_BUILD_TESTS=ON
+
+      - name: Build
+        run: cmake --build build -j 4
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Create package
+        run: |
+          cmake --install build --prefix "${RUNNER_TEMP}/package"
+          tar -czf tloat-linux-x64.tar.gz -C "${RUNNER_TEMP}/package" .
+
+      - name: Upload release asset
+        uses: softprops/action-gh-release@v3
+        with:
+          files: tloat-linux-x64.tar.gz

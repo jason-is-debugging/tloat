@@ -21,3 +21,6 @@
 
 #pragma once
 
+namespace tloat {
+
+}

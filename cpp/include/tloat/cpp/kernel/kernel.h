@@ -25,6 +25,8 @@
 #include "tloat/cpp/kernel/value.h"
 #include "tloat/cpp/core_bridge/operator_wrapper.h"
 
+#include "construct.h"
+
 namespace tloat::kernel {
 
 /**
@@ -32,10 +34,16 @@ namespace tloat::kernel {
  */
 class Kernel {
 public:
-    Kernel(std::string name);
+    explicit Kernel(std::string name);
 
     bool is_primitive();
     bool execute();
+
+    Construct declare_input();
+    Construct declare_output();
+    Construct declare_variables();
+
+    void add_statements();
 
     core_bridge::operator_id id();
 
@@ -44,8 +52,8 @@ private:
 
     std::string name_;
     std::vector<ComputeStmt> compute_flow_;
-    std::vector<Value> inputs_;
-    std::vector<Value> outputs_;
-    std::vector<Value> temps_;
+    std::vector<Construct> inputs_;
+    std::vector<Construct> outputs_;
+    std::vector<Construct> temps_;
 };
 }

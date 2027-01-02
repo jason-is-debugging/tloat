@@ -21,17 +21,17 @@
 #include <stdint.h>
 
 #if defined(TLOAT_CORE_STATIC)
-#define TLOAT_CORE_API
+#define TloatM_Core_Abi
 #elif defined(_WIN32)
 #if defined(TLOAT_CORE_EXPORTS)
 #define TloatM_Core_Abi __declspec(dllexport)
 #else
-#define TLOAT_CORE_API __declspec(dllimport)
+#define TloatM_Core_Abi __declspec(dllimport)
 #endif
 #elif defined(__GNUC__) || defined(__clang__)
-#define TLOAT_CORE_API __attribute__((visibility("default")))
+#define TloatM_Core_Abi __attribute__((visibility("default")))
 #else
-#define TLOAT_CORE_API
+#define TloatM_Core_Abi
 #endif
 
 /** @brief Capacity of the core diagnostic message buffer.

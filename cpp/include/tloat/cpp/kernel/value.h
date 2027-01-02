@@ -16,12 +16,6 @@
 // Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
 //
 //
+//
+//
 
-#pragma once
-
-namespace tloat::kernel {
-class Value {
-public:
-private:
-};
-}

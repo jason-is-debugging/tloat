@@ -27,10 +27,10 @@
 #if defined(TLOAT_CORE_EXPORTS)
 #define TloatM_Core_Internal_Export __declspec(dllexport)
 #else
-#define TLOAT_CORE_INTERNAL_API __declspec(dllimport)
+#define TloatM_Core_Internal_Export __declspec(dllimport)
 #endif
 #elif defined(__GNUC__) || defined(__clang__)
-#define TLOAT_CORE_INTERNAL_API __attribute__((visibility("default")))
+#define TloatM_Core_Internal_Export __attribute__((visibility("default")))
 #else
-#define TLOAT_CORE_INTERNAL_API
+#define TloatM_Core_Internal_Export
 #endif

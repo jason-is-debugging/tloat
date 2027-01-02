@@ -50,7 +50,7 @@ void set_datatype_not_found_message(const char* kind, const Tloat_DataTypeId id)
 extern "C" {
 #endif
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_datatype_register(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_datatype_register(
     const char* name,
     // ReSharper disable once CppPassValueParameterByConstReference
     const Tloat_DataTypeMetadata metadata,
@@ -74,7 +74,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_datatype_register(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_datatype_lookup(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_datatype_lookup(
     const char* name,
     Tloat_DataTypeId* out_dtype_id) {
     if (name == nullptr) {
@@ -98,7 +98,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_datatype_lookup(
     }
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_datatype_get_bytes(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_datatype_get_bytes(
     const Tloat_DataTypeId dtype_id,
     int32_t* out_bytes) {
     if (out_bytes == nullptr) {
@@ -119,7 +119,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_datatype_get_bytes(
     }
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_datatype_get_name(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_datatype_get_name(
     const Tloat_DataTypeId dtype_id,
     char* out_buf,
     const int32_t max_buf_len) {
@@ -151,7 +151,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_datatype_get_name(
     }
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_datatype_get_metadata(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_datatype_get_metadata(
     const Tloat_DataTypeId dtype_id,
     Tloat_DataTypeMetadata* out_metadata) {
     if (out_metadata == nullptr) {
@@ -170,7 +170,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_datatype_get_metadata(
     }
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_datatype_get_promotion_rank(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_datatype_get_promotion_rank(
     const Tloat_DataTypeId dtype_id,
     Tloat_DataTypeRank* out_rank) {
     if (out_rank == nullptr) {

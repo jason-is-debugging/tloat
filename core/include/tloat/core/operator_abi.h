@@ -67,7 +67,7 @@ typedef struct Tloat_OperatorMetadata_ {
  *  @return @c Tloat_Success, @c Tloat_Error_InputInvalid, or
  *  @c Tloat_Error_Nullptr.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_operator_register(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_operator_register(
     const char* op_name,
     const Tloat_OperatorMetadata* metadata,
     Tloat_OperatorId* out_op_id
@@ -83,7 +83,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_operator_register(
  *  @c Tloat_Error_Nullptr, or @c Tloat_Error_NotFound.
  *  @see t_abi_operator_register
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_operator_lookup(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_operator_lookup(
     const char* op_name,
     Tloat_OperatorId* out_op_id);
 
@@ -100,7 +100,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_operator_lookup(
  *  @c Tloat_Error_InputInvalid, @c Tloat_Error_OutOfBound, or
  *  @c Tloat_Error_NotFound.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_operator_get_name(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_operator_get_name(
     Tloat_OperatorId op_id,
     char* out_name,
     int32_t max_buf_len);
@@ -115,7 +115,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_operator_get_name(
  *  @c Tloat_Error_NotFound.
  *  @see t_abi_operator_register
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_operator_get_metadata(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_operator_get_metadata(
     Tloat_OperatorId op_id,
     Tloat_OperatorMetadata* out_metadata);
 

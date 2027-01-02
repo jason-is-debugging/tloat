@@ -68,7 +68,7 @@ typedef struct Tloat_Device_ Tloat_Device;
  * @return @c Tloat_Success or @c Tloat_Error_InputInvalid (null name).
  * @see t_abi_device_lookup_type
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_device_register_type(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_device_register_type(
     const char* name,
     const Tloat_DeviceTypeMetadata* metadata,
     Tloat_DeviceTypeId* out_device_type_id
@@ -85,7 +85,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_device_register_type(
  * @return @c Tloat_Success, @c Tloat_Error_NotFound (unknown name) or
  * @c Tloat_Error_Unknown.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_device_lookup_type(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_device_lookup_type(
     const char* name,
     Tloat_DeviceTypeId* out_device_type_id);
 
@@ -102,7 +102,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_device_lookup_type(
  * @return @c Tloat_Success, @c Tloat_Error_OutOfBound (buffer too small),
  * @c Tloat_Error_NotFound (unknown id) or @c Tloat_Error_Unknown.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_device_get_type_name(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_device_get_type_name(
     Tloat_DeviceTypeId device_type_id,
     char* out_buf,
     int32_t max_buf_len);
@@ -118,7 +118,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_device_get_type_name(
  * @return @c Tloat_Success, @c Tloat_Error_NotFound (unknown id) or
  * @c Tloat_Error_Unknown.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_device_get_type_metadata(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_device_get_type_metadata(
     Tloat_DeviceTypeId device_type_id,
     Tloat_DeviceTypeMetadata* out_metadata);
 
@@ -134,7 +134,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_device_get_type_metadata(
  * `*device` is not assigned.
  * @return @c Tloat_Success or @c Tloat_Error_AllocationFailed.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_device_create(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_device_create(
     Tloat_Device** device,
     Tloat_DeviceTypeId device_type_id,
     int32_t index);
@@ -146,7 +146,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_device_create(
  * no-op. Do not use the handle after this call.
  * @return @c Tloat_Success.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_device_destroy(Tloat_Device* device);
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_device_destroy(Tloat_Device* device);
 
 /**
  * @brief Query the device type id stored in a device handle.
@@ -158,7 +158,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_device_destroy(Tloat_Device* device);
  * dereferenced without a null check.
  * @return @c Tloat_Success or @c Tloat_Error_Nullptr (null device).
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_device_get_type_id(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_device_get_type_id(
     const Tloat_Device* device,
     Tloat_DeviceTypeId* out_device_type_id);
 
@@ -171,7 +171,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_device_get_type_id(
  * @pre Non-null `device` and `out_index`.
  * @return @c Tloat_Success or @c Tloat_Error_Nullptr.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_device_get_index(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_device_get_index(
     const Tloat_Device* device,
     int32_t* out_index);
 
@@ -188,7 +188,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_device_get_index(
  * @pre Non-null `out_equal`.
  * @return @c Tloat_Success or @c Tloat_Error_Nullptr (null output).
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_device_compare(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_device_compare(
     const Tloat_Device* lhs,
     const Tloat_Device* rhs,
     int32_t* out_equal);

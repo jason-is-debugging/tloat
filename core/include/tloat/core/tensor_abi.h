@@ -94,7 +94,7 @@ typedef struct Tloat_Tensor_ Tloat_Tensor;
  * owning handle alive for the lifetime of the tensor.
  * @see t_abi_tensor_destroy, t_abi_tensor_validate
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_create(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_create(
     Tloat_Tensor** out_tensor,
     const Tloat_Storage* storage,
     const Tloat_TensorShape* shape,
@@ -110,7 +110,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_create(
  * @post The tensor is deleted and its shared storage reference may be released.
  * @return @c Tloat_Success.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_destroy(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_destroy(
     const Tloat_Tensor* tensor);
 
 /**
@@ -131,7 +131,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_destroy(
  * @c Tloat_Error_AllocationFailed.
  * @see t_abi_tensor_create, t_abi_tensor_destroy
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_copy(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_copy(
     Tloat_Tensor** out_tensor,
     const Tloat_Tensor* src);
 
@@ -146,7 +146,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_copy(
  * @pre Non-null `tensor` and `out_ndim`.
  * @return @c Tloat_Success or @c Tloat_Error_Nullptr.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_ndim(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_get_ndim(
     const Tloat_Tensor* tensor,
     int64_t* out_ndim);
 
@@ -164,7 +164,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_ndim(
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
  * @c Tloat_Error_InputInvalid or @c Tloat_Error_OutOfBound.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_shape(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_get_shape(
     const Tloat_Tensor* tensor,
     int64_t* out_dims,
     int64_t max_size);
@@ -182,7 +182,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_shape(
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
  * @c Tloat_Error_InputInvalid or @c Tloat_Error_OutOfBound.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_stride(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_get_stride(
     const Tloat_Tensor* tensor,
     int32_t* out_strides,
     int32_t max_size);
@@ -196,7 +196,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_stride(
  * @pre Non-null `tensor` and `out_dtype`.
  * @return @c Tloat_Success or @c Tloat_Error_Nullptr.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_dtype(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_get_dtype(
     const Tloat_Tensor* tensor,
     Tloat_DataTypeId* out_dtype);
 
@@ -211,7 +211,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_dtype(
  * @pre Non-null `tensor`, `out_device_type_id` and `out_device_index`.
  * @return @c Tloat_Success or @c Tloat_Error_Nullptr.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_device(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_get_device(
     const Tloat_Tensor* tensor,
     Tloat_DeviceTypeId* out_device_type_id,
     int32_t* out_device_index);
@@ -225,7 +225,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_device(
  * @pre Non-null `tensor` and `out_offset`.
  * @return @c Tloat_Success or @c Tloat_Error_Nullptr.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_offset(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_get_offset(
     const Tloat_Tensor* tensor,
     int64_t* out_offset);
 
@@ -251,7 +251,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_offset(
  * @c Tloat_Error_NotFound (unregistered dtype) or
  * @c Tloat_Error_OutOfBound (overflow or range exceeds storage).
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_copy_from_host_at(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_copy_from_host_at(
     const Tloat_Tensor* dst,
     const void* host_ptr,
     int64_t dst_element_offset,
@@ -278,7 +278,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_copy_from_host_at(
  * @c Tloat_Error_NotFound (unregistered dtype) or
  * @c Tloat_Error_OutOfBound (overflow or range exceeds storage).
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_copy_to_host_at(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_copy_to_host_at(
     const Tloat_Tensor* src,
     void* host_ptr,
     int64_t src_element_offset,
@@ -297,7 +297,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_copy_to_host_at(
  * @c Tloat_Error_Internal (no underlying storage) or
  * @c Tloat_Error_NotFound (unregistered dtype).
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_data(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_get_data(
     const Tloat_Tensor* tensor,
     void** out_ptr);
 
@@ -312,7 +312,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_data(
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr or
  * @c Tloat_Error_OutOfBound (overflow or negative dimension).
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_numel(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_get_numel(
     const Tloat_Tensor* tensor,
     int64_t* out_numel);
 
@@ -328,7 +328,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_numel(
  * @c Tloat_Error_NotFound (unregistered dtype) or
  * @c Tloat_Error_OutOfBound (overflow or negative dimension).
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_nbytes(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_get_nbytes(
     const Tloat_Tensor* tensor,
     int64_t* out_nbytes);
 
@@ -341,7 +341,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_nbytes(
  * @pre Non-null `tensor` and `out_contiguous`.
  * @return @c Tloat_Success or @c Tloat_Error_Nullptr.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_is_contiguous(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_is_contiguous(
     const Tloat_Tensor* tensor,
     int32_t* out_contiguous);
 
@@ -355,7 +355,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_is_contiguous(
  * @pre Non-null `lhs`, `rhs` and `out_shares`.
  * @return @c Tloat_Success or @c Tloat_Error_Nullptr.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_shares_storage(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_shares_storage(
     const Tloat_Tensor* lhs,
     const Tloat_Tensor* rhs,
     int32_t* out_shares);
@@ -381,7 +381,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_shares_storage(
  * shape/stride/offset against the storage.
  * @see t_abi_tensor_validate
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_set_dim(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_set_dim(
     Tloat_Tensor* tensor,
     int32_t idx,
     int32_t dim_value);
@@ -401,7 +401,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_set_dim(
  * shape/stride/offset against the storage.
  * @see t_abi_tensor_validate
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_set_stride(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_set_stride(
     Tloat_Tensor* tensor,
     int32_t idx,
     int32_t stride_value);
@@ -422,7 +422,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_set_stride(
  * shape/stride/offset against the storage.
  * @see t_abi_tensor_validate
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_set_offset(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_set_offset(
     Tloat_Tensor* tensor,
     int64_t offset);
 
@@ -438,7 +438,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_set_offset(
  * @c Tloat_Error_Internal (missing storage block), or
  * @c Tloat_Error_AllocationFailed.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_storage(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_get_storage(
     const Tloat_Tensor* tensor,
     Tloat_Storage** dst);
 /**
@@ -457,7 +457,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_storage(
  * must invoke t_abi_tensor_validate explicitly after mutation.
  * @see t_abi_tensor_set_dim, t_abi_tensor_set_stride, t_abi_tensor_set_offset
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_validate(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_validate(
     const Tloat_Tensor* tensor);
 
 

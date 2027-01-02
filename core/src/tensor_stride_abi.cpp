@@ -38,7 +38,7 @@ using tloat::core::utils::set_error;
 extern "C" {
 #endif
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_create(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_stride_create(
     Tloat_TensorStride** stride,
     int64_t size) {
     if (stride == nullptr) {
@@ -61,13 +61,13 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_create(
     }
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_destroy(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_stride_destroy(
     Tloat_TensorStride* stride) {
     delete stride;
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_create_from_data(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_stride_create_from_data(
     Tloat_TensorStride** stride,
     int64_t size,
     const int64_t* strides) {
@@ -98,7 +98,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_create_from_data(
     }
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_get_ndim(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_stride_get_ndim(
     const Tloat_TensorStride* stride,
     int64_t* out_ndim) {
     if (stride == nullptr) {
@@ -119,7 +119,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_get_ndim(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_get_data(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_stride_get_data(
     const Tloat_TensorStride* stride,
     int64_t* out_strides,
     int64_t max_size) {
@@ -152,7 +152,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_get_data(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_set_dim(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_stride_set_dim(
     Tloat_TensorStride* stride,
     int64_t idx,
     int64_t stride_value) {
@@ -171,7 +171,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_set_dim(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_compare(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_stride_compare(
     const Tloat_TensorStride* lhs,
     const Tloat_TensorStride* rhs,
     int32_t* out_equal) {

@@ -58,7 +58,7 @@ Tloat_ReturnCodeT check_range(const Tloat_Storage_Block* block,
 extern "C" {
 #endif
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_create(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_storage_create(
     Tloat_Storage** storage,
     const std::int64_t nbytes,
     const std::int64_t alignment,
@@ -92,13 +92,13 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_create(
     }
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_destroy(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_storage_destroy(
     const Tloat_Storage* storage) {
     delete storage;
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_get_data(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_storage_get_data(
     const Tloat_Storage* storage,
     void** out_ptr) {
     if (storage == nullptr || out_ptr == nullptr) {
@@ -114,7 +114,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_get_data(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_get_byte_size(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_storage_get_byte_size(
     const Tloat_Storage* storage,
     std::int64_t* out_size) {
     if (storage == nullptr || out_size == nullptr) {
@@ -131,7 +131,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_get_byte_size(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_get_device(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_storage_get_device(
     const Tloat_Storage* storage,
     Tloat_Device* out_device) {
     if (storage == nullptr || out_device == nullptr) {
@@ -147,7 +147,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_get_device(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_copy_to(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_storage_copy_to(
     const Tloat_Storage* dst,
     const Tloat_Storage* src) {
     if (dst == nullptr || src == nullptr) {
@@ -170,7 +170,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_copy_to(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_create_view(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_storage_create_view(
     Tloat_Storage** dst,
     const Tloat_Storage* src) {
     if (dst == nullptr || src == nullptr) {
@@ -190,14 +190,14 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_create_view(
     }
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_copy_from_host(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_storage_copy_from_host(
     const Tloat_Storage* dst,
     const void* host_ptr,
     const std::int64_t nbytes) {
     return t_abi_storage_copy_from_host_at(dst, host_ptr, 0, nbytes);
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_copy_from_host_at(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_storage_copy_from_host_at(
     const Tloat_Storage* dst,
     const void* host_ptr,
     const std::int64_t dst_offset,
@@ -219,14 +219,14 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_copy_from_host_at(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_copy_to_host(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_storage_copy_to_host(
     const Tloat_Storage* src,
     void* host_ptr,
     const std::int64_t nbytes) {
     return t_abi_storage_copy_to_host_at(src, host_ptr, 0, nbytes);
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_copy_to_host_at(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_storage_copy_to_host_at(
     const Tloat_Storage* src,
     void* host_ptr,
     const std::int64_t src_offset,

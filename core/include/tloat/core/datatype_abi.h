@@ -72,7 +72,7 @@ typedef struct Tloat_DataTypeMetadata_ {
  * @c Tloat_Error_Nullptr (null output).
  * @see t_abi_datatype_lookup
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_datatype_register(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_datatype_register(
     const char* name,
     Tloat_DataTypeMetadata metadata,
     Tloat_DataTypeId* out_dtype_id);
@@ -87,7 +87,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_datatype_register(
  * @return @c Tloat_Success, @c Tloat_Error_InputInvalid (null name),
  * @c Tloat_Error_Nullptr (null output) or @c Tloat_Error_NotFound.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_datatype_lookup(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_datatype_lookup(
     const char* name,
     Tloat_DataTypeId* out_dtype_id);
 
@@ -101,7 +101,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_datatype_lookup(
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr or
  * @c Tloat_Error_NotFound.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_datatype_get_bytes(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_datatype_get_bytes(
     Tloat_DataTypeId dtype_id,
     int32_t* out_bytes);
 
@@ -118,7 +118,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_datatype_get_bytes(
  * @c Tloat_Error_InputInvalid, @c Tloat_Error_OutOfBound (buffer too small)
  * or @c Tloat_Error_NotFound.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_datatype_get_name(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_datatype_get_name(
     Tloat_DataTypeId dtype_id,
     char* out_buf,
     int32_t max_buf_len);
@@ -133,7 +133,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_datatype_get_name(
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr or
  * @c Tloat_Error_NotFound.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_datatype_get_metadata(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_datatype_get_metadata(
     Tloat_DataTypeId dtype_id,
     Tloat_DataTypeMetadata* out_metadata);
 
@@ -148,7 +148,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_datatype_get_metadata(
  * @c Tloat_Error_NotFound.
  * @see t_abi_datatype_register
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_datatype_get_promotion_rank(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_datatype_get_promotion_rank(
     Tloat_DataTypeId dtype_id,
     Tloat_DataTypeRank* out_rank);
 

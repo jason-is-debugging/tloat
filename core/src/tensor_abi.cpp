@@ -191,7 +191,7 @@ extern "C" {
 
 // ------------------------------ Lifecycle ------------------------------
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_create(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_create(
     Tloat_Tensor** out_tensor,
     const Tloat_Storage* storage,
     const Tloat_TensorShape* shape,
@@ -252,13 +252,13 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_create(
     }
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_destroy(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_destroy(
     const Tloat_Tensor* tensor) {
     delete tensor;
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_copy(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_copy(
     Tloat_Tensor** out_tensor,
     const Tloat_Tensor* src) {
     if (out_tensor == nullptr || src == nullptr) {
@@ -281,7 +281,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_copy(
 
 // ------------------------------ Metadata ------------------------------
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_ndim(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_get_ndim(
     const Tloat_Tensor* tensor,
     int64_t* out_ndim) {
     if (tensor == nullptr || out_ndim == nullptr) {
@@ -292,7 +292,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_ndim(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_shape(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_get_shape(
     const Tloat_Tensor* tensor,
     std::int64_t* out_dims,
     int64_t max_size) {
@@ -323,7 +323,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_shape(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_stride(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_get_stride(
     const Tloat_Tensor* tensor,
     int32_t* out_strides,
     const int32_t max_size) {
@@ -354,7 +354,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_stride(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_dtype(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_get_dtype(
     const Tloat_Tensor* tensor,
     Tloat_DataTypeId* out_dtype) {
     if (tensor == nullptr || out_dtype == nullptr) {
@@ -365,7 +365,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_dtype(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_device(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_get_device(
     const Tloat_Tensor* tensor,
     Tloat_DeviceTypeId* out_device_type_id,
     int32_t* out_device_index) {
@@ -380,7 +380,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_device(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_offset(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_get_offset(
     const Tloat_Tensor* tensor,
     std::int64_t* out_offset) {
     if (tensor == nullptr || out_offset == nullptr) {
@@ -391,7 +391,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_offset(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_data(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_get_data(
     const Tloat_Tensor* tensor,
     void** out_ptr) {
     if (tensor == nullptr || out_ptr == nullptr) {
@@ -412,7 +412,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_data(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_copy_from_host_at(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_copy_from_host_at(
     const Tloat_Tensor* dst,
     const void* host_ptr,
     const std::int64_t dst_element_offset,
@@ -437,7 +437,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_copy_from_host_at(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_copy_to_host_at(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_copy_to_host_at(
     const Tloat_Tensor* src,
     void* host_ptr,
     const std::int64_t src_element_offset,
@@ -462,7 +462,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_copy_to_host_at(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_numel(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_get_numel(
     const Tloat_Tensor* tensor,
     int64_t* out_numel) {
     if (tensor == nullptr || out_numel == nullptr) {
@@ -476,7 +476,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_numel(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_nbytes(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_get_nbytes(
     const Tloat_Tensor* tensor,
     std::int64_t* out_nbytes) {
     if (tensor == nullptr || out_nbytes == nullptr) {
@@ -502,7 +502,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_nbytes(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_is_contiguous(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_is_contiguous(
     const Tloat_Tensor* tensor,
     int32_t* out_contiguous) {
     if (tensor == nullptr || out_contiguous == nullptr) {
@@ -514,7 +514,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_is_contiguous(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_shares_storage(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_shares_storage(
     const Tloat_Tensor* lhs,
     const Tloat_Tensor* rhs,
     int32_t* out_shares) {
@@ -535,7 +535,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_shares_storage(
 
 // --------------------------- In-place mutation ---------------------------
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_set_dim(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_set_dim(
     Tloat_Tensor* tensor,
     const int32_t idx,
     const int32_t dim_value) {
@@ -555,7 +555,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_set_dim(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_set_stride(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_set_stride(
     Tloat_Tensor* tensor,
     const int32_t idx,
     const int32_t stride_value) {
@@ -571,7 +571,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_set_stride(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_set_offset(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_set_offset(
     Tloat_Tensor* tensor,
     const std::int64_t offset) {
     if (tensor == nullptr) {
@@ -586,7 +586,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_set_offset(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_storage(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_get_storage(
     const Tloat_Tensor* tensor,
     Tloat_Storage** dst) {
     if (tensor == nullptr || dst == nullptr) {
@@ -606,7 +606,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_get_storage(
     }
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_validate(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_validate(
     const Tloat_Tensor* tensor) {
     if (tensor == nullptr) {
         set_error("the tensor to validate is nullptr");

@@ -134,7 +134,7 @@ private:
     }
 };
 
-TloatM_core_internal_export Tloat_Storage_* create_tloat_storage_view_ptr(
+TloatM_Core_Internal_Export Tloat_Storage_* create_tloat_storage_view_ptr(
     const Tloat_Storage_& storage);
 
 #ifdef __cplusplus
@@ -144,17 +144,17 @@ TloatM_core_internal_export Tloat_Storage_* create_tloat_storage_view_ptr(
 namespace tloat::core {
 
 // Allocate a new owning storage
-Tloat_Storage_ TloatM_core_internal_export tloat_storage_allocate(
+TloatM_Core_Internal_Export Tloat_Storage_ tloat_storage_allocate(
     std::int64_t sz,
     Tloat_Device dev,
     std::int64_t alignment);
 
 // Create a view storage without ref-count impact
-Tloat_Storage_ TloatM_core_internal_export tloat_storage_make_view(
+TloatM_Core_Internal_Export Tloat_Storage_ tloat_storage_make_view(
     const Tloat_Storage_& src);
 
 // Copy data between storages
-bool TloatM_core_internal_export tloat_storage_copy(const Tloat_Storage_& src,
-                                                const Tloat_Storage_& dst);
+TloatM_Core_Internal_Export bool tloat_storage_copy(const Tloat_Storage_& src,
+                                                    const Tloat_Storage_& dst);
 
 } // namespace tloat::core

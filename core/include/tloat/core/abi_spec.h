@@ -24,7 +24,7 @@
 #define TLOAT_CORE_API
 #elif defined(_WIN32)
 #if defined(TLOAT_CORE_EXPORTS)
-#define TloatM_core_abi __declspec(dllexport)
+#define TloatM_Core_Abi __declspec(dllexport)
 #else
 #define TLOAT_CORE_API __declspec(dllimport)
 #endif
@@ -56,7 +56,7 @@ extern "C" {
  * @warning No thread-safety guarantee is provided for this buffer.
  * @see Tloat_ReturnCodeT
  */
-TloatM_core_abi const char* t_abi_get_message(void);
+TloatM_Core_Abi const char* t_abi_get_message(void);
 
 /**
  * @defgroup tloat_core_abi Core C ABI

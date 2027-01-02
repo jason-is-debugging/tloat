@@ -73,7 +73,7 @@ typedef struct Tloat_ComputeNode_ Tloat_ComputeNode;
  *  @return @c Tloat_Success, @c Tloat_Error_Nullptr, or
  *  @c Tloat_Error_AllocationFailed.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_add_tensor_node(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_graph_add_tensor_node(
     const Tloat_Tensor* tensor,
     Tloat_ComputeNode** out_node);
 
@@ -95,7 +95,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_add_tensor_node(
  *  @return @c Tloat_Success, @c Tloat_Error_Nullptr,
  *  @c Tloat_Error_InputInvalid, or @c Tloat_Error_AllocationFailed.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_add_node(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_graph_add_node(
     Tloat_OperatorId op_id,
     const Tloat_ComputeNode** inputs,
     int32_t n_inputs,
@@ -115,7 +115,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_add_node(
  *  valid.
  *  @return @c Tloat_Success.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_destroy_node(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_graph_destroy_node(
     const Tloat_ComputeNode* node);
 
 /** @brief Create an independent handle sharing the same node body as @p node.
@@ -131,7 +131,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_destroy_node(
  *  copy occurs.
  *  @return @c Tloat_Success or @c Tloat_Error_Nullptr.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_copy_node(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_graph_copy_node(
     Tloat_ComputeNode* node,
     Tloat_ComputeNode** out_node);
 
@@ -154,7 +154,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_copy_node(
  *  @return @c Tloat_Success, @c Tloat_Error_Nullptr, or
  *  @c Tloat_Error_Unevaluated.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_get_node_tensor(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_graph_get_node_tensor(
     Tloat_ComputeNode* node,
     Tloat_Tensor** out_tensor);
 
@@ -167,7 +167,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_get_node_tensor(
  *  @post @p *out_op_id equals the node's operator ID.
  *  @return @c Tloat_Success or @c Tloat_Error_Nullptr.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_get_node_op(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_graph_get_node_op(
     const Tloat_ComputeNode* node,
     Tloat_OperatorId* out_op_id);
 
@@ -179,7 +179,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_get_node_op(
  *  @pre @p node != nullptr and @p out_count != nullptr.
  *  @return @c Tloat_Success or @c Tloat_Error_Nullptr.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_get_node_num_inputs(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_graph_get_node_num_inputs(
     const Tloat_ComputeNode* node,
     int32_t* out_count);
 
@@ -198,7 +198,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_get_node_num_inputs(
  *  @return @c Tloat_Success, @c Tloat_Error_Nullptr, or
  *  @c Tloat_Error_OutOfBound.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_get_node_input(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_graph_get_node_input(
     const Tloat_ComputeNode* node,
     int32_t index,
     const Tloat_ComputeNode** out_input);
@@ -219,7 +219,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_get_node_input(
  *  @c Tloat_Error_NotFound.
  *  @see t_abi_graph_get_node_tensor
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_set_node_op(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_graph_set_node_op(
     const Tloat_ComputeNode* node,
     Tloat_OperatorId op_id);
 
@@ -247,7 +247,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_set_node_op(
  *  @c Tloat_Error_AllocationFailed.
  *  @see t_abi_graph_get_node_tensor
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_set_node_inputs(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_graph_set_node_inputs(
     const Tloat_ComputeNode* node,
     const Tloat_ComputeNode** inputs,
     int32_t n_inputs);

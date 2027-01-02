@@ -47,7 +47,7 @@ typedef struct Tloat_TensorShape_ Tloat_TensorShape;
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
  * @c Tloat_Error_InputInvalid or @c Tloat_Error_AllocationFailed.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_shape_create(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_shape_create(
     Tloat_TensorShape** shape,
     int64_t size);
 /**
@@ -57,7 +57,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_shape_create(
  * a no-op. Do not use the handle after this call.
  * @return @c Tloat_Success.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_shape_destroy(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_shape_destroy(
     const Tloat_TensorShape* shape);
 
 /**
@@ -73,7 +73,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_shape_destroy(
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
  * @c Tloat_Error_InputInvalid or @c Tloat_Error_AllocationFailed.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_shape_create_from_data(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_shape_create_from_data(
     Tloat_TensorShape** shape,
     int64_t size,
     const int64_t* shapes);
@@ -96,7 +96,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_shape_create_from_data(
  * @c Tloat_Error_TensorShapeMismatch or @c Tloat_Error_AllocationFailed.
  * @see t_abi_tensor_shape_compare
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_shape_broadcast(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_shape_broadcast(
     const Tloat_TensorShape* src1,
     const Tloat_TensorShape* src2,
     Tloat_TensorShape* dst);
@@ -111,7 +111,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_shape_broadcast(
  * @c Tloat_Error_OutOfBound.
  */
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_shape_get_ndim(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_shape_get_ndim(
     const Tloat_TensorShape* shape,
     int64_t* out_ndim);
 /**
@@ -127,7 +127,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_shape_get_ndim(
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
  * @c Tloat_Error_InputInvalid or @c Tloat_Error_OutOfBound.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_shape_get_data(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_shape_get_data(
     const Tloat_TensorShape* shape,
     int64_t* out_dims,
     int64_t max_size);
@@ -143,7 +143,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_shape_get_data(
  * @c Tloat_Error_OutOfBound or @c Tloat_Error_InputInvalid.
  */
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_shape_set_dim(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_shape_set_dim(
     Tloat_TensorShape* shape,
     int64_t idx,
     int64_t dim_value);
@@ -157,7 +157,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_shape_set_dim(
  * @pre Non-null `lhs`, `rhs` and `out_equal`.
  * @return @c Tloat_Success or @c Tloat_Error_Nullptr.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_shape_compare(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_shape_compare(
     const Tloat_TensorShape* lhs,
     const Tloat_TensorShape* rhs,
     int32_t* out_equal);

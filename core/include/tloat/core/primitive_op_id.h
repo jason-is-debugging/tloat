@@ -168,7 +168,7 @@ extern "C" {
 #define Tloat_PrimId_Count  (Tloat_PrimId_Last - Tloat_PrimId_First + 1)
 
 /** @brief First ID assigned to a user-defined kernel. */
-#define Tloat_UserOpId_First ((Tloat_OperatorId)1000)
+#define Tloat_UserOpId_First ((Tloat_OperatorId)1024)
 
 #ifdef __cplusplus
 } // extern "C"

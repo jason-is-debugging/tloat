@@ -152,7 +152,7 @@ bool is_reachable(const Node* node,
 extern "C" {
 #endif
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_add_tensor_node(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_graph_add_tensor_node(
     const Tloat_Tensor* tensor,
     Tloat_ComputeNode** out_node) {
     if (tensor == nullptr || out_node == nullptr) {
@@ -170,7 +170,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_add_tensor_node(
     }
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_add_node(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_graph_add_node(
     const Tloat_OperatorId op_id,
     const Tloat_ComputeNode** inputs,
     const int32_t n_inputs,
@@ -197,13 +197,13 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_add_node(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_destroy_node(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_graph_destroy_node(
     const Tloat_ComputeNode* node) {
     release(const_cast<Node*>(node));
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_copy_node(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_graph_copy_node(
     Tloat_ComputeNode* node,
     Tloat_ComputeNode** out_node) {
     if (node == nullptr || out_node == nullptr) {
@@ -215,7 +215,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_copy_node(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_get_node_tensor(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_graph_get_node_tensor(
     Tloat_ComputeNode* node,
     Tloat_Tensor** out_tensor) {
     if (node == nullptr || out_tensor == nullptr) {
@@ -230,7 +230,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_get_node_tensor(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_get_node_op(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_graph_get_node_op(
     const Tloat_ComputeNode* node,
     Tloat_OperatorId* out_op_id) {
     if (node == nullptr || out_op_id == nullptr) {
@@ -241,7 +241,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_get_node_op(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_get_node_num_inputs(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_graph_get_node_num_inputs(
     const Tloat_ComputeNode* node,
     int32_t* out_count) {
     if (node == nullptr || out_count == nullptr) {
@@ -252,7 +252,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_get_node_num_inputs(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_get_node_input(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_graph_get_node_input(
     const Tloat_ComputeNode* node,
     const int32_t index,
     const Tloat_ComputeNode** out_input) {
@@ -270,7 +270,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_get_node_input(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_set_node_op(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_graph_set_node_op(
     const Tloat_ComputeNode* node,
     const Tloat_OperatorId op_id) {
     if (node == nullptr) {
@@ -290,7 +290,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_set_node_op(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_graph_set_node_inputs(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_graph_set_node_inputs(
     const Tloat_ComputeNode* node,
     const Tloat_ComputeNode** inputs,
     const int32_t n_inputs) {

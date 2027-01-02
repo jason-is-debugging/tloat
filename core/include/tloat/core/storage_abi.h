@@ -56,7 +56,7 @@ typedef struct Tloat_Storage_ Tloat_Storage;
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
  * @c Tloat_Error_InputInvalid or @c Tloat_Error_AllocationFailed.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_create(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_storage_create(
     Tloat_Storage** storage,
     int64_t nbytes,
     int64_t alignment,
@@ -75,7 +75,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_create(
  * @return @c Tloat_Success.
  * @note Destroying the last owning handle leaves any view handle dangling.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_destroy(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_storage_destroy(
     const Tloat_Storage* storage);
 
 
@@ -91,7 +91,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_destroy(
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr or
  * @c Tloat_Error_Internal (no underlying block).
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_get_data(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_storage_get_data(
     const Tloat_Storage* storage,
     void** out_ptr);
 
@@ -106,7 +106,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_get_data(
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr or
  * @c Tloat_Error_Internal (no underlying block).
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_get_byte_size(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_storage_get_byte_size(
     const Tloat_Storage* storage,
     int64_t* out_size);
 
@@ -121,7 +121,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_get_byte_size(
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr or
  * @c Tloat_Error_Internal (no underlying block).
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_get_device(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_storage_get_device(
     const Tloat_Storage* storage,
     Tloat_Device* out_device);
 
@@ -138,7 +138,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_get_device(
  * @c Tloat_Error_OutOfBound (destination smaller than source).
  * @note Identical data pointers are skipped.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_copy_to(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_storage_copy_to(
     const Tloat_Storage* dst,
     const Tloat_Storage* src);
 
@@ -158,7 +158,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_copy_to(
  * block).
  * @warning Destroying `src`'s owning handle leaves `*dst` dangling.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_create_view(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_storage_create_view(
     Tloat_Storage** dst,
     const Tloat_Storage* src);
 
@@ -176,7 +176,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_create_view(
  * (no underlying block) or @c Tloat_Error_OutOfBound (copy exceeds block
  * size).
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_copy_from_host(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_storage_copy_from_host(
     const Tloat_Storage* dst,
     const void* host_ptr,
     int64_t nbytes);
@@ -197,7 +197,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_copy_from_host(
  * @c Tloat_Error_Internal (no underlying block) or
  * @c Tloat_Error_OutOfBound (copy exceeds block size).
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_copy_from_host_at(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_storage_copy_from_host_at(
     const Tloat_Storage* dst,
     const void* host_ptr,
     int64_t dst_offset,
@@ -219,7 +219,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_copy_from_host_at(
  * @c Tloat_Error_Internal (no underlying block) or
  * @c Tloat_Error_OutOfBound (copy exceeds block size).
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_copy_to_host_at(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_storage_copy_to_host_at(
     const Tloat_Storage* src,
     void* host_ptr,
     int64_t src_offset,
@@ -239,7 +239,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_copy_to_host_at(
  * (no underlying block) or @c Tloat_Error_OutOfBound (copy exceeds block
  * size).
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_storage_copy_to_host(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_storage_copy_to_host(
     const Tloat_Storage* src,
     void* host_ptr,
     int64_t nbytes);

@@ -25,7 +25,7 @@
 // helpers regardless of TLOAT_BUILD_SHARED_LIBS.
 #if defined(_WIN32) && !defined(TLOAT_CORE_STATIC)
 #if defined(TLOAT_CORE_EXPORTS)
-#define TloatM_core_internal_export __declspec(dllexport)
+#define TloatM_Core_Internal_Export __declspec(dllexport)
 #else
 #define TLOAT_CORE_INTERNAL_API __declspec(dllimport)
 #endif

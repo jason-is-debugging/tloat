@@ -33,7 +33,7 @@ static_assert(std::is_same_v<device_registry::ID, Tloat_DeviceTypeId>,
 extern "C" {
 #endif
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_device_register_type(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_device_register_type(
     const char* name,
     const Tloat_DeviceTypeMetadata* metadata,
     Tloat_DeviceTypeId* out_device_type_id
@@ -52,7 +52,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_device_register_type(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_device_lookup_type(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_device_lookup_type(
     const char* name,
     Tloat_DeviceTypeId* out_device_type_id) {
     try {
@@ -70,7 +70,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_device_lookup_type(
     }
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_device_get_type_name(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_device_get_type_name(
     const Tloat_DeviceTypeId device_type_id,
     char* out_buf,
     const int32_t max_buf_len) {
@@ -103,7 +103,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_device_get_type_name(
     }
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_device_get_type_metadata(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_device_get_type_metadata(
     const Tloat_DeviceTypeId device_type_id,
     Tloat_DeviceTypeMetadata* out_metadata) {
     try {
@@ -122,7 +122,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_device_get_type_metadata(
     }
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_device_create(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_device_create(
     Tloat_Device** device,
     const Tloat_DeviceTypeId device_type_id,
     const int32_t index) {
@@ -141,12 +141,12 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_device_create(
     }
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_device_destroy(Tloat_Device* device) {
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_device_destroy(Tloat_Device* device) {
     delete device;
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_device_get_type_id(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_device_get_type_id(
     const Tloat_Device* device,
     Tloat_DeviceTypeId* out_device_type_id) {
     if (!device) {
@@ -158,7 +158,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_device_get_type_id(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_device_get_index(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_device_get_index(
     const Tloat_Device* device,
     int32_t* out_index) {
     if (!device) {
@@ -175,7 +175,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_device_get_index(
     return Tloat_Success;
 }
 
-TloatM_core_abi Tloat_ReturnCodeT t_abi_device_compare(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_device_compare(
     const Tloat_Device* lhs,
     const Tloat_Device* rhs,
     int32_t* out_equal) {

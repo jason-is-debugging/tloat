@@ -47,7 +47,7 @@ typedef struct Tloat_TensorStride Tloat_TensorStride;
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
  * @c Tloat_Error_InputInvalid or @c Tloat_Error_AllocationFailed.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_create(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_stride_create(
     Tloat_TensorStride** stride,
     int64_t size);
 /**
@@ -57,7 +57,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_create(
  * no-op. Do not use the handle after this call.
  * @return @c Tloat_Success.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_destroy(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_stride_destroy(
     Tloat_TensorStride* stride);
 
 /**
@@ -72,7 +72,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_destroy(
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
  * @c Tloat_Error_InputInvalid or @c Tloat_Error_AllocationFailed.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_create_from_data(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_stride_create_from_data(
     Tloat_TensorStride** stride,
     int64_t size,
     const int64_t* strides);
@@ -87,7 +87,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_create_from_data(
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr or
  * @c Tloat_Error_OutOfBound.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_get_ndim(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_stride_get_ndim(
     const Tloat_TensorStride* stride,
     int64_t* out_ndim);
 /**
@@ -103,7 +103,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_get_ndim(
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr,
  * @c Tloat_Error_InputInvalid or @c Tloat_Error_OutOfBound.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_get_data(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_stride_get_data(
     const Tloat_TensorStride* stride,
     int64_t* out_strides,
     int64_t max_size);
@@ -118,7 +118,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_get_data(
  * @return @c Tloat_Success, @c Tloat_Error_Nullptr or
  * @c Tloat_Error_OutOfBound.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_set_dim(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_stride_set_dim(
     Tloat_TensorStride* stride,
     int64_t idx,
     int64_t stride_value);
@@ -132,7 +132,7 @@ TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_set_dim(
  * @pre Non-null `lhs`, `rhs` and `out_equal`.
  * @return @c Tloat_Success or @c Tloat_Error_Nullptr.
  */
-TloatM_core_abi Tloat_ReturnCodeT t_abi_tensor_stride_compare(
+TloatM_Core_Abi Tloat_ReturnCodeT t_abi_tensor_stride_compare(
     const Tloat_TensorStride* lhs,
     const Tloat_TensorStride* rhs,
     int32_t* out_equal);

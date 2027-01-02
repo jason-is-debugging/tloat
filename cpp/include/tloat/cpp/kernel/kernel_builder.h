@@ -14,18 +14,28 @@
 //
 // Contributors:
 // Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
-//
-//
 
 #pragma once
-#include "kernel.h"
+
+#include <string>
+
+#include "tloat/cpp/kernel/kernel.h"
 
 namespace tloat::kernel {
 
+/**
+ * Entry point for defining a custom kernel.
+ *
+ * @code
+ * auto kernel = KernelBuilder{}.create_empty_kernel("my_kernel");
+ * // ... declare parameters, variables and statements ...
+ * kernel.complete();
+ * @endcode
+ */
 class KernelBuilder {
 public:
+    /// Start defining a new kernel with the given name.
     Kernel create_empty_kernel(std::string name);
-private:
-
 };
-}
+
+} // namespace tloat::kernel

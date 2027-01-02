@@ -14,13 +14,38 @@
 //
 // Contributors:
 // Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
-//
-//
-//
-//
 
 #pragma once
 
-namespace tloat {
+/**
+ * @file kernel.h
+ * @brief Public interface for defining composed custom kernels.
+ *
+ * A custom kernel is declared as a computation flow that maps to a conceptual
+ * C++ function:
+ *
+ * @code
+ * auto kernel = KernelBuilder{}.create_empty_kernel("my_kernel");
+ * auto a = kernel.declare_input(TensorType);
+ * auto b = kernel.declare_input(TensorType);
+ * auto out = kernel.declare_output(TensorType);
+ *
+ * out = a.add(b);
+ * kernel.complete();
+ * @endcode
+ *
+ * Statements are appended to the kernel's currently active block. `If(cond)`
+ * returns a handle whose `then_scope()` / `else_scope()` methods yield RAII
+ * guards that temporarily switch the active block, so branches can be written
+ * as ordinary straight-line C++ statements.
+ *
+ * Include `<tloat/cpp/kernel.h>` for the complete API, or include individual
+ * headers under `<tloat/cpp/kernel/>` for specific constructs.
+ */
 
-}
+#include "tloat/cpp/kernel/types.h"
+#include "tloat/cpp/kernel/construct.h"
+#include "tloat/cpp/kernel/region_scope.h"
+#include "tloat/cpp/kernel/if_construct.h"
+#include "tloat/cpp/kernel/kernel.h"
+#include "tloat/cpp/kernel/kernel_builder.h"

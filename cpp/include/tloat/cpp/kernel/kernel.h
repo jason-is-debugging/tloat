@@ -14,46 +14,73 @@
 //
 // Contributors:
 // Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
-//
-//
-
 
 #pragma once
-#include <vector>
 
-#include "tloat/cpp/kernel/compute_stmt.h"
-#include "tloat/cpp/kernel/value.h"
-#include "tloat/cpp/core_bridge/operator_wrapper.h"
+#include <span>
+#include <string>
 
-#include "construct.h"
+#include "tloat/cpp/kernel/construct.h"
+#include "tloat/cpp/kernel/types.h"
 
 namespace tloat::kernel {
 
 /**
- * @brief records a custom or primitive kernel(compute flow)
+ * A custom kernel defined declaratively as a computation flow.
+ *
+ * A `Kernel` corresponds to one conceptual function `void name(...)`.
+ * `declare_input` and `declare_output` append parameters to that function's
+ * signature; `declare_variables` declares a local variable. Input and output
+ * parameters are ordinary variables: adding the same variable to both lists
+ * gives an in/out (in-place) parameter, so no separate mutation annotation is
+ * needed.
+ *
+ * When created, the kernel's body block is the active block. Statements are
+ * appended to the active block; `RegionScope` objects switch it for branches.
+ * Call `complete()` after the last statement to finalize the definition.
  */
 class Kernel {
 public:
     explicit Kernel(std::string name);
 
-    bool is_primitive();
-    bool execute();
+    /// Declare an input parameter. `assign_once` restricts it to one binding.
+    Construct declare_input(KernelValueType type, bool assign_once = false);
 
-    Construct declare_input();
-    Construct declare_output();
-    Construct declare_variables();
+    /// Declare an output parameter. `assign_once` restricts it to one binding.
+    Construct declare_output(KernelValueType type, bool assign_once = false);
 
-    void add_statements();
+    /// Declare a local variable (`Tloat_Tensor* temp = nullptr;`).
+    Construct declare_variables(bool assign_once = false);
 
-    core_bridge::operator_id id();
+    /// Add an existing variable to the input parameter list.
+    void add_input(const Construct& var);
+
+    /// Add an existing variable to the output parameter list.
+    void add_output(const Construct& var);
+
+    /// Create a scalar constant expression.
+    Construct constant(double value);
+
+    /// Create a standalone region (reserved for future control-flow constructs).
+    Construct declare_region();
+
+    /// Finalize the kernel definition and validate the computation flow.
+    void complete();
+
+    /// Return the kernel's name.
+    [[nodiscard]] const std::string& name() const noexcept;
+
+    /// Return the declared input parameters.
+    [[nodiscard]] std::span<const Construct> inputs() const noexcept;
+
+    /// Return the declared output parameters.
+    [[nodiscard]] std::span<const Construct> outputs() const noexcept;
+
+    /// Return all declared variables.
+    [[nodiscard]] std::span<const Construct> variables() const noexcept;
 
 private:
-    bool is_primitive_ = false;
-
-    std::string name_;
-    std::vector<ComputeStmt> compute_flow_;
-    std::vector<Construct> inputs_;
-    std::vector<Construct> outputs_;
-    std::vector<Construct> temps_;
+    // Internal representation (active block stack, IR nodes, passes).
 };
-}
+
+} // namespace tloat::kernel

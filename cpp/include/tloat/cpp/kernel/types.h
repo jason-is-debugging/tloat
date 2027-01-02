@@ -14,8 +14,37 @@
 //
 // Contributors:
 // Jason Shen (jason.shen.gm@gmail.com) (https://github.com/jason-is-debugging)
-//
-//
-//
-//
 
+#pragma once
+
+#include <cstdint>
+
+namespace tloat::kernel {
+
+/// The kind of a construct handle.
+enum ConstructType {
+    Unknown,
+    Value,
+    Expression,
+    Region,
+    Statement,
+    ControlFlow
+};
+
+/// The value category of a construct handle.
+enum ValueConstructType {
+    Tensor,
+    VarTensor,
+    Scalar,
+    Constant,
+};
+
+/// Value types accepted by kernel parameter declarations.
+enum class KernelValueType {
+    Tensor,
+};
+
+/// Convenience constant for declaring a tensor parameter.
+inline constexpr KernelValueType TensorType = KernelValueType::Tensor;
+
+} // namespace tloat::kernel

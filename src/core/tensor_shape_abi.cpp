@@ -92,7 +92,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_create_from_data(
         return Tloat_Error_Nullptr;
     }
 
-    for (int32_t i = 0; i < size; ++i) {
+    for (int64_t i = 0; i < size; ++i) {
         if (shapes[i] < 0) {
             set_error(
                 "the dimension of tensor shape must not be negative");
@@ -103,7 +103,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_create_from_data(
     try {
         auto* new_shape = new Tloat_TensorShape();
         new_shape->dims.reserve(static_cast<std::size_t>(size));
-        for (int32_t i = 0; i < size; ++i) {
+        for (int64_t i = 0; i < size; ++i) {
             new_shape->dims.push_back(static_cast<dim_type>(shapes[i]));
         }
         *shape = new_shape;
@@ -170,11 +170,11 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_get_ndim(
     }
 
     const auto ndim = shape->dims.size();
-    if (ndim > static_cast<std::size_t>(std::numeric_limits<int32_t>::max())) {
-        set_error("the ndim of tensor shape overflows int32_t");
+    if (ndim > static_cast<std::size_t>(std::numeric_limits<int>::max())) {
+        set_error("the ndim of tensor shape overflows int");
         return Tloat_Error_OutOfBound;
     }
-    *out_ndim = static_cast<int32_t>(ndim);
+    *out_ndim = static_cast<int>(ndim);
     return Tloat_Success;
 }
 
@@ -204,10 +204,10 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_get_data(
 
     for (std::size_t i = 0; i < shape->dims.size(); ++i) {
         if (!fits_in_int(shape->dims[i])) {
-            set_error("a dimension of tensor shape overflows int32_t");
+            set_error("a dimension of tensor shape overflows int");
             return Tloat_Error_OutOfBound;
         }
-        out_dims[i] = static_cast<int32_t>(shape->dims[i]);
+        out_dims[i] = static_cast<int>(shape->dims[i]);
     }
     return Tloat_Success;
 }
@@ -239,7 +239,7 @@ Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_set_dim(
 Tloat_ReturnCodeT TLOAT_CORE_API t_abi_tensor_shape_compare(
     const Tloat_TensorShape* lhs,
     const Tloat_TensorShape* rhs,
-    int32_t* out_equal) {
+    int* out_equal) {
     if (out_equal == nullptr) {
         set_error(
             "the output equal result while comparing tensor shape is "

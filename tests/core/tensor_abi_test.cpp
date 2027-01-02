@@ -58,7 +58,7 @@ Tloat_Storage* make_storage(const std::int64_t nbytes) {
 Tloat_TensorShape* make_shape(const std::initializer_list<std::int64_t> dims) {
     Tloat_TensorShape* shape = nullptr;
     EXPECT_EQ(t_abi_tensor_shape_create_from_data(
-                  &shape, static_cast<int>(dims.size()), dims.begin()),
+                  &shape, (dims.size()), dims.begin()),
               Tloat_Success);
     return shape;
 }

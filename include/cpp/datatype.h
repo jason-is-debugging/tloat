@@ -1,4 +1,3 @@
-//
 // Copyright (c) 2026-2026 Contributors of Tloat(https://github.com/jason-is-debugging/Tloat)
 //
 // Licensed under the Apache License, Version 2.0 (the "License");

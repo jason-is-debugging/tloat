@@ -8,12 +8,16 @@ project(TLOAT
 set(CMAKE_CXX_STANDARD 20)
 
 # ===== Global Options =====
-# Self-contained modules: core/ owns the C ABI (C11-consumable), cpp/ owns the
-# C++20 frontend built on top of it. Each module provides its own public
-# headers, implementation, and tests.
-option(TLOAT_BUILD_SHARED_LIBS "Build Tloat libraries as shared libraries" ON)
-option(TLOAT_BUILD_CPP_FRONTEND "Build C++ frontend (tloat_cpp_frontend)" ON)
+option(TLOAT_BUILD_SHARED_LIBS "Build tloat_core as shared library" ON)
+option(TLOAT_BUILD_CPP_FRONTEND "Build C++ frontend (tloat_cpp)" ON)
 option(TLOAT_BUILD_TESTS "Build unit tests" OFF)
+
+# Tests link tloat_core statically by default so the executables run without a
+# separate DLL/SO next to them. Users can still force shared libraries by
+# passing -DTLOAT_BUILD_SHARED_LIBS=ON explicitly.
+if(TLOAT_BUILD_TESTS AND NOT DEFINED TLOAT_BUILD_SHARED_LIBS)
+    set(TLOAT_BUILD_SHARED_LIBS OFF CACHE BOOL "Build tloat_core as shared library" FORCE)
+endif()
 
 # ===== CMake module path =====
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/TloatUtils.cmake")
@@ -23,8 +27,17 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
 endif()
 
+
+# ===== Subdirectories =====
+add_subdirectory(src/core)
+
+if(TLOAT_BUILD_CPP_FRONTEND)
+    add_subdirectory(src/cpp)
+endif()
+
 if(TLOAT_BUILD_TESTS)
     enable_testing()
+    add_subdirectory(tests)
 endif()
 
 # ===== Modules =====
@@ -33,6 +46,7 @@ add_subdirectory(core)
 if(TLOAT_BUILD_CPP_FRONTEND)
     add_subdirectory(cpp)
 endif()
+
 
 # ===== Export / find_package support =====
 install(EXPORT TloatTargets
